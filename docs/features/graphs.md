@@ -5,7 +5,7 @@ shortDescription: "Build your own progress screen. Mix graphs, numbers, a muscle
 category: "Progress"
 order: 10
 datePublished: "2026-09-27"
-dateModified: "2026-11-10"
+dateModified: "2026-11-27"
 screenshots: [graphs-dashboard, graphs-edit]
 headerScreenshots: false
 ---
@@ -27,6 +27,8 @@ There are five kinds of widget:
 - **Text**. Your own headings and notes between the widgets.
 
 The name of the dashboard is at the top of the screen. If you used graphs before dashboards came out, the app moved your old graphs into a dashboard named **Graphs**. An empty dashboard says "This dashboard is empty. Tap the pencil to add graphs."
+
+When your only dashboard is empty, the tab says **Your dashboard is empty** and shows a **Generate my first dashboard** button. Tap it, and the app fills the dashboard from your data. You get e1RM values and a 1-year graph for your 3 most-trained lifts, a muscle map of the last 7 days, a calendar, your bodyweight, and **Workouts in 7 days**. The app picks the lifts from your last 6 months of history, barbell lifts first. With no history, it picks them from your current program. You can change all of it later.
 
 ## Reading a graph
 
@@ -199,6 +201,6 @@ Describe the dashboard to ChatGPT or Claude, for example: "Make me a dashboard w
 
 Every exercise also has its own **Exercise Stats** screen. Open it from **Me → Exercises** and tap the exercise, or tap the exercise name during a workout.
 
-The screen shows a graph of the exercise. The button at its top right switches between **Max Weight** and **Volume**. Below the graph, the **Personal Records** card lists your **Max Weight** and **Max 1RM**, each with the date. Tap a record to open that workout. The exercise history follows below.
+The screen shows a graph of the exercise. The button at its top right switches between **Max Weight** and **Volume**. Below the graph, the **Personal Records** card lists your **Max Weight** and **Max 1RM**, each with the date. Tap a record to open that workout at this exercise. The exercise history follows below.
 
 Without Premium, the graph on this screen is blurred and does not respond to touch. The personal records stay visible.

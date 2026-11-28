@@ -1,0 +1,83 @@
+appId: ${APP_ID}
+---
+- runFlow: lib/login.yaml
+- tapOn:
+    id: footer-me
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: menu-item-friends
+    direction: DOWN
+- tapOn:
+    id: menu-item-friends
+- waitForAnimationToEnd
+- takeScreenshot: friends-nickname
+- tapOn:
+    id: nickname-gate-input
+- inputText: "Alex"
+- tapOn:
+    id: nickname-gate-save
+- waitForAnimationToEnd
+- takeScreenshot: friends-list
+- tapOn:
+    id: friends-approve
+- waitForAnimationToEnd
+- tapOn:
+    id: follow-permission-notes
+- takeScreenshot: friends-request
+- tapOn:
+    id: follow-approve
+- waitForAnimationToEnd
+- tapOn:
+    id: friends-invite
+- extendedWaitUntil:
+    visible:
+      id: friend-invite-share
+    timeout: 15000
+- takeScreenshot: friends-invite
+- tapOn:
+    id: navbar-back
+- waitForAnimationToEnd
+- tapOn:
+    id: friends-following
+- waitForAnimationToEnd
+- takeScreenshot: friends-profile
+- tapOn:
+    id: footer-home
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: feed-workout
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: friends-feed
+- scrollUntilVisible:
+    element:
+      id: "reaction-.*-add"
+    direction: DOWN
+- tapOn:
+    id: "reaction-.*-add"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: friends-reactions
+- tapOn:
+    id: "reaction-.*-pick-dino_flex"
+    index: 0
+- waitForAnimationToEnd
+- tapOn:
+    id: feed-filter-button
+- waitForAnimationToEnd
+- takeScreenshot: friends-feed-filter
+- tapOn:
+    id: navbar-back
+- tapOn:
+    id: footer-me
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: menu-item-notifications
+    direction: DOWN
+- tapOn:
+    id: menu-item-notifications
+- waitForAnimationToEnd
+- takeScreenshot: friends-notifications

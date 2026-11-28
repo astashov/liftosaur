@@ -5,18 +5,37 @@ appId: ${APP_ID}
 - tapOn: "I have an account"
 - tapOn:
     id: menu-item-login-email
-- tapOn: "Email"
-- inputText: ${EMAIL}
-- tapOn: "Password"
-- inputText: ${PASSWORD}
-- tapOn:
-    id: email-auth-submit
-- tapOn:
-    text: "Not Now"
-    optional: true
-- tapOn:
-    text: "Never"
-    optional: true
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: email-auth-submit
+    commands:
+      - tapOn:
+          id: email-auth-email-input
+      - eraseText: 80
+      - inputText: ${EMAIL}
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - tapOn:
+          id: email-auth-password-input
+      - eraseText: 40
+      - inputText: ${PASSWORD}
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - tapOn:
+          id: email-auth-submit
+      - tapOn:
+          text: "Not Now"
+          optional: true
+      - tapOn:
+          text: "Never"
+          optional: true
+      - extendedWaitUntil:
+          notVisible:
+            id: email-auth-submit
+          timeout: 15000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: footer-home

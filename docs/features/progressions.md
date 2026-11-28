@@ -5,7 +5,7 @@ shortDescription: "Tell the app how to add weight or reps over time. Pick a buil
 category: "Programs"
 order: 40
 datePublished: "2026-09-27"
-dateModified: "2026-09-29"
+dateModified: "2026-11-27"
 screenshots: [progressions-preview, progressions-linear-settings]
 ---
 
@@ -125,6 +125,9 @@ A progression writes exact weights into the program. When the increment is not a
 - `bodyweight` is your latest bodyweight from measurements. `weights = bodyweight` in an update script tracks pull-ups. [Equipment, Plates and Gyms](/features/equipment-and-gyms) shows the full setup for weighted and assisted pull-ups.
 - Tags let one exercise change another's state. Write `Squat / 3x8 / id: tags(1)`, then `state[1].rating = 10` from another script.
 - Progression ladders: `Split Squat | ! Bulgarian Split Squat | Pistol Squat / 3x8 0lb`. `exerciseVariationIndex += 1` moves to the next movement.
-- Built-in functions: `floor`, `ceil`, `round`, `sum`, `min`, `max`, `increment`, `decrement`, `roundWeight`, `rpeMultiplier`, `calculate1RM`, `zeroOrGte`, and `print` to show values in the preview.
+- Built-in functions: `floor`, `ceil`, `round`, `sum`, `min`, `max`, `increment`, `decrement`, `roundWeight`, `rpeMultiplier`, `calculate1RM`, `zeroOrGte`, `random`, and `print` to show values in the preview.
+- Text in quotes makes `print` messages readable: `print("Hit all reps, adding 5lb. e1RM: " + calculate1RM(completedWeights[1], completedReps[1]))`.
+- One script can serve several exercises. The `exercise` variable holds the exercise name, like `t1: Squat`. `isExercise("Squat")` is true for a Squat with any label, and `isExercise("Bench Press, Dumbbell")` also checks the equipment. `isProgramExercise("t1: Squat")` matches the name with its label, as the program text writes it. So `weights += isExercise("Deadlift") ? 10lb : 5lb` adds more to the deadlift.
+- `random(8, 12)` returns a whole number from 8 to 12, both included. The same workout always gives the same numbers, on the phone, on the watch and in the preview. In a `progress` script, `reps = random(2, 11)` gives one number to all sets. In an `update` script, each set that is not completed gets its own number.
 
 See [Liftoscript](/doc/liftoscript) for every variable and function.

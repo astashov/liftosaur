@@ -805,76 +805,23 @@
           },
           "dumbbell": {
             "vtype": "equipment_data",
-            "multiplier": 2,
+            "multiplier": 1,
             "bar": {
               "lb": {
-                "value": 10,
+                "value": 0,
                 "unit": "lb"
               },
               "kg": {
-                "value": 5,
+                "value": 0,
                 "unit": "kg"
               }
             },
-            "plates": [
-              {
-                "weight": {
-                  "value": 10,
-                  "unit": "lb"
-                },
-                "num": 8
-              },
-              {
-                "weight": {
-                  "value": 5,
-                  "unit": "lb"
-                },
-                "num": 4
-              },
-              {
-                "weight": {
-                  "value": 2.5,
-                  "unit": "lb"
-                },
-                "num": 4
-              },
-              {
-                "weight": {
-                  "value": 1.25,
-                  "unit": "lb"
-                },
-                "num": 2
-              },
-              {
-                "weight": {
-                  "value": 5,
-                  "unit": "kg"
-                },
-                "num": 8
-              },
-              {
-                "weight": {
-                  "value": 2.5,
-                  "unit": "kg"
-                },
-                "num": 4
-              },
-              {
-                "weight": {
-                  "value": 1.25,
-                  "unit": "kg"
-                },
-                "num": 4
-              },
-              {
-                "weight": {
-                  "value": 0.5,
-                  "unit": "kg"
-                },
-                "num": 2
-              }
-            ],
+            "plates": [],
             "fixed": [
+              {
+                "value": 5,
+                "unit": "lb"
+              },
               {
                 "value": 10,
                 "unit": "lb"
@@ -904,35 +851,70 @@
                 "unit": "lb"
               },
               {
-                "value": 4,
-                "unit": "kg"
+                "value": 45,
+                "unit": "lb"
               },
               {
-                "value": 6,
-                "unit": "kg"
+                "value": 50,
+                "unit": "lb"
               },
               {
-                "value": 8,
-                "unit": "kg"
+                "value": 55,
+                "unit": "lb"
               },
               {
-                "value": 10,
-                "unit": "kg"
+                "value": 60,
+                "unit": "lb"
               },
               {
-                "value": 12,
-                "unit": "kg"
+                "value": 65,
+                "unit": "lb"
               },
               {
-                "value": 14,
-                "unit": "kg"
+                "value": 70,
+                "unit": "lb"
               },
               {
-                "value": 20,
-                "unit": "kg"
+                "value": 75,
+                "unit": "lb"
+              },
+              {
+                "value": 80,
+                "unit": "lb"
+              },
+              {
+                "value": 85,
+                "unit": "lb"
+              },
+              {
+                "value": 90,
+                "unit": "lb"
+              },
+              {
+                "value": 95,
+                "unit": "lb"
+              },
+              {
+                "value": 100,
+                "unit": "lb"
               }
             ],
-            "isFixed": false
+            "isFixed": true,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "fixed",
+              "unit": "lb",
+              "ranges": [
+                {
+                  "from": 5,
+                  "to": 100,
+                  "step": 5
+                }
+              ],
+              "values": []
+            },
+            "setupLegacyHash": "v2:c78c8ffd"
           },
           "ezbar": {
             "vtype": "equipment_data",
@@ -1041,11 +1023,11 @@
             "multiplier": 1,
             "bar": {
               "lb": {
-                "value": 0,
+                "value": 10,
                 "unit": "lb"
               },
               "kg": {
-                "value": 0,
+                "value": 5,
                 "unit": "kg"
               }
             },
@@ -1055,32 +1037,25 @@
                   "value": 10,
                   "unit": "lb"
                 },
-                "num": 20
-              },
-              {
-                "weight": {
-                  "value": 5,
-                  "unit": "lb"
-                },
-                "num": 10
-              },
-              {
-                "weight": {
-                  "value": 5,
-                  "unit": "kg"
-                },
-                "num": 20
-              },
-              {
-                "weight": {
-                  "value": 2.5,
-                  "unit": "kg"
-                },
-                "num": 10
+                "num": 19
               }
             ],
             "fixed": [],
-            "isFixed": false
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "stack",
+              "unit": "lb",
+              "ranges": [
+                {
+                  "from": 10,
+                  "to": 200,
+                  "step": 10
+                }
+              ]
+            },
+            "setupLegacyHash": "v2:23f46b06"
           },
           "kettlebell": {
             "vtype": "equipment_data",

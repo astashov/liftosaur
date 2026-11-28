@@ -41,6 +41,7 @@ const maestroBin = process.env.MAESTRO_BIN || path.join(os.homedir(), ".maestro/
 const secretsFile = path.join(os.homedir(), ".secrets/liftosaur-screenshots.env");
 const watchSyncMs = 20000;
 const flowAttempts = 2;
+const friendsFlow = "friends";
 const wipeAttempts = 5;
 
 interface IArgs {
@@ -497,7 +498,7 @@ async function runPhoneFlows(
   flows: string[],
   appId: string,
   prefix: string,
-  wipe: () => Promise<void>,
+  wipe: (flow: string) => Promise<void>,
   runDir: string,
   pass: string
 ): Promise<void> {
@@ -507,7 +508,7 @@ async function runPhoneFlows(
     let shots: IShot[] = [];
     for (let attempt = 1; attempt <= flowAttempts && status === "failed"; attempt++) {
       const debugDir = path.join(runDir, `${prefix || "ios-"}${sim.udid}`, attempt === 1 ? flow : `${flow}-retry`);
-      await wipe();
+      await wipe(flow);
       const result = await runMaestro({ sim, flows: [flowPath] }, appId, debugDir, pass);
       status = ScreenshotsPlan_parseResults(result.output)[flow] ?? (result.code === 0 ? "passed" : "failed");
       shots = findScreenshots(debugDir, prefix)[flow] ?? [];
@@ -562,9 +563,15 @@ async function main(): Promise<void> {
     email: ScreenshotsAccountStorage_email(args.firstAccount + i),
     driverPort: ScreenshotsPlan_driverPort(i),
   }));
-  const freshIos = async (i: number): Promise<void> => {
+  const resetAccount = async (accountIndex: number, flow?: string): Promise<void> => {
+    await accounts.reset(accountIndex);
+    if (flow === friendsFlow) {
+      await accounts.seedFriends(accountIndex);
+    }
+  };
+  const freshIos = async (i: number, flow?: string): Promise<void> => {
     await wipeApps(pairs[i]);
-    await accounts.reset(args.firstAccount + i);
+    await resetAccount(args.firstAccount + i, flow);
   };
   const warmup = path.join(flowsDir, "lib/warmup.yaml");
   const warmupHealth = path.join(flowsDir, "lib/warmup-health.yaml");
@@ -589,7 +596,7 @@ async function main(): Promise<void> {
 
   const iosRuns = sims.map(async (sim, i) => {
     const assignment = assignments.find((a) => a.sim.udid === sim.udid);
-    await runPhoneFlows(state, sim, assignment?.flows ?? [], bundleId, "", () => freshIos(i), runDir, pass);
+    await runPhoneFlows(state, sim, assignment?.flows ?? [], bundleId, "", (flow) => freshIos(i, flow), runDir, pass);
     const watchAssignment = watchAssignments.find((a) => a.sim.udid === sim.udid);
     const watch = pairs[i].watch;
     if (watchAssignment != null && watch != null) {
@@ -632,9 +639,9 @@ async function main(): Promise<void> {
       email: ScreenshotsAccountStorage_email(args.firstAccount + sims.length),
       driverPort: ScreenshotsPlan_driverPort(sims.length),
     };
-    const freshAndroid = async (): Promise<void> => {
+    const freshAndroid = async (flow?: string): Promise<void> => {
       wipeAndroidApp();
-      await accounts.reset(args.firstAccount + sims.length);
+      await resetAccount(args.firstAccount + sims.length, flow);
     };
     console.log(`Running ${flows.length} flow(s) on Android ${serial} as ${sim.email}`);
     await freshAndroid();

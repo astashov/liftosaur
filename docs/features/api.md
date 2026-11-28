@@ -5,7 +5,7 @@ shortDescription: "Create an API key in the app, then read and write programs, h
 category: "Sharing and data"
 order: 70
 datePublished: "2026-09-27"
-dateModified: "2026-09-29"
+dateModified: "2026-11-27"
 screenshots: [api-me-row, api-keys-empty]
 ---
 
@@ -34,6 +34,8 @@ A key acts as you. It reaches everything the app stores for your account:
 - **Gyms and equipment**: create gyms, switch the current gym, and change bars, plates and fixed weights.
 - **Exercise data**: 1RM, rounding, notes, muscle overrides and per-gym equipment per exercise.
 - **Measurements**: bodyweight, body parts, body fat, and the read-only `sleep`, `calories` and `protein` series from Health sync.
+- **Dashboards**: list, read, create, update and delete the [dashboards](/features/graphs) on your Graphs tab, and preview a dashboard's values before you save it.
+- **Friends**: list the people you follow and read their workouts. If a friend lets you edit their programs, you can read and update those too. See [Friends](/features/friends).
 
 ## Call the API
 

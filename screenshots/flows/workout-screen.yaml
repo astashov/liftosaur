@@ -109,6 +109,66 @@ appId: ${APP_ID}
 - takeScreenshot: workout-screen-history
 - scrollUntilVisible:
     element:
+      id: workout-tab-bent-over-row
+    direction: UP
+- tapOn:
+    id: workout-tab-bent-over-row
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: exercise-options
+    direction: UP
+- tapOn:
+    id: input-set-weight-field
+    index: 2
+- repeat:
+    times: 6
+    commands:
+      - tapOn:
+          id: keyboard-backspace
+- tapOn:
+    id: keyboard-button-1
+- tapOn:
+    id: keyboard-button-0
+- tapOn:
+    id: keyboard-button-5
+- tapOn:
+    id: keyboard-close
+- tapOn:
+    id: complete-set
+    index: 2
+- waitForAnimationToEnd
+- tapOn:
+    id: rest-timer-collapsed
+    optional: true
+- tapOn:
+    id: rest-timer-cancel
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: weight-deviation-update-program
+    direction: DOWN
+- tapOn:
+    id: weight-deviation-update-program
+- waitForAnimationToEnd
+- takeScreenshot: workout-screen-update-program
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 99%
+          duration: 400
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
       id: finish-workout
     direction: UP
 - waitForAnimationToEnd

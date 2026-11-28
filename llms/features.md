@@ -53,12 +53,12 @@ Some screens show a tip box with a question-mark icon. Tap its X to close it. A 
 
 Tap **Me** in the footer. The top row is **Program**, showing the current program name. Tap it to switch programs. Below it, the settings are grouped:
 
-- **Account**: **Account** shows your email or "Not signed in" ([Account](/features/account)). **Nickname** is used on your profile page. **Is Profile Page Public?** appears when you are signed in. **API Keys** opens the keys for the [API](/features/api).
+- **Account**: **Account** shows your email or "Not signed in" ([Account](/features/account)). **Nickname** is used on your profile page. **Is Profile Page Public?** appears when you are signed in. **Friends** opens your [friends](/features/friends). **API Keys** opens the keys for the [API](/features/api).
 - **My Measurements**: **Bodyweight** and **Bodyfat** show your latest values. **Measurements** and **Sleep & Nutrition** open the tracking screens ([Measurements](/features/measurements)).
-- **Workout**: **Exercises** ([Exercise library](/features/exercise-library)), **Muscle Groups**, **Timers** ([Rest timer](/features/rest-timer)), **Available Equipment** ([Equipment and gyms](/features/equipment-and-gyms)), **Weight Units**, **Length Units**, **Week starts from:**, and **Always On Display**. **Current Gym** appears when you have more than one gym.
+- **Workout**: **Exercises** ([Exercise library](/features/exercise-library)), **Muscle Groups**, **Timers** ([Rest timer](/features/rest-timer)), **1RM Formula**, **Notifications**, **Available Equipment** ([Equipment and gyms](/features/equipment-and-gyms)), **Weight Units**, **Length Units**, **Week starts from:**, and **Always On Display**. **Current Gym** appears when you have more than one gym.
 - **Sound**: a **Vibration** toggle and a volume slider for the rest timer chime. On Android with [Premium](/features/premium), **Ignore Do Not Disturb** lets the notification sound play in Silent mode.
 - **Sync**: **Apple Health** on iOS or **Google Health Connect** on Android ([Health sync](/features/health-sync)).
-- **Appearance**: the text size slider and **Dark mode**.
+- **Appearance**: the text size slider and **Theme**.
 - **Import / Export**: export to JSON, CSV, or a text file, and import history and programs ([Import and export](/features/import-export)).
 - **Miscellaneous**: **Changelog**, **Contact Us**, **Discord Server**, **Privacy Policy**, **Terms & Conditions**, **Licenses**, **Documentation**, **Source Code on Github**, and **Roadmap**.
 
@@ -70,9 +70,20 @@ When you clone a built-in program, the app converts its weights to your unit. Wh
 
 **Week starts from:** is Sunday or Monday. It sets the first day in the week calendar on the Home tab and in [Week insights](/features/week-insights).
 
+### Pick your 1RM formula
+
+**Me → 1RM Formula** picks the formula that converts between reps, RPE and a percentage of your 1RM. Each option shows the percentage it gives for 5, 10 and 15 reps.
+
+- **RTS (Tuchscherer)** is the default. It follows Mike Tuchscherer's RPE chart.
+- **Epley** gives heavier weights on high-rep sets: 67% of 1RM for 15 reps, against 60% with RTS.
+- **Brzycki** stays within 2% of RTS up to 15 reps and drops faster after that.
+- **Lombardi** gives the heaviest high-rep weights: 76% of 1RM for 15 reps.
+
+The formula sets the weights of RPE sets, the estimated 1RMs in history and [graphs](/features/graphs), and the `rpeMultiplier()`, `calculate1RM()` and `calculateTrainingMax()` functions in [Liftoscript](/features/liftoscript). Epley, Brzycki and Lombardi count reps in reserve as extra reps.
+
 ### Dark mode and text size
 
-By default the app follows your phone's light or dark theme. Turn **Dark mode** on or off under **Appearance** to override it.
+**Theme** under **Appearance** has three options. **System**, the default, follows your phone's light or dark mode. **Light** and **Dark** keep the app in one theme.
 
 The text size slider, marked **A A**, goes from 12 to 24 in steps of 2. It starts from your device text size, and the label under it says **Matching your device text size**. Move it, and the label changes to **Set in the app**. Tap **Use device size** to follow the device again. Icons and exercise thumbnails scale with the text.
 
@@ -83,7 +94,7 @@ Turn on **Always On Display** under **Workout** to stop the screen from sleeping
 
 Category: Start here. Page: https://www.liftosaur.com/features/chatgpt-claude-and-ai
 
-Add Liftosaur to ChatGPT, or connect Claude and Gemini through the MCP server, and ask the assistant to write programs, log workouts and analyze your history.
+Connect ChatGPT, Claude or Gemini to Liftosaur and ask the assistant to write programs, log workouts, build dashboards and analyze your history.
 
 ### Add Liftosaur to ChatGPT
 
@@ -100,6 +111,7 @@ From then on you talk to it like this:
 - "@Liftosaur I did 3x5 squats at 225 lb today, log it."
 - "@Liftosaur how has my bench press progressed over the last month?"
 - "@Liftosaur my program does not have enough back work, fix it."
+- "@Liftosaur make me a dashboard with my bench e1RM and my weekly chest sets."
 
 The change lands in the app right away. There is no need to close and reopen it.
 
@@ -115,8 +127,9 @@ Behind the plugin is the Liftosaur MCP server. MCP (Model Context Protocol) is a
 - **Gyms and equipment**: list your gyms, add one, rename one or make it current, and edit bars, plates and fixed weights.
 - **Exercise settings**: read and set your 1RM, weight rounding, equipment and notes per exercise.
 - **Measurements**: read your bodyweight, body part and body fat history, add a value, edit one, or delete one.
+- **Dashboards**: list your dashboards on the Graphs tab, read one, create one, edit one, switch to one, or delete one. `run_dashboard` tries a dashboard on your data before saving it.
 - **Testing and analysis**: `run_playground` simulates a workout to check that a progression works. `get_program_stats` reports duration per day, weekly volume per muscle group, and the strength vs hypertrophy split.
-- **Reference**: the Liftoscript language reference, complete program examples, the program design guide, the workout record format, the built-in exercise list, and the source of every built-in program.
+- **Reference**: the Liftoscript language reference, complete program examples, the program design guide, the Liftograph dashboard reference, the workout record format, the built-in exercise list, and the source of every built-in program.
 
 Everything that touches your account needs [Premium](/features/premium). The reference tools work without an account.
 
@@ -127,6 +140,20 @@ Ask for the program you want. The assistant reads the Liftoscript reference, wri
 To change a program, describe the change. The assistant reads your current program with `get_program`, edits the Liftoscript, and saves it with `update_program`.
 
 To check balance, ask for `get_program_stats`. It returns volume per muscle group and session length.
+
+### Build a dashboard with an assistant
+
+A dashboard is the page on the Graphs tab: your graphs, numbers, muscle map and training calendar. See [Graphs and Dashboards](/features/graphs) for what it can show. Instead of building one by hand, describe it:
+
+- "Make me a dashboard with my squat, bench and deadlift e1RM for the last year."
+- "Add a row with my weekly sets for chest and back, and my bodyweight next to it."
+- "Show how many workouts I did per week, and my training calendar for 6 months."
+
+The assistant reads the dashboard reference, writes the dashboard, and runs it on your real data with `run_dashboard`. This shows when a graph would come out empty, for example because you never logged that exercise. The assistant fixes it before saving. Then it saves the dashboard with `create_dashboard`. The new dashboard opens on your Graphs tab right away.
+
+To change a dashboard, describe the change, like "make the bench graph show only the last 6 months". The assistant reads the dashboard with `get_dashboard` and saves the change with `update_dashboard`. If it gets the format wrong, tell it to call `get_liftograph_reference` first.
+
+You can keep editing a dashboard in the app after the assistant creates it. Dashboards need [Premium](/features/premium), like the rest of the Graphs tab.
 
 ### Connect Claude, Gemini and other clients
 
@@ -237,19 +264,27 @@ Tap a **Reps** or **Weight** field. A keypad opens with digits, **+**, **-**, ba
 
 The RPE column shows the RPE you logged after a `@8+` set, as `@8`.
 
+### Keep a new weight in the program
+
+A weight you change in the workout is for this workout only. Next time, the app gives you the program weight again. When you complete a set at another weight, the set shows a line like **185 lb instead of 210 lb · Update program…**.
+
+Tap **Update program…**. The **Update program weights** sheet lists every weight of this exercise in the program, by week and day. The app scales them by the same ratio as your change and rounds them to your plates. Edit any of them, then tap **Apply**. The program gets the new weights, and today's remaining sets use them too.
+
+The line shows only for sets with a fixed weight, like `3x5 210lb`. It does not show for a percentage of 1RM, for a set that asks for the weight, or for an exercise whose `update:` script changes the weights.
+
 ### Change what a set asks for
 
-Tap the pencil icon on the expanded set and pick **Edit Target**. The **Edit Set Target** sheet has **Min** and **Max** reps, an **AMRAP?** switch, the target **Weight** with an **Ask?** switch, and switches for **Enable RPE?**, **Enable Set Timer?** and **Enable Custom Rest Timer?**. The change applies to this workout only. **Delete Set** in the same menu removes the set.
+Tap the pencil icon on the expanded set and pick **Edit Target**. The **Edit Set Target** sheet has **Min** and **Max** reps, an **AMRAP?** switch, the target **Weight** with an **Ask?** switch, and switches for **Enable RPE?**, **Enable Set Timer?** and **Enable Custom Rest Timer?**. The change applies to this workout only. **Delete** at the bottom of the sheet removes the set, and so does **Delete Set** in the pencil menu.
 
 ### Add sets, expand and collapse
 
 Tap a set row to expand it. Tap it again to collapse it. After you complete the expanded set, the next unfinished set expands. If you collapsed a set yourself, the sets stay collapsed after that.
 
-**Add Warmup Set** and **Add Set** under the sets add one row each. **Add Set** copies the last set of the exercise, or the last set from your previous workout when there are none.
+**Add Warmup Set** and **Add Set** under the sets add one row each. See [Warmup Sets](/features/warmups) for where warmups come from. **Add Set** copies the last set of the exercise, or the last set from your previous workout when there are none.
 
 ### See plates, the rounded weight, and estimated 1RM
 
-The second column header is **Target**. Tap it to cycle: **Target**, **Previous Set**, **Plates**, **e1RM**. **Plates** needs Premium and equipment set for the exercise. **e1RM** is the estimated one rep max for each set: the set's weight divided by the share of 1RM that the RPE chart gives for its reps at its RPE, with RPE 10 assumed when none is logged.
+The second column header is **Target**. Tap it to cycle: **Target**, **Previous Set**, **Plates**, **e1RM**. **Plates** needs Premium and equipment set for the exercise. **e1RM** is the estimated one rep max for each set: the set's weight divided by the share of 1RM that your [1RM formula](/features/first-run-and-settings) gives for its reps at its RPE, with RPE 10 assumed when none is logged.
 
 When the program's weight does not match your plates, the target shows the exact weight crossed out like ~~212lb~~ and the rounded weight underlined, 210lb. Tap the underlined weight. A sheet titled **Why is the weight adjusted?** explains the percentage of your 1RM, the kg to lb conversion, the bar weight, the plates per side, or the closest fixed dumbbell.
 
@@ -265,13 +300,15 @@ The card header has **Equipment** and, when the program uses percentages, **1RM*
 
 Tap the cog, then **Show Exercise Notes**. A text field appears: "Add workout notes for this exercise here...". Next time, the card shows it as **Previous Note** with its date, for two months. The card also shows the exercise description from the program and the notes from its stats screen.
 
+Exercise and equipment notes can hold Markdown images, like `![](https://example.com/machine.jpg)`. The card shows the photo at its own size, up to the card width, so a picture of the gym machine is right there in the workout. Tap the image to open it.
+
 For notes on the whole workout, tap the kebab at the top and pick **Show Workout Notes**.
 
 ### Past history, graphs and PRs
 
 Scroll below the sets. The graph shows your weights over time for this exercise, after two or more past workouts. It needs Premium. **Hide Graphs and PRs** hides this block.
 
-**Personal Records** lists **Max Weight** and **Max 1RM** with their dates. **Max 1RM** is an estimate (e1RM), not a lift you did. The app takes the weight of a set and divides it by the share of your 1RM that the RPE chart gives for that many reps at that RPE. A set without a logged RPE counts as RPE 10, so 5 reps at 200 lb become 200 lb ÷ 0.865 ≈ 231 lb. The chart follows the OpenPowerlifting RPE calculator. Under the records is every past workout of this exercise.
+**Personal Records** lists **Max Weight** and **Max 1RM** with their dates. **Max 1RM** is an estimate (e1RM), not a lift you did. The app takes the weight of a set and divides it by the share of your 1RM that your 1RM formula gives for that many reps at that RPE. A set without a logged RPE counts as RPE 10. With the default **RTS (Tuchscherer)** formula, 5 reps at 200 lb become 200 lb ÷ 0.865 ≈ 231 lb. Pick the formula under **Me → 1RM Formula**. Under the records is every past workout of this exercise.
 
 ### Muscles worked today
 
@@ -280,6 +317,8 @@ Tap the kebab at the top and pick **Day Muscles**. The **Muscles Map** screen op
 ### Pause and keep the screen on
 
 The header shows the workout time with a blinking colon. Tap the pause icon next to it to pause, and the play icon to resume.
+
+On iPhone, a red heart and your heart rate show next to the time. The app reads it from an Apple Watch or from AirPods Pro 3. Without one of them, the heart does not show.
 
 To stop the phone from locking, go to **Me → Settings** and turn on **Always On Display**. The screen stays on while the app is open.
 
@@ -564,6 +603,117 @@ Squat / 3x8 100lb / progress: custom() {~
   askweights[ns] = 1
 ~}
 ```
+## Warmup Sets
+
+Category: Workout. Page: https://www.liftosaur.com/features/warmups
+
+Warmups come from your program, your own default per exercise, or the built-in scheme. Change them per week, give each set its own rest, or turn them off.
+
+### Warmups in a workout
+
+Warmup sets come before the working sets of an exercise. Each one has a **W** instead of a set number, and the word **Warmup** over its reps and weight. Complete a warmup with the checkmark, like any set. It turns green.
+
+Completing a warmup starts the [rest timer](/features/rest-timer). The set's own rest time comes first. Otherwise the timer uses **Warmup** under **Me → Timers**, 90 seconds by default.
+
+**Add Warmup Set** under the sets adds one more. The first one starts at the empty bar. The next ones copy the last warmup.
+
+Warmups do not count toward volume, reps or sets per muscle group. The CSV export includes them, marked in the **Is Warmup Set?** column.
+
+### Where warmups come from
+
+The app picks the warmups for an exercise in this order:
+
+1. The `warmup:` of the exercise in your program.
+2. Your own default for the exercise, from its stats screen.
+3. The built-in scheme.
+
+`warmup: none` in the program, or **No warmups** as the default, means no warmups at all.
+
+### The built-in scheme
+
+Every built-in row is 1 set of 5 reps, at 30%, 50% and 80% of the first working set. A row is left out when the first working set is light. The limit depends on the exercise:
+
+- Most exercises skip 30% at 60 lb or less, 50% at 30 lb or less, and 80% at 10 lb or less. In kg: 30, 15 and 5.
+- Most barbell lifts, like the squat, bench press and overhead press, skip 30% at 120 lb, 50% at 90 lb and 80% at 45 lb. In kg: 60, 45 and 20.
+- Deadlifts and the bent-over row skip 30% at 150 lb, 50% at 125 lb and 80% at 95 lb. In kg: 70, 60 and 40.
+
+Custom exercises use the barbell limits. A bodyweight exercise with 0 lb gets no warmups, because every row is under its limit.
+
+### Change the default for one exercise
+
+Go to **Me → Exercises** and tap an exercise, or tap the exercise name in a workout. The **Exercise Stats** screen has a **Default Warmups** section. It shows the built-in rows, like "5 × 30%" with "skip if first set ≤ 60lb".
+
+- **Customize** copies the built-in rows into a table you can edit.
+- **No warmups** turns warmups off for this exercise.
+- **Use built-in** goes back to the built-in scheme.
+
+The table has **Reps**, **Weight**, **Rest, s** and **Skip if ≤** columns. Weight is in lb, kg, or % of the first working set. **Skip if ≤** leaves the row out when the first working set is that weight or lighter. Swipe a row left and tap **Delete** to remove it. **Add Warmup Set** adds a row.
+
+The default is saved per exercise and equipment. So a barbell squat and a Smith machine squat can have different warmups. A program with a `warmup:` for the exercise ignores the default.
+
+### Write warmups in the program
+
+Add `warmup:` to an exercise line in [Liftoscript](/features/liftoscript):
+
+```liftoscript
+Squat / 5x5 / 225lb / warmup: 1x5 45lb, 1x5 135lb, 1x3 80%
+```
+
+A percentage is of the first working set, not of your 1RM. `0%` is the empty bar. Program warmups have no skip limits.
+
+Add a rest time after the weight to give a warmup set its own rest:
+
+```liftoscript
+Squat / 5x5 / 225lb / warmup: 1x5 50% 30s, 1x3 80% 90s
+```
+
+A percentage over 100% stays heavier than the working weight. `1x1 120%` before 225 lb is 270 lb. On an assisted exercise with a negative weight, a percentage over 100% means more assistance.
+
+### Different warmups in different weeks
+
+A `warmup:` applies to later weeks on the same day, until the next `warmup:` changes it. So a deload week can turn warmups off, and the next week brings them back:
+
+```liftoscript
+# Week 1
+### Day 1
+Squat / 3x5 / 200lb / warmup: 1x5 45lb, 1x3 135lb
+
+# Week 4
+### Day 1
+Squat / 3x5 / 150lb / warmup: none
+
+# Week 5
+### Day 1
+Squat / 3x5 / 210lb / warmup: 1x5 45lb, 1x3 135lb
+```
+
+Weeks before the first `warmup:` use it too. If Week 1 has no `warmup:` and Week 3 has `warmup: none`, Week 1 gets no warmups either. An exercise that reuses another with `...Squat` takes its warmups only when it has no `warmup:` in any week.
+
+### Change warmups with a script
+
+An `update:` script can change the warmups of the current workout with `warmupWeights`, `warmupReps`, `warmupTimers` and `numberOfWarmupSets`. This one adds a 90% warmup, and drops all warmups in week 4:
+
+```liftoscript
+Squat / 3x5 / 225lb / update: custom() {~
+  if (setIndex == 0) {
+    warmupWeights[numberOfWarmupSets] = 90%
+    if (week == 4) {
+      numberOfWarmupSets = 0
+    }
+  }
+~}
+```
+
+A percentage written to `warmupWeights` is a percentage of the 1RM. Completed warmups never change. `progress:` scripts can read the warmup variables but not change them. [Dashboards](/features/graphs) can read `warmupWeights`, `warmupReps` and the completed warmups.
+
+### Fewer plate changes in warmups
+
+Your [equipment](/features/equipment-and-gyms) can make warmups easier to load:
+
+- For plates, **Use fewer plates for warmups** adds a **Warmups use only** card. Warmups then load only the plate sizes you switch on there.
+- For a weight stack with add-ons, **Skip add-ons in warmups** makes warmups use the stack only.
+
+When those plates cannot make a warmup weight, the app uses all your plates for it.
 ## Supersets
 
 Category: Workout. Page: https://www.liftosaur.com/features/supersets
@@ -1174,7 +1324,7 @@ A word and a colon before the name is a label. `main: Squat` and `accessory: Squ
 Squat / 4x5 (Main), 1x5+ (AMRAP)
 ```
 
-[The Liftoscript reference](/doc/liftoscript) covers the rest: warmups, set variations, `update` scripts, state variables and tags.
+[The Liftoscript reference](/doc/liftoscript) covers the rest: warmups, set variations, `update` scripts, state variables and tags. [Warmup Sets](/features/warmups) explains `warmup:` with examples.
 
 ### Type it in the app
 
@@ -1303,7 +1453,10 @@ A progression writes exact weights into the program. When the increment is not a
 - `bodyweight` is your latest bodyweight from measurements. `weights = bodyweight` in an update script tracks pull-ups. [Equipment, Plates and Gyms](/features/equipment-and-gyms) shows the full setup for weighted and assisted pull-ups.
 - Tags let one exercise change another's state. Write `Squat / 3x8 / id: tags(1)`, then `state[1].rating = 10` from another script.
 - Progression ladders: `Split Squat | ! Bulgarian Split Squat | Pistol Squat / 3x8 0lb`. `exerciseVariationIndex += 1` moves to the next movement.
-- Built-in functions: `floor`, `ceil`, `round`, `sum`, `min`, `max`, `increment`, `decrement`, `roundWeight`, `rpeMultiplier`, `calculate1RM`, `zeroOrGte`, and `print` to show values in the preview.
+- Built-in functions: `floor`, `ceil`, `round`, `sum`, `min`, `max`, `increment`, `decrement`, `roundWeight`, `rpeMultiplier`, `calculate1RM`, `zeroOrGte`, `random`, and `print` to show values in the preview.
+- Text in quotes makes `print` messages readable: `print("Hit all reps, adding 5lb. e1RM: " + calculate1RM(completedWeights[1], completedReps[1]))`.
+- One script can serve several exercises. The `exercise` variable holds the exercise name, like `t1: Squat`. `isExercise("Squat")` is true for a Squat with any label, and `isExercise("Bench Press, Dumbbell")` also checks the equipment. `isProgramExercise("t1: Squat")` matches the name with its label, as the program text writes it. So `weights += isExercise("Deadlift") ? 10lb : 5lb` adds more to the deadlift.
+- `random(8, 12)` returns a whole number from 8 to 12, both included. The same workout always gives the same numbers, on the phone, on the watch and in the preview. In a `progress` script, `reps = random(2, 11)` gives one number to all sets. In an `update` script, each set that is not completed gets its own number.
 
 See [Liftoscript](/doc/liftoscript) for every variable and function.
 ## Playground
@@ -1370,7 +1523,7 @@ Write your program in a browser with a full keyboard, autocomplete and weekly vo
 
 Go to [liftosaur.com/planner](/planner), the **Web Editor** link in the site menu. You do not need an account to write a program there. The page starts with **Week 1** and **Day 1** and a help box that shows the syntax.
 
-The editor is built for a big screen. On a laptop the stats sit to the right of the text, and the page can use up to 2400 pixels of width.
+The editor is built for a big screen. On a laptop the stats sit to the right of the text. If you close the help box, **How to use Web Editor** brings it back.
 
 ### Write the program
 
@@ -1383,13 +1536,21 @@ Squat / 3x8 @8
 
 Autocomplete suggests exercise names as you type. Errors show inline, in the text. See [Liftoscript](/doc/liftoscript) for the full syntax.
 
-Weeks are tabs. Inside a week you can **Add Day**, **Delete Day**, **Add Week**, **Duplicate Week** and **Delete Week**. **Add Week Description** and **Add Day Description** add Markdown notes.
+The toolbar has three modes, the same as the Program tab in the app: **Reorder**, **By Weeks** and **Full Program**.
 
-Click the document icon in the toolbar to switch to **Full Program** mode. The whole program becomes one text, with `# Week 1` and `## Day 1` headings. This mode has find and replace with regular expressions, and multiple cursors with Cmd+click or Ctrl+click. Click **Apply** to go back to the per-day view, or **Cancel** to drop the changes.
+**By Weeks** shows one week at a time, with a text box per day. Weeks are tabs that scroll sideways, with arrow buttons when they do not fit. The **+** after the tabs adds a week. The icons next to the week name duplicate or delete it. A copy goes to the end as the last week. **Add Day** adds a day. **Add week description** and **Add workout description** add Markdown notes.
+
+**Reorder** is the drag-and-drop grid from the app. Drag weeks, days and exercises to change the program structure. It needs a program without errors.
+
+**Full Program** puts the whole program in one text, with `# Week 1` and `## Day 1` headings. This mode has find and replace with regular expressions, and multiple cursors with Cmd+click or Ctrl+click. Every change shows up in the other modes right away, so you can switch modes at any time.
+
+**Undo** and **Redo** in the toolbar, or Cmd+Z, undo the same steps in every mode and every text box.
 
 ### Check volume and balance
 
-To the right of the editor is **Week Stats**. It shows **Total Sets**, **Strength Sets** and **Hypertrophy Sets**, then sets for **Upper**, **Lower**, **Core**, **Push**, **Pull** and **Legs**, then sets per muscle group.
+To the right of the editor is a side panel with two parts. **Summary** shows the days per week, the exercises per day and the workout time. **Stats** has three tabs: **Weekly**, **Daily** and **Exercise**. On a narrow screen, the panel opens from a toolbar button.
+
+The **Weekly** tab shows **Total Sets**, **Strength Sets** and **Hypertrophy Sets**, then sets for **Upper**, **Lower**, **Core**, **Push**, **Pull** and **Legs**, then sets per muscle group.
 
 Each line reads like `Chest: 8↑ (3s, 5h), 2d`: 8 sets in total that week, of which 3 are strength (`s`, under 8 reps) and 5 hypertrophy (`h`, 8 reps or more), on 2 days (`d`). A synergist set counts as a fraction, 0.5 by default, and each number is rounded on its own, so the parts may not add up to the total.
 
@@ -1401,7 +1562,7 @@ A front and back body figure below the numbers shades the muscles you train that
 
 The cog icon opens **Settings**. There you set the **Strength sets %** and **Hypertrophy sets %** split, the **Synergist multiplier**, and the **Min**, **Max** and **Freq, days** targets under **Weekly Sets Per Muscle Group**. When you are signed in, these settings save to your account and the app uses them too.
 
-In Full Program mode, three toolbar icons open week stats, day stats, and exercise stats for the line under the cursor. The exercise stats graph volume and intensity per week.
+The **Daily** tab shows the same numbers for one day. The **Exercise** tab graphs the volume and intensity of one exercise per week.
 
 ### Try the program before you run it
 
@@ -1409,7 +1570,7 @@ Click the eye icon to open **Program Preview**. It lists every workout the progr
 
 ### Send it to your phone
 
-Click the link icon. The editor copies a link to the clipboard and shows a QR code for it. The link holds the full program, so it never changes after you copy it. Editing the program again makes a new link.
+Click **Copy program link** in the **Summary**. The editor copies a link to the clipboard and shows a QR code for it. **Export program to image** under it saves the program as a picture. The link holds the full program, so it never changes after you copy it. Editing the program again makes a new link.
 
 In the app, open **Choose your program** and tap **Import from link**. The sheet says **Paste link from /program web editor**. Paste the link and tap **Add**. The app accepts `liftosaur.com/p/...` and `liftosaur.com/n/...` short links, and long links with the program data inside.
 
@@ -1423,7 +1584,7 @@ From the phone, open the program, tap the three dots in the top right, then **Co
 
 A program from your account opens with a **Save** button. There is no autosave. **Save** stays off until you change something, and the browser warns you if you leave with unsaved changes. Once saved, the phone gets the new program without a restart.
 
-Every save on the web or in the app stores a snapshot. The **Versions** link next to the title opens the list, and you can restore any of the last 100.
+Every save on the web or in the app stores a snapshot. **Versions** in the **Summary** opens the list, and you can restore any of the last 100.
 
 ### Train from a laptop
 
@@ -1504,7 +1665,7 @@ Under the name, the screen says **Built-in exercise** or **Custom exercise**, th
 
 ### Records, graph and history
 
-With more than one workout, the screen shows the exercise graph. **Personal Records** lists **Max Weight** and **Max 1RM**, with the reps and weight of the set behind it and the date. Tap a record to open that workout.
+With more than one workout, the screen shows the exercise graph. **Personal Records** lists **Max Weight** and **Max 1RM**, with the reps and weight of the set behind it and the date. Tap a record or a past workout to open that workout, scrolled to this exercise.
 
 The history below shows each workout's sets, **Volume**, program state and notes. Tap an entry to edit that workout. The filter icon has **Ascending sort by date**, **Hide entries without exercise notes** and **Hide entries without workout notes**.
 
@@ -1790,76 +1951,186 @@ On the **Gyms** screen, the pencil opens that gym's equipment, with a **Gym Name
 With two or more gyms, **Me** gets a **Current Gym** field. Pick a gym there, and every exercise switches to the equipment you attached for that gym. **Available Equipment** now opens the **Gyms** screen first.
 
 A travel gym needs no setup. Leave its exercises on **None**, and the app rounds to **Default Rounding** until you are back.
-## Graphs
+## Graphs and Dashboards
 
 Category: Progress. Page: https://www.liftosaur.com/features/graphs
 
-See max weight, volume and estimated 1RM per exercise, weekly volume per muscle group, and bodyweight. Long-press a point to see the workout behind it.
+Build your own progress screen. Mix graphs, numbers, a muscle map and a training calendar, and keep several dashboards for different goals.
 
-### Where the graphs live
+### What the Graphs tab shows
 
 Tap **Graphs** in the footer. Graphs are a Premium feature. Without Premium, the tab opens the subscription screen instead.
 
-The first time, the screen says "Select graphs you want to display by tapping filter icon at right top corner." Every graph you pick stays on this screen, in the order you set, until you remove it.
+The Graphs tab shows one **dashboard**: a page of **widgets**, placed in rows from top to bottom. A widget is one block on the page, like a graph or a number.
 
-Each graph is a line chart with the date on the X axis.
+There are five kinds of widget:
 
-### Choosing which graphs to show
+- **Graph**. Lines, bars or dots over time, like your squat e1RM (estimated one rep max) for the last year.
+- **Value**. One big number, like your current bench e1RM, with the change since an earlier date.
+- **Muscles**. A body map and a list of how many sets each muscle group got per week.
+- **Calendar**. One square per day. Days with a finished workout are colored.
+- **Text**. Your own headings and notes between the widgets.
 
-Tap the filter icon at the top right. A sheet opens with four groups:
+The name of the dashboard is at the top of the screen. If you used graphs before dashboards came out, the app moved your old graphs into a dashboard named **Graphs**. An empty dashboard says "This dashboard is empty. Tap the pencil to add graphs."
 
-- **Selected Graphs**. The graphs on the screen. Drag the handle on the left to reorder. Tap the X on the right to remove.
-- **Available Exercise Graphs**. Every exercise in your history that is not on the screen yet. Tap one to add it.
-- **Available Muscle Groups Graphs**. One graph per muscle group, plus **Total Weekly Volume**.
-- **Available Stats Graphs**. **Bodyweight** and every length or body fat measurement you have logged.
+When your only dashboard is empty, the tab says **Your dashboard is empty** and shows a **Generate my first dashboard** button. Tap it, and the app fills the dashboard from your data. You get e1RM values and a 1-year graph for your 3 most-trained lifts, a muscle map of the last 7 days, a calendar, your bodyweight, and **Workouts in 7 days**. The app picks the lifts from your last 6 months of history, barbell lifts first. With no history, it picks them from your current program. You can change all of it later.
 
-If you have no history and no measurements, the sheet says "You haven't tracked any workouts or measurements yet."
+### Reading a graph
 
-### Reading an exercise graph
+Each graph has a legend at the top, with one chip per line. Tap a chip to hide that line, and tap it again to show it.
 
-The dropdown at the top right of each exercise graph switches between **Max Weight** and **Volume**.
+Under the graph, the app shows the latest value of each line, marked **Latest**.
 
-- **Max Weight** shows the heaviest set of that exercise in each workout. A second line shows the estimated one rep max (e1RM) of your best set that day: its weight divided by the share of 1RM that the RPE chart gives for its reps at its RPE, with RPE 10 assumed when none is logged. It is the same number as the **e1RM** column on the workout screen, see [Logging a Workout](/features/workout-screen).
-- **Volume** shows weight × reps summed over all sets in the workout.
+Touch the graph, hold for a moment, then slide your finger. The values under the graph change to the point under your finger, with its date. If the point comes from a workout, a **Workout** link appears. Tap it to open that workout.
 
-Long-press a point. A legend appears above the chart with the date, the weight and reps, and the e1RM. It also shows the notes you wrote for that exercise or workout, and the state variables of the exercise on that day, like `rm1` or `increment`. Tap **Workout** in the legend to open that workout. Tap the X to close the legend.
+The buttons **1M**, **3M**, **6M**, **1Y** and **All** under the graph change the time range until you leave the screen. To change the range the graph opens with, edit the widget.
 
-With **Add program lines to graphs** on, a vertical line marks each date you switched programs, labelled with the program name.
+To zoom:
 
-### Zooming in
+- Pinch with two fingers to zoom in or out.
+- Drag with two fingers to move along the dates.
+- Double-tap the graph to reset the zoom.
 
-Pinch with two fingers to zoom the date range. Drag with two fingers to move the zoomed area. Double-tap the chart to reset the zoom.
+### Reading the other widgets
 
-### Muscle group volume per week
+**Value.** The big number is the latest value. Under it, an arrow shows the change, for example "▲ 7.5 vs 4w": the value is 7.5 higher than 4 weeks ago. Green means the change is good for you, red means it is bad. A value can also have a small chart under the number, called the trend.
 
-A muscle group graph has one point per week. The dropdown switches between **Volume** and **Sets**.
+**Muscles.** The body map colors each muscle by how many sets it got per week. The list next to it or under it gives the exact sets per week for each muscle group.
 
-Liftosaur counts only sets you finished. A set for a target muscle counts once. A set for a synergist muscle counts by the synergist multiplier from your settings. The **Total** graph counts every finished set once. The week starts on Monday or Sunday, following **Week starts from** in **Me → Settings**.
+Liftosaur counts only sets you finished. A set counts once for its target muscles. For synergist muscles (muscles that help), it counts by the synergist multiplier from your settings. To change which muscles an exercise trains, open the exercise from **Me → Exercises** and tap **Override Muscles**.
 
-The built-in groups are shoulders, triceps, back, abs, glutes, hamstrings, quadriceps, chest, biceps, calves and forearms. Custom muscle groups get a graph too. To change which muscles an exercise trains, open the exercise from **Me → Exercises** and tap **Override Muscles**.
+**Calendar.** Each square is one day. A colored square is a day with a finished workout, and the outlined square is today. The number at the top is your week streak: how many weeks in a row you finished at least one workout.
 
-### Bodyweight and measurements
+The line at the bottom counts your workouts in the range, like "24 workouts in 6 months". The week starts on Monday or Sunday, following **Week starts from** in **Me → Settings**.
 
-Add **Bodyweight** from the **Available Stats Graphs** group. It plots every bodyweight entry you logged. Length measurements, like waist or chest, and body fat percentage each get their own graph in the same way.
+### Keep several dashboards
 
-Once the bodyweight graph is on the screen, a new toggle appears in settings: **Add bodyweight to all graphs**. It draws your bodyweight as a green line on every exercise graph, so you can see how your lifts moved with your weight.
+You can have up to 20 dashboards. For example, one for strength, one for bodyweight and diet, and one for your current program.
 
-### Graph settings
+Tap the dashboard name at the top of the Graphs tab. The **Dashboards** sheet opens. In it you can:
 
-The **Settings** group at the top of the picker sheet has:
+- Tap a dashboard to switch to it.
+- Rename, duplicate or delete it with the buttons on its row.
+- Tap **New dashboard** to make an empty one. The app opens it for editing right away.
 
-- **Default exercise graph type**. **Weight** or **Volume**. New exercise graphs open with this type.
-- **Default muscle group graph type**. **Volume** or **Sets**.
-- **Same range for X axis for all graphs**. Off by default. Each graph starts at its first date and ends at its last. On, every graph shares one date range, capped to the last year, so you can compare them.
-- **Add bodyweight to all graphs**. Shown once the bodyweight graph is selected.
-- **Add calculated 1RM to graphs**. On by default. Turns the e1RM line on the Max Weight graphs on or off.
-- **Add program lines to graphs**. Turns the program change lines on or off.
+You can't delete your only dashboard.
+
+### Edit a dashboard
+
+Tap the pencil at the top right of the Graphs tab. The **Edit dashboard** screen opens. It shows your widgets as tiles, with your real data in them.
+
+Changes are saved only when you tap **Save** at the top right. If you go back without saving, the app asks "Discard unsaved changes to this dashboard?". The arrows at the top left undo and redo your changes.
+
+### Rows
+
+Every widget sits in a row. Above each row, **ROW** has the buttons **1**, **2**, **3** and **4**. They set how many columns the row has. A row with 2 columns puts two widgets side by side.
+
+Graph, Muscles and Calendar widgets need at least half of the row, so a row holds at most 2 of them. Value and Text widgets need a quarter, so a row holds up to 4. When a widget does not fit, the app greys out that column count.
+
+### Add a widget
+
+- Tap **+ Widget** under a row to add a widget in a new row. Then pick its kind.
+- Tap **+ Row** to add an empty row with 2 columns.
+- Tap **+ Widget** in an empty column to fill that column.
+
+### Change, copy, move or delete a widget
+
+Tap the **•••** button on a tile. The menu has:
+
+- **Edit**. Opens the widget settings.
+- **Edit as text**. Opens the text editor at this widget.
+- **Duplicate**. Adds a copy of the widget.
+- **Delete**. Removes the widget.
+
+To move a widget, touch the tile and hold for half a second, then drag it. A purple line shows where it will land. A red line means it does not fit there.
+
+### Widget settings
+
+Tap **Edit** in the tile menu. A sheet opens with a preview of the widget at the top. The preview changes as you change the settings. **Done** keeps the changes and **Cancel** drops them. The **Text** tab shows the same widget as text.
+
+Every widget starts with a **Caption**: text shown right above it, like a title or a note. It can use **bold**, _italic_, headings and lists. Leave it empty for no caption.
+
+The other fields depend on the kind of widget.
+
+### Graph
+
+- **Range**. The time range the graph opens with: **4w**, **3m**, **6m**, **1y**, **all**, or **Custom**, like `8w`. Here `w` means weeks, `m` months and `y` years.
+- **Series**. The lines on the graph. Tap a series to change it. Drag the handle on its left to change the order. Tap **+ Add series** to add another line.
+
+Each series has these fields:
+
+- **Name**. The name in the legend.
+- **Source**. Where the data comes from. **Exercise** is one exercise from your workouts. **Workouts** is all your workouts together. **Body stat** is a measurement, like bodyweight, body fat, waist, or sleep, calories and protein from health sync.
+- **Label**, **Program** and **Day**. Filters for Exercise and Workouts sources, for example only the sets from one program, or only from day 2. Empty means any.
+- **What to plot**. For an exercise: **Max weight**, **e1RM**, **Volume** or **Max reps**. For workouts: **Volume**, **Sets per muscle**, **Volume per muscle** or **Duration**. For a body stat: **Value**.
+- **Group**. Joins the points in one period into a single point. For example, **Sum** with a period of 1 week gives one point per week with the total. **None** keeps one point per workout.
+- **Smooth**. Evens out a jumpy line. Each point becomes the average, max or another summary of the points before it. **None** draws every point as it is.
+- **Mark**. **Line**, **Bars** or **Dots**. **Auto** picks one for you.
+- **Axis**. **Left** or **Right**. Put a series on the right axis when its numbers are very different from the others, like bodyweight next to a squat.
+- **Color**. The color of the line.
+
+e1RM is the weight you could lift for 1 rep, calculated from a heavier set with more reps. It is the same number as the **e1RM** column on the workout screen. See [Logging a Workout](/features/workout-screen).
+
+### Value
+
+A value has the same series fields as a graph, without Mark, Axis and Color. It also has:
+
+- **Compare with**. Shows the change since that long ago, like "▲ 7.5 vs 4w". **None** shows only the number.
+- **Trend**. Draws a small chart of that period under the number. **None** hides it.
+
+### Muscles
+
+- **Range**. How far back to count sets. The shortest range is 7 days. The numbers are always per week, so a range of 4 weeks shows the weekly average over those 4 weeks.
+- **Show**. **Map and sets**, **Map**, or **Sets**.
+- **Muscle groups in the sets list**. Pick which groups the list shows. **All** shows every group.
+
+### Calendar
+
+- **Range**. How many days the calendar shows, like 3 or 6 months.
+
+### Text
+
+Tap **Edit** to change the text. It can use **bold**, _italic_, headings, lists and links (Markdown).
+
+### The text editor
+
+Every dashboard is stored as text, in a small language called Liftograph. The settings screens write this text for you, so you can use dashboards without ever reading it.
+
+On the **Edit dashboard** screen, the two buttons at the top right switch between the tiles and the text. The text of the dashboard at the top of this page:
+
+```
+// ## Strength
+row {
+  value / name: Squat e1RM / source: exercise(Squat) / y: e1rm / compare: 4w
+  value / name: Bench e1RM / source: exercise(Bench Press) / y: e1rm / compare: 4w
+}
+
+graph / range: 1y {
+  name: Squat / source: exercise(Squat) / y: e1rm
+  name: Deadlift / source: exercise(Deadlift) / y: e1rm
+}
+
+row {
+  muscles / range: 7d / show: map
+  calendar / range: 6m
+}
+```
+
+A line that starts with `//` is text. The other lines are widgets. `row { ... }` puts the widgets inside it side by side. The full syntax is in [Liftograph](/doc/liftograph).
+
+The editor suggests what to type next and marks mistakes. If the saved dashboard has a mistake, the Graphs tab shows a red message at the top. Tap the message to open the text editor and fix it.
+
+Your own formulas for what to plot work only in text. A widget that uses one shows the text in its settings, with an **Edit as text** button.
+
+### Ask an AI assistant to build a dashboard
+
+Describe the dashboard to ChatGPT or Claude, for example: "Make me a dashboard with my bench and squat e1RM, weekly sets for chest and back, and my bodyweight." The assistant writes the dashboard, checks it against your data, and saves it. It shows up on your Graphs tab right away. See [Using AI with Liftosaur](/features/chatgpt-claude-and-ai) for how to connect one.
 
 ### Personal records for one exercise
 
 Every exercise also has its own **Exercise Stats** screen. Open it from **Me → Exercises** and tap the exercise, or tap the exercise name during a workout.
 
-The screen shows the exercise graph with the e1RM line and program lines always on. Below the graph, the **Personal Records** card lists your **Max Weight** and **Max 1RM**, each with the date. The 1RM row also shows the set behind it, like `5 x 225lb`. Tap a record to open that workout. The exercise history follows below.
+The screen shows a graph of the exercise. The button at its top right switches between **Max Weight** and **Volume**. Below the graph, the **Personal Records** card lists your **Max Weight** and **Max 1RM**, each with the date. Tap a record to open that workout at this exercise. The exercise history follows below.
 
 Without Premium, the graph on this screen is blurred and does not respond to touch. The personal records stay visible.
 ## Week Insights
@@ -2097,6 +2368,94 @@ With **Sync Sleep & Nutrition** on, the app reads three metrics and stores one t
 On iOS the app reads the last 90 days. On Android it reads the last 30, because Health Connect does not return older records. If a day's total changes in the source, the next read replaces it in the app.
 
 The app never writes these metrics. Open **Me → Sleep & Nutrition** to see a graph and a list per metric. You can hide a day from the list and unhide it later. The data syncs to your account and is available through the REST API and the MCP server as the `health` category. See [Measurements](/features/measurements) for the screen.
+## Friends
+
+Category: Sharing and data. Page: https://www.liftosaur.com/features/friends
+
+Follow your friends' training. Invite with a link or QR code, choose what each follower sees, react to workouts, and let a coach edit your program.
+
+### Open Friends
+
+Go to **Me → Friends**. The row is in the **Account** group. It needs a signed-in account. Without one, the screen says "Log in to follow friends and see their workouts." and shows a **Log in** button.
+
+With no friends yet, the screen says **Train together** and shows an **Invite a friend** button.
+
+Your friends see your nickname. Until you set one, they see "A friend". The app asks for a nickname when you invite someone or ask to follow them. It also shows the **Pick a nickname your friends will see** card on the Friends screen. A nickname has up to 30 characters.
+
+The list has four sections, each with a count:
+
+- **Incoming requests**: people who want to follow you.
+- **Following**: people you follow, with the time of their last workout.
+- **Followers**: people who follow you, and what they can see.
+- **Sent**: your requests that wait for approval, marked **Pending**. Tap the X to cancel one.
+
+Following is one-way. When you follow someone, you see their training. They see yours only if they follow you too.
+
+### Invite a friend
+
+Tap **Invite a friend**. The screen shows a QR code with your nickname. Your friend scans it with the phone camera. Or tap **Share invite link** to send the link in a message.
+
+Anyone with the link can ask to follow you for 7 days. After that, the link stops working and the app says "This invite expired. Ask for a new one.". Each visit to the invite screen makes a new link.
+
+Your friend opens the link and taps **Follow** with your name. The request goes to you. Nobody follows you until you approve.
+
+### Approve a request
+
+Tap **Approve** next to the request. The **Follow request** screen has the card **Choose what they can see**:
+
+- **Workouts**: exercises, sets, reps and weights. Always on.
+- **Exercise & workout notes**: the notes you write on exercises and workouts. Off by default.
+- **See and edit my programs**: they can open your programs and change them. Off by default.
+
+**Follow {name} back** is on by default. It sends them a follow request too, and they choose what you can see.
+
+Tap **Approve** or **Decline**. To change the permissions later, open **Me → Friends**, tap the person under **Followers**, and switch them. **Remove follower** on that screen stops them from following you.
+
+These permissions also apply to apps your friend connects, like AI assistants.
+
+### See your friends' workouts
+
+Your friends' workouts show up in the feed on the **Home** tab, next to your own. A card shows the friend's name, the program and day, each exercise with its sets, and the duration, volume, sets and reps. It shows notes only if the friend shares them with you.
+
+Tap the friend's name to open their profile. It lists their workouts. **Unfollow** on the profile stops following them.
+
+### React to a workout
+
+Tap **+** under a friend's workout and pick one of 9 dino reactions. You give one reaction per workout. Tap your reaction again to remove it. The line under the reactions says who reacted, like "You, Sam & 2 others".
+
+Reactions on your own workouts show on your workout cards in the feed.
+
+### Choose whose workouts you see
+
+Tap the filter icon next to the week calendar on **Home**. The icon shows when you follow at least one person. The **Show in Feed** screen lists **You** and everyone you follow. Tap a person to hide or show their workouts. The feed changes right away. **Deselect all** hides everyone.
+
+### Let a coach edit your program
+
+When a follower has **See and edit my programs**, they can work on your programs as a coach. In their app, your profile gets a **Programs** row. It lists your programs, with **Current** on the one you run.
+
+A program opens as a preview with an **Edit on the web** button. It opens the program in the [web editor](/features/web-editor) on liftosaur.com. Saving there changes the program on your phone right away. The editor warns your friend: "You're editing {name}'s program, not yours."
+
+On your **Program** tab, a line says who changed the program and when, like "Sam edited this program · 2 hours ago". A red dot marks changes you have not seen. Tap the line to open **Changes by friends**. It shows each change as lines added and removed. Every change also shows in the program's history.
+
+### Friends on the website
+
+Sign in on [liftosaur.com](/) and open [Your Friends](/user/friends). The page lists the people you follow, with their last workout. **Workouts** shows a friend's feed, with reactions. If you can edit their programs, **Programs** lists them and opens each one in the web editor.
+
+Invites and approvals happen only in the app.
+
+### Notifications
+
+Go to **Me → Notifications**. Under **Friends**, three switches choose which pushes you get:
+
+- **Reactions**: when a friend reacts to your workout.
+- **Friend requests**: when someone wants to follow you, or accepts your request.
+- **Program edits**: when a friend you share programs with edits one of them.
+
+All of them are on by default. If notifications are off for Liftosaur on the phone, the screen shows **Open settings**.
+
+### Friends through AI and the API
+
+An AI assistant connected through MCP can list your friends, read their workouts, and read and edit the programs they let you edit. See [Using AI with Liftosaur](/features/chatgpt-claude-and-ai). The [API](/features/api) has the same endpoints under `/api/v1/friends`.
 ## Sharing Workouts
 
 Category: Sharing and data. Page: https://www.liftosaur.com/features/sharing-workouts
@@ -2474,6 +2833,8 @@ A key acts as you. It reaches everything the app stores for your account:
 - **Gyms and equipment**: create gyms, switch the current gym, and change bars, plates and fixed weights.
 - **Exercise data**: 1RM, rounding, notes, muscle overrides and per-gym equipment per exercise.
 - **Measurements**: bodyweight, body parts, body fat, and the read-only `sleep`, `calories` and `protein` series from Health sync.
+- **Dashboards**: list, read, create, update and delete the [dashboards](/features/graphs) on your Graphs tab, and preview a dashboard's values before you save it.
+- **Friends**: list the people you follow and read their workouts. If a friend lets you edit their programs, you can read and update those too. See [Friends](/features/friends).
 
 ### Call the API
 

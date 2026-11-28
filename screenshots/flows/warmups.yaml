@@ -1,0 +1,36 @@
+appId: ${APP_ID}
+---
+- runFlow: lib/login.yaml
+- tapOn:
+    id: footer-workout
+- tapOn:
+    text: ".*Demo Program.*"
+- waitForAnimationToEnd
+- takeScreenshot: warmups-workout
+- tapOn:
+    id: footer-me
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: menu-item-exercises
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: menu-item-exercises
+- tapOn:
+    id: menu-item-bench-press
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: customize-default-warmups
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: warmups-defaults
+- tapOn:
+    id: customize-default-warmups
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: add-default-warmup-set
+    direction: DOWN
+- takeScreenshot: warmups-custom

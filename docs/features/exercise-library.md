@@ -5,7 +5,7 @@ shortDescription: "Hundreds of built-in exercises with muscle maps. Search, filt
 category: "Exercises and equipment"
 order: 10
 datePublished: "2026-09-27"
-dateModified: "2026-09-29"
+dateModified: "2026-11-27"
 screenshots: [exercise-library-picker, exercise-library-stats]
 ---
 
@@ -93,7 +93,7 @@ Under the name, the screen says **Built-in exercise** or **Custom exercise**, th
 
 ![Personal Records and history on the exercise screen](/images/features/exercise-library/exercise-library-prs.webp)
 
-With more than one workout, the screen shows the exercise graph. **Personal Records** lists **Max Weight** and **Max 1RM**, with the reps and weight of the set behind it and the date. Tap a record to open that workout.
+With more than one workout, the screen shows the exercise graph. **Personal Records** lists **Max Weight** and **Max 1RM**, with the reps and weight of the set behind it and the date. Tap a record or a past workout to open that workout, scrolled to this exercise.
 
 The history below shows each workout's sets, **Volume**, program state and notes. Tap an entry to edit that workout. The filter icon has **Ascending sort by date**, **Hide entries without exercise notes** and **Hide entries without workout notes**.
 

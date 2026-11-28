@@ -157,6 +157,7 @@ export const Input = memo(
             hasError ? "border-text-error" : "border-border-neutral"
           }`}
           onPress={() => inputRef.current?.focus()}
+          testID={props.identifier ? `${props.identifier}-input` : undefined}
         >
           {label && (
             <Text className={`${labelSizeVal === "xs" ? "text-xs" : "text-sm"} text-text-secondary px-2 pt-1`}>

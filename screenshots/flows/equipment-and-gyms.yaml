@@ -47,6 +47,8 @@ appId: ${APP_ID}
 - tapOn:
     id: equipment-name-input
 - inputText: "Safety Squat Bar"
+- pressKey: Enter
+- waitForAnimationToEnd
 - tapOn:
     id: add-equipment-submit
 - waitForAnimationToEnd
@@ -72,8 +74,11 @@ appId: ${APP_ID}
     text: "Home Gym"
     optional: true
 - inputText: "Home Gym"
+- pressKey: Enter
+- waitForAnimationToEnd
 - tapOn:
     id: add-gym-submit
+- waitForAnimationToEnd
 - takeScreenshot: equipment-and-gyms-gyms
 - tapOn:
     id: navbar-back

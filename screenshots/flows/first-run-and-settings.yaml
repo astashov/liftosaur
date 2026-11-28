@@ -16,14 +16,19 @@ appId: ${APP_ID}
 - takeScreenshot: first-run-and-settings-me
 - scrollUntilVisible:
     element:
-      text: "Dark mode"
+      id: menu-item-theme
     direction: DOWN
     centerElement: true
 - takeScreenshot: first-run-and-settings-appearance
 - tapOn:
-    rightOf:
-      text: "Dark mode"
+    id: menu-item-theme
+    point: "92%, 50%"
+- waitForAnimationToEnd
+- tapOn: "Dark"
+- waitForAnimationToEnd
 - takeScreenshot: first-run-and-settings-dark-mode
 - tapOn:
-    rightOf:
-      text: "Dark mode"
+    id: menu-item-theme
+    point: "92%, 50%"
+- waitForAnimationToEnd
+- tapOn: "System"

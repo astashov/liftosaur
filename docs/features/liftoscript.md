@@ -5,7 +5,7 @@ shortDescription: "Write a program as text: one line per exercise with sets, rep
 category: "Programs"
 order: 30
 datePublished: "2026-09-27"
-dateModified: "2026-09-28"
+dateModified: "2026-11-27"
 screenshots: [liftoscript-exercise-sheet, liftoscript-full-program]
 ---
 
@@ -115,7 +115,7 @@ A word and a colon before the name is a label. `main: Squat` and `accessory: Squ
 Squat / 4x5 (Main), 1x5+ (AMRAP)
 ```
 
-[The Liftoscript reference](/doc/liftoscript) covers the rest: warmups, set variations, `update` scripts, state variables and tags.
+[The Liftoscript reference](/doc/liftoscript) covers the rest: warmups, set variations, `update` scripts, state variables and tags. [Warmup Sets](/features/warmups) explains `warmup:` with examples.
 
 ## Type it in the app
 
