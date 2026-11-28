@@ -66,7 +66,7 @@ WarmupSetPart { (Rep "x")? Rep }
   Percentage { ("+" | "-")? (Float | Int) "%" }
   Weight { ("+" | "-")? (Float | Int) ("lb" | "kg") }
   Plus { "+" }
-  SetTimer { @digit+ "s" "+"? "|" (@digit+ "s" | "?") }
+  SetTimer { @digit+ $[sm] "+"? "|" (@digit+ $[sm] | "?") }
   Week { "#" ![\n]* linebreakOrEof }
   Day { "##" ![\n]* linebreakOrEof }
   Current { "_" }
