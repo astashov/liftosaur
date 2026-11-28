@@ -12,7 +12,7 @@ interface IProps {
 export function DocArticle(props: IProps): JSX.Element {
   const { section, entry } = props;
   return (
-    <section className="px-4 py-8 mx-auto" style={{ maxWidth: 800 }}>
+    <section className="w-full min-w-0 px-4 py-8 mx-auto" style={{ maxWidth: 800 }}>
       <nav className="pt-2 pb-2 text-xs text-text-secondary" aria-label="Breadcrumb">
         <a href="/" className="underline hover:text-text-primary">
           Home

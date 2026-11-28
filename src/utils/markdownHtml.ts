@@ -22,10 +22,35 @@ const addHeadingIds: ICoreRule = (state) => {
   });
 };
 
+function isExternalHref(href: string): boolean {
+  if (!/^https?:\/\//i.test(href)) {
+    return false;
+  }
+  try {
+    const host = new URL(href).hostname.toLowerCase();
+    return host !== "liftosaur.com" && !host.endsWith(".liftosaur.com");
+  } catch {
+    return false;
+  }
+}
+
+const markExternalLinks: ICoreRule = (state) => {
+  for (const token of state.tokens) {
+    for (const child of token.children ?? []) {
+      if (child.type === "link_open" && isExternalHref(child.attrGet("href") ?? "")) {
+        child.attrSet("rel", "nofollow noopener");
+        child.attrSet("target", "_blank");
+      }
+    }
+  }
+};
+
 const md = new MarkdownIt({ html: true, linkify: true });
 const mdWithoutHtml = new MarkdownIt({ html: false, linkify: true });
-md.core.ruler.push("heading_ids", addHeadingIds);
-mdWithoutHtml.core.ruler.push("heading_ids", addHeadingIds);
+for (const instance of [md, mdWithoutHtml]) {
+  instance.core.ruler.push("heading_ids", addHeadingIds);
+  instance.core.ruler.push("external_links", markExternalLinks);
+}
 
 export function MarkdownHtml_render(value: string, isHtmlDisabled: boolean, withAnchors: boolean = false): string {
   return (isHtmlDisabled ? mdWithoutHtml : md).render(value, { withAnchors });

@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, "..");
 const imagesDir = path.join(root, "images/compare");
 const sizesFile = path.join(root, "docs/compare/screenshots.json");
 const maxWidth = 720;
+const maxDesktopWidth = 1280;
 
 async function convert(articleId: string, srcDir: string): Promise<void> {
   const target = path.join(imagesDir, articleId);
@@ -14,7 +15,7 @@ async function convert(articleId: string, srcDir: string): Promise<void> {
   for (const file of fs.readdirSync(srcDir).filter((f) => /\.(png|jpe?g)$/i.test(f))) {
     const name = path.basename(file, path.extname(file));
     await sharp(path.join(srcDir, file))
-      .resize({ width: maxWidth, withoutEnlargement: true })
+      .resize({ width: name.endsWith("-desktop") ? maxDesktopWidth : maxWidth, withoutEnlargement: true })
       .webp({ quality: 85 })
       .toFile(path.join(target, `${name}.webp`));
   }

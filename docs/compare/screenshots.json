@@ -82,5 +82,165 @@
   "gzclp-apps/volm-workout-changes": {
     "width": 720,
     "height": 1607
+  },
+  "workout-spreadsheet-apps/alpha-chart-cards": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/alpha-pro-suggestion": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/alpha-week-grid": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/boostcamp-digits-keypad": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/boostcamp-duplicate-week": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/boostcamp-web-weeks-desktop": {
+    "width": 1280,
+    "height": 540
+  },
+  "workout-spreadsheet-apps/boostcamp-week-tabs": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/caliber-exercise-chart": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/fitnotes-percent-table": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/hardy-1rm-sets": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/hardy-library": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/hardy-set-intensity": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/hardy-web-sets-rules-desktop": {
+    "width": 1280,
+    "height": 1200
+  },
+  "workout-spreadsheet-apps/hardy-web-tm-desktop": {
+    "width": 1280,
+    "height": 900
+  },
+  "workout-spreadsheet-apps/hardy-week-tabs": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/hevy-web-routine-desktop": {
+    "width": 1280,
+    "height": 900
+  },
+  "workout-spreadsheet-apps/jefit-web-builder-desktop": {
+    "width": 1280,
+    "height": 900
+  },
+  "workout-spreadsheet-apps/keylifts-amrap-tm-bump": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/keylifts-percentage-schemes": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/keylifts-tm-auto-regulation": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/keylifts-week-grid": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/liftosaur-graphs-dashboard": {
+    "width": 600,
+    "height": 1299
+  },
+  "workout-spreadsheet-apps/liftosaur-graphs-text": {
+    "width": 600,
+    "height": 1299
+  },
+  "workout-spreadsheet-apps/liftosaur-program-text": {
+    "width": 720,
+    "height": 1558
+  },
+  "workout-spreadsheet-apps/liftosaur-web-editor-desktop": {
+    "width": 1280,
+    "height": 800
+  },
+  "workout-spreadsheet-apps/liftosaur-weeks-side-by-side": {
+    "width": 720,
+    "height": 1558
+  },
+  "workout-spreadsheet-apps/macrofactor-cycle-cards": {
+    "width": 720,
+    "height": 1600
+  },
+  "workout-spreadsheet-apps/macrofactor-saving-options": {
+    "width": 720,
+    "height": 1600
+  },
+  "workout-spreadsheet-apps/rp-planning-board": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/rp-replace-repeat": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/rp-rir-weeks": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/strengthlog-program-weeks": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/strengthlog-progression-models": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/strengthlog-smart-block": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/strong-amrap-no-change": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/volm-add-widget": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/volm-program-days": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/volm-progression-dsl": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/volm-progression-presets": {
+    "width": 720,
+    "height": 1607
+  },
+  "workout-spreadsheet-apps/volm-web-plan-desktop": {
+    "width": 1280,
+    "height": 900
   }
 }
