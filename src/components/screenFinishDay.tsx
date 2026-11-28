@@ -45,6 +45,7 @@ import { Muscle_getMuscleGroupName } from "../models/muscle";
 import { IconDoc } from "./icons/iconDoc";
 import { LiftohistorySerializer_serialize } from "../liftohistory/liftohistorySerializer";
 import { navigateToModal } from "../navigation/navigationService";
+import { useTrackClick } from "../utils/clickTracking";
 
 interface IProps {
   history: IHistoryRecord[];
@@ -230,6 +231,7 @@ interface IMobileShareProps {
 
 function MobileShare(props: IMobileShareProps): JSX.Element {
   const historyRecordId = props.record.id;
+  const trackClick = useTrackClick();
   return (
     <View className="px-gutter py-4">
       <GroupHeader name="Share it!" />
@@ -238,7 +240,10 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
           <Pressable
             testID="finish-day-share-igstory"
             className="nm-finishday-share-igstory"
-            onPress={() => navigateToModal("socialShareModal", { type: "igstory", historyRecordId })}
+            onPress={() => {
+              trackClick("finishday-share-igstory");
+              navigateToModal("socialShareModal", { type: "igstory", historyRecordId });
+            }}
           >
             <IconInstagram />
           </Pressable>
@@ -248,7 +253,10 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
           <Pressable
             testID="finish-day-share-igfeed"
             className="nm-finishday-share-igfeed"
-            onPress={() => navigateToModal("socialShareModal", { type: "igfeed", historyRecordId })}
+            onPress={() => {
+              trackClick("finishday-share-igfeed");
+              navigateToModal("socialShareModal", { type: "igfeed", historyRecordId });
+            }}
           >
             <IconInstagram />
           </Pressable>
@@ -258,7 +266,10 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
           <Pressable
             testID="finish-day-share-tiktok"
             className="nm-finishday-share-tiktok"
-            onPress={() => navigateToModal("socialShareModal", { type: "tiktok", historyRecordId })}
+            onPress={() => {
+              trackClick("finishday-share-tiktok");
+              navigateToModal("socialShareModal", { type: "tiktok", historyRecordId });
+            }}
           >
             <IconTiktok />
           </Pressable>
@@ -269,6 +280,7 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
             testID="finish-day-share-text"
             className="items-center justify-center w-scaled-10 h-scaled-10 rounded-full nm-finishday-share-text bg-background-subtle"
             onPress={() => {
+              trackClick("finishday-share-text");
               const text = LiftohistorySerializer_serialize(props.record, props.settings);
               ClipboardUtils_copy(text);
               Dialog_alert("Copied!");
@@ -284,6 +296,7 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
             record={props.record}
             settings={props.settings}
             icon={<IconKebab />}
+            onPress={() => trackClick("finishday-share-more")}
           />
           <Text className="text-xs text-text-secondary">More</Text>
         </View>
