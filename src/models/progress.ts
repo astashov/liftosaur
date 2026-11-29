@@ -86,7 +86,7 @@ import { Rm1Formula_fromSettings } from "./rm1Formula";
 import { TimedSet_open, TimedSet_recordedFor } from "./timedSet";
 import {
   History_workoutTime,
-  History_createCustomEntry,
+  History_createAdhocEntry,
   History_resumeWorkout,
   History_finishProgramDay,
   History_findLastEntryForExerciseType,
@@ -1868,14 +1868,28 @@ export function Progress_editExerciseNotes(dispatch: IDispatch, entryIndex: numb
   updateProgress(dispatch, [lb<IHistoryRecord>().p("entries").i(entryIndex).p("notes").record(notes)], "edit-notes");
 }
 
-export function Progress_addExercise(dispatch: IDispatch, exerciseType: IExerciseType, numberOfEntries: number): void {
+export function Progress_addExercise(
+  dispatch: IDispatch,
+  settings: ISettings,
+  history: IHistoryRecord[],
+  progressId: number,
+  exerciseType: IExerciseType,
+  numberOfEntries: number
+): void {
+  const entry = History_createAdhocEntry(
+    exerciseType,
+    numberOfEntries,
+    History_findLastEntryForExerciseType(history, exerciseType, progressId),
+    Exercise_getIsUnilateral(exerciseType, settings),
+    Equipment_getUnitOrDefaultForExerciseType(settings, exerciseType)
+  );
   updateProgress(
     dispatch,
     [
       lb<IHistoryRecord>()
         .p("entries")
         .recordModify((entries) => {
-          return [...entries, History_createCustomEntry(exerciseType, numberOfEntries)].map((e, i) => ({
+          return [...entries, entry].map((e, i) => ({
             ...e,
             index: i,
           }));

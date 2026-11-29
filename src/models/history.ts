@@ -51,6 +51,7 @@ import {
   Reps_isStarted,
   Reps_setVolume,
   Reps_isFinishedSet,
+  Reps_addSet,
 } from "./set";
 import { ProgramExercise_isUsingVariable } from "./programExercise";
 import { IState, updateState } from "./state";
@@ -116,6 +117,20 @@ export function History_createCustomEntry(exerciseType: IExerciseType, index: nu
     exercise: exerciseType,
     sets: [],
     warmupSets: [],
+  };
+}
+
+export function History_createAdhocEntry(
+  exerciseType: IExerciseType,
+  index: number,
+  previousEntry: IHistoryEntry | undefined,
+  isUnilateral: boolean,
+  unit: IUnit
+): IHistoryEntry {
+  const previousSets = previousEntry?.sets ?? [];
+  return {
+    ...History_createCustomEntry(exerciseType, index),
+    sets: Reps_addSet([], isUnilateral, previousSets[previousSets.length - 1], false, unit),
   };
 }
 

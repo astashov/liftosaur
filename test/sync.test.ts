@@ -413,7 +413,18 @@ describe("sync", () => {
         },
       ]);
       const entryCount = Progress_getProgress(mockReducer.state)!.entries.length;
-      await mockReducer.run([SyncTestUtils_mockDispatch((ds) => Progress_addExercise(ds, original, entryCount))]);
+      await mockReducer.run([
+        SyncTestUtils_mockDispatch((ds) =>
+          Progress_addExercise(
+            ds,
+            mockReducer.state.storage.settings,
+            mockReducer.state.storage.history,
+            0,
+            original,
+            entryCount
+          )
+        ),
+      ]);
       await mockReducer.run([Thunk_sync2({ force: true })]);
       await other.run([Thunk_sync2({ force: true })]);
 

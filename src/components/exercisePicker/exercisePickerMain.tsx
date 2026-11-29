@@ -1,7 +1,7 @@
 import { JSX, Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRemScale } from "../../utils/useRem";
 import { FitText_fontSize } from "../../utils/fitText";
-import { View, Pressable, Platform } from "react-native";
+import { View, Pressable, Platform, Keyboard } from "react-native";
 import { TextInput } from "../primitives/textInput";
 import Animated, {
   useSharedValue,
@@ -321,6 +321,7 @@ export function ExercisePickerMain(props: IProps): JSX.Element {
 
   const onChooseAdhoc = useCallback(
     (key: string) => {
+      Keyboard.dismiss();
       ExercisePickerUtils_chooseAdhocExercise(dispatch, key, chooseCtxRef.current);
     },
     [dispatch]

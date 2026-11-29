@@ -117,7 +117,14 @@ export function NavModalExercisePicker(): JSX.Element {
       for (const exercise of selectedExercises) {
         if (exercise.type === "adhoc") {
           if (currentPickerState.entryIndex == null) {
-            Progress_addExercise(dispatch, exercise.exerciseType, currentProgress.entries.length);
+            Progress_addExercise(
+              dispatch,
+              currentSettings,
+              historyRef.current,
+              currentProgress.id,
+              exercise.exerciseType,
+              currentProgress.entries.length
+            );
           } else {
             const previousExercise = currentProgress.entries[currentPickerState.entryIndex]?.exercise;
             if (previousExercise != null) {

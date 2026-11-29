@@ -1,6 +1,10 @@
 import "mocha";
 import { expect } from "chai";
-import { History_getMaxWeightSetFromEntry, History_buildPrevExerciseData } from "../src/models/history";
+import {
+  History_getMaxWeightSetFromEntry,
+  History_buildPrevExerciseData,
+  History_createAdhocEntry,
+} from "../src/models/history";
 import { IHistoryEntry, IHistoryRecord, ISet, IExerciseType } from "../src/types";
 import { UidFactory_generateUid } from "../src/utils/generator";
 import { Exercise_toKey } from "../src/models/exercise";
@@ -93,6 +97,31 @@ describe("History", () => {
       const maxSet = History_getMaxWeightSetFromEntry(entry);
       expect(maxSet?.weight?.value).to.eql(50);
       expect(maxSet?.completedReps).to.eql(6);
+    });
+  });
+
+  describe(".createAdhocEntry()", () => {
+    const bench: IExerciseType = { id: "benchPress", equipment: "barbell" };
+
+    it("starts with one set copied from the last set of the previous entry, not yet done", () => {
+      const previous = buildEntry(bench, true);
+      const entry = History_createAdhocEntry(bench, 2, previous, false, "lb");
+      expect(entry.index).to.equal(2);
+      expect(entry.exercise).to.eql(bench);
+      expect(entry.sets).to.have.length(1);
+      expect(entry.sets[0].reps).to.equal(5);
+      expect(entry.sets[0].weight).to.eql({ value: 100, unit: "lb" });
+      expect(entry.sets[0].isCompleted).to.equal(false);
+      expect(entry.sets[0].completedReps).to.equal(undefined);
+      expect(entry.sets[0].id).to.not.equal(previous.sets[0].id);
+    });
+
+    it("starts with one empty set when the exercise has no history", () => {
+      const entry = History_createAdhocEntry(bench, 0, undefined, false, "lb");
+      expect(entry.sets).to.have.length(1);
+      expect(entry.sets[0].reps).to.equal(undefined);
+      expect(entry.sets[0].weight).to.equal(undefined);
+      expect(entry.warmupSets).to.eql([]);
     });
   });
 
