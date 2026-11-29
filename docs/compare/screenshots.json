@@ -83,6 +83,106 @@
     "width": 720,
     "height": 1607
   },
+  "simple-workout-log-apps/alpha-last-time-card": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/boostcamp-previous-column": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/caliber-export-email": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/caliber-last-hints": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/caliber-plus-paywall": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/fitnotes-backup-export": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/fitnotes-history-tab": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/fitnotes-track-prefilled": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/hardy-history-sheet": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/hevy-import-strong-only": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/hevy-previous-column": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/hevy-routine-limit": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/jefit-elite-table": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/jefit-history-tab": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/liftosaur-adhoc-prefilled": {
+    "width": 720,
+    "height": 1558
+  },
+  "simple-workout-log-apps/liftosaur-adhoc-squat-plates": {
+    "width": 720,
+    "height": 1558
+  },
+  "simple-workout-log-apps/lyfta-import-sources": {
+    "width": 720,
+    "height": 1600
+  },
+  "simple-workout-log-apps/lyfta-paywall-table": {
+    "width": 720,
+    "height": 1600
+  },
+  "simple-workout-log-apps/lyfta-previous-column": {
+    "width": 720,
+    "height": 1600
+  },
+  "simple-workout-log-apps/repcount-grey-hints": {
+    "width": 720,
+    "height": 1600
+  },
+  "simple-workout-log-apps/repcount-stats-export-locked": {
+    "width": 720,
+    "height": 1600
+  },
+  "simple-workout-log-apps/strengthlog-copied-sets": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/strong-charts-locked": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/strong-export-csv": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/strong-previous-column": {
+    "width": 720,
+    "height": 1607
+  },
   "workout-spreadsheet-apps/alpha-chart-cards": {
     "width": 720,
     "height": 1607
