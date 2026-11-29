@@ -91,7 +91,7 @@
     "width": 720,
     "height": 1607
   },
-  "simple-workout-log-apps/caliber-export-email": {
+  "simple-workout-log-apps/caliber-export-workout-data": {
     "width": 720,
     "height": 1607
   },
@@ -99,7 +99,7 @@
     "width": 720,
     "height": 1607
   },
-  "simple-workout-log-apps/caliber-plus-paywall": {
+  "simple-workout-log-apps/caliber-plan-upgrade-pill": {
     "width": 720,
     "height": 1607
   },
@@ -127,15 +127,15 @@
     "width": 720,
     "height": 1607
   },
-  "simple-workout-log-apps/hevy-routine-limit": {
-    "width": 720,
-    "height": 1607
-  },
-  "simple-workout-log-apps/jefit-elite-table": {
+  "simple-workout-log-apps/hevy-profile-imported": {
     "width": 720,
     "height": 1607
   },
   "simple-workout-log-apps/jefit-history-tab": {
+    "width": 720,
+    "height": 1607
+  },
+  "simple-workout-log-apps/jefit-workout-log": {
     "width": 720,
     "height": 1607
   },
@@ -151,7 +151,7 @@
     "width": 720,
     "height": 1600
   },
-  "simple-workout-log-apps/lyfta-paywall-table": {
+  "simple-workout-log-apps/lyfta-imported-workout-post": {
     "width": 720,
     "height": 1600
   },
@@ -175,11 +175,11 @@
     "width": 720,
     "height": 1607
   },
-  "simple-workout-log-apps/strong-export-csv": {
+  "simple-workout-log-apps/strong-previous-column": {
     "width": 720,
     "height": 1607
   },
-  "simple-workout-log-apps/strong-previous-column": {
+  "simple-workout-log-apps/strong-workout-summary": {
     "width": 720,
     "height": 1607
   },

@@ -95,7 +95,7 @@ There isn't a "previous" column though - it just shows the last set, not the who
 
 When people say "a simple log", they usually mean Strong. You create a blank workout, add Bench Press, and it adds the same amount of sets you did last time, with last time's values shown in grey like hints. If you do the same - you just tap on the check. And there's PREVIOUS column by each set, which shows what you did last workout, including failed sets.
 
-![Strong Charts tab for Arnold Press with three greyed charts, each with an UNLOCK CHARTS WITH PRO button](/images/compare/simple-workout-log-apps/strong-charts-locked.webp) ![Strong settings with Export data and Export measurements data, each saying exported files cannot be imported back into Strong, and a share sheet holding a CSV file](/images/compare/simple-workout-log-apps/strong-export-csv.webp)
+![Strong Charts tab for Arnold Press with three greyed charts, each with an UNLOCK CHARTS WITH PRO button](/images/compare/simple-workout-log-apps/strong-charts-locked.webp) ![Strong workout summary: GZCLP A1 on November 10, 2026, 3 sets of Squat, best set 190 lb x 3, 1680 lb lifted and 3 PRs](/images/compare/simple-workout-log-apps/strong-workout-summary.webp)
 
 Biggest downside - the free tier. You can't use it at all without creating an account, the routine limit kicks in if you go over a 3-day split, and charts, plates calculator and warm-up calculator are PRO only. CSV export is free, but it only works one way - there's no way to get any data into Strong, not even the CSV it exported.
 
@@ -112,7 +112,7 @@ Biggest downside - the free tier. You can't use it at all without creating an ac
 
 Tracking sets in Hevy is pretty much identical to Strong - there's that PREVIOUS thing, grey hints, a single tap to complete a set, and if you add an exercise - it copies the number of sets from your previous workout. The difference is in all the other stuff surrounding it.
 
-![Hevy sheet saying free accounts have a limit of 4 routines, with Continue and Not now buttons](/images/compare/simple-workout-log-apps/hevy-routine-limit.webp) ![Hevy Import Data screen saying it only supports importing from the Strong app and allows one import](/images/compare/simple-workout-log-apps/hevy-import-strong-only.webp)
+![Hevy profile after importing a Strong CSV: 40 workouts, a free 3-month chart of training hours per week, and the workout list](/images/compare/simple-workout-log-apps/hevy-profile-imported.webp) ![Hevy Import Data screen saying it only supports importing from the Strong app and allows one import](/images/compare/simple-workout-log-apps/hevy-import-strong-only.webp)
 
 Hevy is also a social app - there's a feed with other people's workouts, and by default new workouts are visible to "Everyone". You can switch that to "Only me", but the feed is still there. Free tier gives you 4 routines and 3 months of charts. The good thing is it can import a Strong CSV, so moving from Strong is pretty straightforward.
 
@@ -166,7 +166,7 @@ Alpha Progression is mostly for planning hypertrophy programs, but if you just w
 - **Watch:** Apple Watch
 - **Hardy Pro:** $5.99/month, $59.99/year or $94.99 lifetime
 
-"Log unplanned workout" is right there on the Home screen, and the set is prefilled, so logging from scratch is pretty much on par with Strong. But unplanned workouts don't show last time at all, and all the data is stuck in the app - no export. Offline mode is Pro, which is kinda weird to pay for in a gym.
+"Log unplanned workout" is right there on the Home screen, and the set is prefilled, so logging from scratch is pretty much on par with Strong. But unplanned workouts don't show last time at all, and all the data is stuck in the app - no export. Offline mode is one of the Pro features - a manual switch for training without internet.
 
 ## RepCount
 
@@ -198,7 +198,7 @@ The free tier isn't capped, works without account (the data just lives on the ph
 
 The logging screen is nice - there's a "Previous" thing showing what you did last time, and you just tap each set from the program to log it. And importing is the best out of the 12 apps - it took our Strong CSV with 36 workouts in like 20 seconds.
 
-![Lyfta paywall table where only Create and save routines is ticked for free, and advanced statistics, custom exercises and plate calculator are Premium](/images/compare/simple-workout-log-apps/lyfta-paywall-table.webp) ![Lyfta import tool listing CSV sources: Lyfta, Strong, Hevy, FitNotes, Fleek, Jefit, Fitbod, StrengthLog and Other App](/images/compare/simple-workout-log-apps/lyfta-import-sources.webp)
+![Lyfta imported GZCLP B2 workout shown as a post by John Smith: 51 min, 11,780 lbs and 15 records, with like, comment and share buttons](/images/compare/simple-workout-log-apps/lyfta-imported-workout-post.webp) ![Lyfta import tool listing CSV sources: Lyfta, Strong, Hevy, FitNotes, Fleek, Jefit, Fitbod, StrengthLog and Other App](/images/compare/simple-workout-log-apps/lyfta-import-sources.webp)
 
 But to get there it takes a while: 12 questions, then you need to create a Google/email account, then there are paywalls, and an exit offer on top. Each workout is posted to a feed, and it's public by default. You can track workouts for free, but if you want to see charts for bigger time ranges, and the majority of extras - you need Premium.
 
@@ -215,9 +215,9 @@ But to get there it takes a while: 12 questions, then you need to create a Googl
 
 Caliber displays the last time pretty nicely, but you have to type in all the values manually (you can also tap "Last" on the number pad, but you'd need to do it field by field). There isn't a done button - once the fields are filled in, it's considered logged.
 
-![Caliber Plus paywall listing custom exercises, strength score and coach plans, at $72 per year or $12 per month](/images/compare/simple-workout-log-apps/caliber-plus-paywall.webp) ![Caliber dialog saying the complete workout history will be emailed within 24 hours](/images/compare/simple-workout-log-apps/caliber-export-email.webp)
+![Caliber Workout 1: Legs plan with Barbell Squat, Romanian Deadlift, Dumbbell Lunge and Leg Press at 3 sets x 6-8 reps, and a red Upgrade button at the top](/images/compare/simple-workout-log-apps/caliber-plan-upgrade-pill.webp) ![Caliber Account Details with membership Free, a 1-On-1 Coaching row, and an Export Workout Data row that exports the whole workout history to CSV](/images/compare/simple-workout-log-apps/caliber-export-workout-data.webp)
 
-Caliber is mostly about coaching, and you can feel it in the app - there's Upgrade pill on each exercise screen, Plus banner on Plans, and "$100 off coaching" card on Home.
+Caliber is mostly about coaching, and you can feel it in the app - there's Upgrade pill on each workout and exercise screen, Plus banner on Plans, and "$100 off coaching" card on Home.
 
 ## JEFIT
 
@@ -232,7 +232,7 @@ Caliber is mostly about coaching, and you can feel it in the app - there's Upgra
 
 JEFIT has a huge exercise library, but it's the opposite of simple.
 
-![JEFIT Elite comparison table where Basic caps plan creation at 10 and locks custom exercises, watch workouts, exercise swap and analytics](/images/compare/simple-workout-log-apps/jefit-elite-table.webp)
+![JEFIT workout log for Nov 11, 2026: 5 minutes, 2,136 lb volume, 1 record, and Barbell Squat sets of 112 lb x 8 and 75 lb x 8](/images/compare/simple-workout-log-apps/jefit-workout-log.webp)
 
 You need to answer 20 questions on separate screens and get past 3 paywalls before you even get to the first set. On the free tier you can only create 3 custom exercises. It also automatically posts your achievements to a community feed, without asking you. And there's no way to export anything from the Android app.
 
@@ -287,3 +287,5 @@ FitNotes, RepCount, Alpha Progression and Liftosaur. JEFIT creates an anonymous 
 ### Can I move my workout log from one app to another?
 
 Kinda. Lyfta supports the most formats (Strong, Hevy, FitNotes, JEFIT, etc). Hevy can import a Strong CSV, but only once. Liftosaur imports a Hevy CSV, and also a generic CSV. Strong, FitNotes, Boostcamp, StrengthLog, Alpha Progression, Hardy, RepCount, Caliber and JEFIT - you just can't import your history from other apps there at all.
+
+For Liftosaur, you can also ask ChatGPT or Claude to convert another app's CSV export into Liftosaur's history CSV, and import it with a preview and undo. With the Liftosaur integration (Premium), the assistant can log the workouts into your history directly. This only works if your old app exports your data - Boostcamp, Hardy and JEFIT (on Android) don't.
