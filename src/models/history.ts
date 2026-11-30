@@ -104,8 +104,7 @@ export function History_deleteRecords(storage: IStorage, ids: number[]): IStorag
 }
 
 export function History_openAtExercise(record: IHistoryRecord, exerciseType?: IExerciseType): IHistoryRecord {
-  const entryIndex =
-    exerciseType != null ? record.entries.findIndex((e) => Exercise_eq(e.exercise, exerciseType)) : -1;
+  const entryIndex = exerciseType != null ? record.entries.findIndex((e) => Exercise_eq(e.exercise, exerciseType)) : -1;
   return entryIndex === -1 ? record : { ...record, currentEntryIndex: entryIndex };
 }
 

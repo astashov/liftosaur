@@ -20,8 +20,8 @@ export function CompareListContent(props: ICompareListContentProps): JSX.Element
       </nav>
       <h1 className="mb-2 text-3xl font-bold">Compare</h1>
       <p className="mb-8 text-text-secondary">
-        Side-by-side comparisons of workout apps and lifting programs: what each one does, where it falls short, and
-        who it fits. Each page says how we compared and when.
+        Side-by-side comparisons of workout apps and lifting programs: what each one does, where it falls short, and who
+        it fits. Each page says how we compared and when.
       </p>
       {categories.map(([category, entries]) => (
         <div key={category} className="mb-8">

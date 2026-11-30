@@ -13,7 +13,10 @@ export interface IScreenshotsFriend {
   nickname: string;
 }
 
-export function ScreenshotsFriends_of(simIndex: number): { following: IScreenshotsFriend; requester: IScreenshotsFriend } {
+export function ScreenshotsFriends_of(simIndex: number): {
+  following: IScreenshotsFriend;
+  requester: IScreenshotsFriend;
+} {
   return {
     following: { simIndex: 100 + simIndex * 2, nickname: "Sam" },
     requester: { simIndex: 101 + simIndex * 2, nickname: "Jordan" },
@@ -43,7 +46,12 @@ export async function ScreenshotsFriends_clear(di: IDI, userId: string): Promise
   ]);
 }
 
-function follow(followerId: string, followeeId: string, status: IFollowDao["status"], permissions: IFollowPermissions): IFollowDao {
+function follow(
+  followerId: string,
+  followeeId: string,
+  status: IFollowDao["status"],
+  permissions: IFollowPermissions
+): IFollowDao {
   return { followerId, followeeId, status, requestId: Follows_newRequestId(), permissions, createdAt: Date.now() };
 }
 

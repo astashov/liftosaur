@@ -275,7 +275,12 @@ describe("History", () => {
         { ...buildRecord(now - 2 * day, [buildEntry(squat, true)]), day: 5, programId: "other" },
         { ...buildRecord(now + 1 * day, [buildEntry(squat, true)]), day: 5 },
       ];
-      const data = History_buildPrevExerciseData(history, now, "rts", { programId: "p", day: 5, week: 2, dayInWeek: 2 });
+      const data = History_buildPrevExerciseData(history, now, "rts", {
+        programId: "p",
+        day: 5,
+        week: 2,
+        dayInWeek: 2,
+      });
       expect(data[Exercise_toKey(squat)].sameDayTimestamp).to.eql(now - 7 * day);
       const without = History_buildPrevExerciseData(history, now, "rts");
       expect(without[Exercise_toKey(squat)].sameDayEntry).to.eql(undefined);

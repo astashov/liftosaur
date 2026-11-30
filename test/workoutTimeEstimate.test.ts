@@ -84,8 +84,7 @@ describe("day approx time callers", () => {
   const settings = Settings_build();
   const text =
     "# Week 1\n## Day 1\nSquat / 3x5 / superset: A\nBench Press / 3x5 / superset: A\nPlank / 3x1 60s|30s\nLunge / 2x10 / 60s";
-  const expected =
-    6 * (20 + 35 + 180) * sec + 3 * (20 + 60 + 30) * sec + 2 * (20 + 2 * 70 + 60) * sec;
+  const expected = 6 * (20 + 35 + 180) * sec + 3 * (20 + 60 + 30) * sec + 2 * (20 + 2 * 70 + 60) * sec;
 
   it("planner day time handles supersets, set timers and unilateral exercises", () => {
     const planner = { vtype: "planner" as const, name: "P", weeks: PlannerProgram_evaluateText(text) };

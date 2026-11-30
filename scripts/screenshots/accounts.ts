@@ -46,8 +46,7 @@ export function ScreenshotsAccounts_open(password: string): IScreenshotsAccounts
     const row =
       existing ??
       UserDao.build(id, email, { passwordHash: await PasswordHash_hash(password), emailVerifiedAt: Date.now() });
-    const key =
-      existing?.storage.subscription.key ?? (await freeUserDao.create(id, Date.now() + fiftyYears, true)).key;
+    const key = existing?.storage.subscription.key ?? (await freeUserDao.create(id, Date.now() + fiftyYears, true)).key;
     const now = Date.now();
     const built = ScreenshotsAccountStorage_build(fixture, { id, email, key, now });
     const dated = options.recentHistory ? ScreenshotsFriends_withRecentHistory(built, now) : built;
