@@ -43,7 +43,7 @@ class ImageCacheManager {
 
     /// Fetch image from network and cache to disk
     func fetchAndCacheImage(relativePath: String, baseUrl: URL) async -> Image? {
-        let fullUrl = baseUrl.appendingPathComponent(relativePath)
+        let fullUrl = resolveUrl(relativePath, baseUrl: baseUrl)
 
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 10.0
@@ -109,6 +109,14 @@ class ImageCacheManager {
 
     // MARK: - Private Methods
 
+    private func resolveUrl(_ path: String, baseUrl: URL) -> URL {
+        if let url = URL(string: path), let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            return url
+        }
+        return baseUrl.appendingPathComponent(path)
+    }
+
     private func cacheFilePath(for relativePath: String) -> URL {
         // Sanitize the path to create a valid filename
         // e.g., "/externalimages/exercises/single/small/benchpress_barbell_single_small.png"
@@ -116,6 +124,7 @@ class ImageCacheManager {
         let sanitized = relativePath
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: ":", with: "_")
         return cacheDirectory.appendingPathComponent(sanitized)
     }
 }
