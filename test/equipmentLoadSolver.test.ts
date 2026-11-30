@@ -348,6 +348,37 @@ describe("EquipmentLoadSolver", () => {
       expect(EquipmentLoadSolver_select(setup, w(57.5), { warmup: {} }).total).to.eql(w(55));
     });
 
+    it("splits added plates over two sides", () => {
+      const trainer: IEquipmentSetup = {
+        type: "stack",
+        unit: "lb",
+        base: 6,
+        ranges: [{ from: 11, to: 132, step: 11 }],
+        addOn: [
+          { weight: 1, num: 2 },
+          { weight: 0.5, num: 2 },
+        ],
+        addOnSides: 2,
+        pullRatio: 0.5,
+      };
+      const load = EquipmentLoadSolver_select(trainer, w(26.5), {});
+      expect(load.total).to.eql(w(26.5));
+      expect(load.instruction).to.eql({
+        type: "stack",
+        pin: 44,
+        builtin: undefined,
+        addOn: [
+          { weight: 1, num: 1 },
+          { weight: 0.5, num: 1 },
+        ],
+        addOnSides: 2,
+      });
+      expect(EquipmentLoadText_format(load)).to.equal("Pin 44 + 1/0.5 per side");
+      expect(EquipmentLoadText_format(EquipmentLoadSolver_select(trainer, w(25), {}))).to.equal("Pin 44");
+      const oneEach: IEquipmentSetup = { ...trainer, addOn: [{ weight: 1, num: 1 }] };
+      expect(EquipmentLoadSolver_reachable(oneEach, {}, 1000).values).to.have.length(12);
+    });
+
     it("handles a stack base, add-on plates and a 2:1 ratio together", () => {
       const trainer: IEquipmentSetup = {
         type: "stack",
@@ -441,6 +472,47 @@ describe("EquipmentLoadSolver", () => {
       };
       expect(EquipmentLoadSolver_reachable(selectTech, {}, 1000).values).to.have.length(15);
       expect(EquipmentLoadSolver_select(selectTech, w(28), {}).total).to.eql(w(25));
+    });
+
+    it("skips fractional add-ons on fixed weights for generated warmups only", () => {
+      const dumbbells: IEquipmentSetup = {
+        type: "fixed",
+        unit: "lb",
+        ranges: [],
+        values: [10, 20],
+        addOn: [{ weight: 2.5, num: 1 }],
+        skipAddOnsInWarmups: true,
+      };
+      expect(EquipmentLoadSolver_select(dumbbells, w(12.5), {}).total).to.eql(w(12.5));
+      expect(EquipmentLoadSolver_select(dumbbells, w(12.5), { warmup: {} }).total).to.eql(w(10));
+      expect(EquipmentLoadSolver_next(dumbbells, w(10), { warmup: {} })).to.eql(w(12.5));
+      const realized = EquipmentLoadSolver_realize(dumbbells, w(12.5), { warmup: {} });
+      expect(EquipmentLoadText_format(realized)).to.equal("10 + 2.5");
+    });
+
+    it("applies a pull ratio to a plate-loaded cable", () => {
+      const cable: IEquipmentSetup = {
+        type: "plates",
+        unit: "lb",
+        base: 10,
+        plates: [{ weight: 10, num: 4 }],
+        sides: 1,
+        pullRatio: 0.5,
+      };
+      const one = EquipmentLoadSolver_select(cable, w(10), {});
+      expect(EquipmentLoadText_tryResult(cable, one, w(10))).to.eql({
+        main: "10",
+        handle: "= 10 lb at the handle",
+        status: "exact",
+      });
+      const empty = EquipmentLoadSolver_select(cable, w(5), {});
+      expect(EquipmentLoadText_tryResult(cable, empty, w(5))).to.eql({
+        main: "No plates",
+        handle: "= 5 lb at the handle",
+        status: "exact",
+      });
+      expect(EquipmentLoadSolver_reachable(cable, {}, 100).values).to.eql([5, 10, 15, 20, 25]);
+      expect(EquipmentLoadSolver_next(cable, w(10), {})).to.eql(w(15));
     });
 
     it("rounds a converted target down within half the converted step", () => {

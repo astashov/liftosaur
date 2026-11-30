@@ -76,8 +76,12 @@ export function EquipmentLoadText_hornBars(load: IEquipmentLoad): IEquipmentHorn
   return bars.length > 0 ? bars : undefined;
 }
 
-function addOnText(plates: IPlateCount[]): string {
-  return plates.length > 0 ? ` + ${platesText(plates)}` : "";
+function addOnText(plates: IPlateCount[], sides: number = 1): string {
+  if (plates.length === 0) {
+    return "";
+  }
+  const where = sides === 2 ? " per side" : sides > 2 ? ` on each of ${sides} sides` : "";
+  return ` + ${platesText(plates)}${where}`;
 }
 
 function instructionText(instruction: IEquipmentLoadInstruction): string {
@@ -86,7 +90,7 @@ function instructionText(instruction: IEquipmentLoadInstruction): string {
       const pin = instruction.pinNumber != null ? `#${instruction.pinNumber}` : `${instruction.pin}`;
       const stacks = instruction.stacks != null ? ` × ${instruction.stacks}` : "";
       const builtin = instruction.builtin != null ? ` + ${instruction.builtin}` : "";
-      return `Pin ${pin}${stacks}${builtin}${addOnText(instruction.addOn)}`;
+      return `Pin ${pin}${stacks}${builtin}${addOnText(instruction.addOn, instruction.addOnSides)}`;
     }
     case "plates": {
       if (instruction.horns.length === 1 && instruction.horns[0].name == null) {
@@ -130,12 +134,13 @@ export function EquipmentLoadText_tryResult(
   load: IEquipmentLoad,
   target: IWeight
 ): IEquipmentTryResult {
-  const main = EquipmentLoadText_format(load);
-  if (load.instruction == null || main === "") {
+  if (load.instruction == null) {
     return { main: "Nothing to load", status: "none" };
   }
+  const main = EquipmentLoadText_format(load) || "No plates";
   const total = `${roundForText(load.total.value)} ${load.total.unit}`;
-  const hasPullRatio = setup.type === "stack" && setup.pullRatio != null && setup.pullRatio !== 1;
+  const hasPullRatio =
+    (setup.type === "stack" || setup.type === "plates") && setup.pullRatio != null && setup.pullRatio !== 1;
   const hidesWeight = setup.type === "stack" && (!!setup.showPinNumbers || (setup.stackCount ?? 1) > 1);
   const handle = hasPullRatio ? `= ${total} at the handle` : hidesWeight ? `= ${total}` : undefined;
   if (load.exact) {

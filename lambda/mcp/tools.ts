@@ -89,9 +89,9 @@ const SETUP_SCHEMA: IMcpJsonSchema = {
   type: "object",
   description:
     "The preferred way to describe equipment. Replaces the whole setup, so send every field you want to keep (read the current one with get_equipment first). All numbers are in `unit`. Do not send it together with bar, plates, fixed, multiplier, isFixed, unit, useBodyweightForBar or isAssisting: those are derived from setup. Fields per type: " +
-    "plates = base, plates, sides, horns?, warmupPlates?. " +
-    "stack = ranges, base?, builtin?, addOn?, skipAddOnsInWarmups?, pullRatio?, stackCount?, showPinNumbers?. " +
-    "fixed = ranges, values, addOn?. " +
+    "plates = base, plates, sides, horns?, warmupPlates?, pullRatio?. " +
+    "stack = ranges, base?, builtin?, addOn?, addOnSides?, skipAddOnsInWarmups?, pullRatio?, stackCount?, showPinNumbers?. " +
+    "fixed = ranges, values, addOn?, skipAddOnsInWarmups?. " +
     "electric = min, max, step. " +
     "bands = bands, combine. " +
     'Examples: barbell {"type":"plates","unit":"lb","base":45,"sides":2,"plates":[{"weight":45,"num":8},{"weight":25,"num":4}]}; ' +
@@ -152,10 +152,19 @@ const SETUP_SCHEMA: IMcpJsonSchema = {
       description: "stack and fixed: plates you can add and combine",
       items: SETUP_PLATE_COUNT,
     },
-    skipAddOnsInWarmups: { type: "boolean", description: "stack: warmups use the stack only" },
+    addOnSides: {
+      type: "number",
+      description:
+        "stack: the addOn plates are split evenly over this many sides, like 2 horns on top of the stack. addOn num is the total you own. Default 1.",
+    },
+    skipAddOnsInWarmups: {
+      type: "boolean",
+      description: "stack and fixed: generated warmups use no builtin or addOn weights",
+    },
     pullRatio: {
       type: "number",
-      description: "stack: the share of the stack weight felt at the handle. 0.5 for a 2:1 pulley.",
+      description:
+        "stack and plates: the share of the loaded weight felt at the handle, base included. 0.5 for a 2:1 pulley.",
     },
     stackCount: {
       type: "number",

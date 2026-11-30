@@ -13,6 +13,7 @@ import {
   EquipmentEditorBodyweightActions,
   EquipmentEditorBodyweightCard,
   EquipmentEditorNumberRow,
+  EquipmentEditorSkipAddOnsCard,
   IEquipmentEditorSectionProps,
 } from "./equipmentEditorShared";
 
@@ -59,6 +60,9 @@ export function EquipmentEditorFixed(props: IEquipmentEditorSectionProps<IFixedS
             onChange={(addOn) => onChange({ ...setup, addOn })}
           />
         </EquipmentEditorCard>
+      )}
+      {setup.addOn != null && (
+        <EquipmentEditorSkipAddOnsCard setup={setup} help="Warmups use the weights only" onChange={onChange} />
       )}
       <EquipmentEditorBodyweightCard {...props} />
       {props.extraCards}

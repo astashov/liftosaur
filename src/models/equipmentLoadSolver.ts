@@ -16,7 +16,15 @@ export interface IEquipmentLoadQuery {
 }
 
 export type IEquipmentLoadInstruction =
-  | { type: "stack"; pin: number; pinNumber?: number; stacks?: number; builtin?: number; addOn: IPlateCount[] }
+  | {
+      type: "stack";
+      pin: number;
+      pinNumber?: number;
+      stacks?: number;
+      builtin?: number;
+      addOn: IPlateCount[];
+      addOnSides?: number;
+    }
   | { type: "plates"; sides: number; horns: { name?: string; plates: IPlateCount[] }[] }
   | { type: "fixed"; value: number; addOn: IPlateCount[] }
   | { type: "electric"; value: number }
@@ -85,6 +93,12 @@ function mergePlates(plates: IPlateCount[]): IPlateCount[] {
   return Array.from(merged.entries())
     .map(([weight, num]) => ({ weight, num }))
     .sort((a, b) => b.weight - a.weight);
+}
+
+function perSideInventory(plates: IPlateCount[], sides: number): IPlateCount[] {
+  return mergePlates(plates)
+    .map((p) => ({ weight: p.weight, num: Math.floor(p.num / sides) }))
+    .filter((p) => p.num > 0);
 }
 
 function lastInRange(range: IWeightRange): number {
@@ -190,8 +204,11 @@ function pinNumber(ranges: IWeightRange[], pin: number): number {
   return count;
 }
 
-export function EquipmentLoadSolver_hasTooManyTotals(items: { weight: number; num: number }[]): boolean {
-  return combinations(items.map((i) => ({ item: i.weight, weight: i.weight, num: i.num }))).length >= MAX_COMBINATIONS;
+export function EquipmentLoadSolver_hasTooManyTotals(items: IPlateCount[], sides: number = 1): boolean {
+  const perSide = perSideInventory(items, Math.max(1, sides));
+  return (
+    combinations(perSide.map((i) => ({ item: i.weight, weight: i.weight, num: i.num }))).length >= MAX_COMBINATIONS
+  );
 }
 
 interface IAddOnOption {
@@ -200,13 +217,14 @@ interface IAddOnOption {
   plates: IPlateCount[];
 }
 
-function addOnOptions(builtin: number[], addOn: IPlateCount[]): IAddOnOption[] {
+function addOnOptions(builtin: number[], addOn: IPlateCount[], sides: number): IAddOnOption[] {
   const builtins: (number | undefined)[] = [undefined, ...builtin.filter((b) => b > 0)];
-  const plateSets = combinations(mergePlates(addOn).map((p) => ({ item: p.weight, weight: p.weight, num: p.num })));
+  const perSide = perSideInventory(addOn, sides);
+  const plateSets = combinations(perSide.map((p) => ({ item: p.weight, weight: p.weight, num: p.num })));
   const options = new Map<number, IAddOnOption>();
   for (const b of builtins) {
     for (const set of plateSets) {
-      const total = clean((b ?? 0) + set.total);
+      const total = clean((b ?? 0) + set.total * sides);
       if (!options.has(total)) {
         options.set(total, { total, builtin: b, plates: set.items.map((i) => ({ weight: i.item, num: i.num })) });
       }
@@ -488,9 +506,7 @@ function handOut(plates: IPlateCount[], horns: IEquipmentHorn[], shares: number[
 }
 
 function platesPicker(inventory: IPlateCount[], sides: number, horns: IEquipmentHorn[] | undefined): ILoadPicker {
-  const perSide = mergePlates(inventory)
-    .map((p) => ({ weight: p.weight, num: Math.floor(p.num / sides) }))
-    .filter((p) => p.num > 0);
+  const perSide = perSideInventory(inventory, sides);
   const toOption = (plates: IPlateCount[]): ILoadOption => ({
     load: clean(platesTotal(plates) * sides),
     build: () => ({
@@ -535,7 +551,10 @@ function pickerFor(setup: IEquipmentSetup, isWarmup: boolean): ILoadPicker {
   switch (setup.type) {
     case "stack": {
       const skipAddOns = isWarmup && setup.skipAddOnsInWarmups;
-      const addOns = skipAddOns ? addOnOptions([], []) : addOnOptions(setup.builtin ?? [], setup.addOn ?? []);
+      const addOnSides = Math.max(1, setup.addOnSides ?? 1);
+      const addOns = skipAddOns
+        ? addOnOptions([], [], 1)
+        : addOnOptions(setup.builtin ?? [], setup.addOn ?? [], addOnSides);
       const stacks = setup.stackCount ?? 1;
       const allStacks = setup.ranges.map((r) => ({ from: r.from * stacks, to: r.to * stacks, step: r.step * stacks }));
       return rangesPicker(allStacks, [], addOns, (value, addOn) => {
@@ -547,6 +566,7 @@ function pickerFor(setup: IEquipmentSetup, isWarmup: boolean): ILoadPicker {
           ...(stacks > 1 ? { stacks } : {}),
           builtin: addOn.builtin,
           addOn: addOn.plates,
+          ...(addOnSides > 1 && addOn.plates.length > 0 ? { addOnSides } : {}),
         };
       });
     }
@@ -557,17 +577,20 @@ function pickerFor(setup: IEquipmentSetup, isWarmup: boolean): ILoadPicker {
           : setup.plates;
       return platesPicker(inventory, Math.max(1, setup.sides), setup.horns);
     }
-    case "fixed":
-      return rangesPicker(setup.ranges, setup.values, addOnOptions([], setup.addOn ?? []), (value, addOn) => ({
+    case "fixed": {
+      const skipAddOns = isWarmup && setup.skipAddOnsInWarmups;
+      const addOns = addOnOptions([], skipAddOns ? [] : (setup.addOn ?? []), 1);
+      return rangesPicker(setup.ranges, setup.values, addOns, (value, addOn) => ({
         type: "fixed",
         value,
         addOn: addOn.plates,
       }));
+    }
     case "electric":
       return rangesPicker(
         [{ from: setup.min, to: setup.max, step: setup.step }],
         [],
-        addOnOptions([], []),
+        addOnOptions([], [], 1),
         (value) => ({ type: "electric", value })
       );
     case "bands":
@@ -577,13 +600,14 @@ function pickerFor(setup: IEquipmentSetup, isWarmup: boolean): ILoadPicker {
 
 function hasWarmupInventory(setup: IEquipmentSetup): boolean {
   return (
-    (setup.type === "plates" && setup.warmupPlates != null) || (setup.type === "stack" && !!setup.skipAddOnsInWarmups)
+    (setup.type === "plates" && setup.warmupPlates != null) ||
+    ((setup.type === "stack" || setup.type === "fixed") && !!setup.skipAddOnsInWarmups)
   );
 }
 
 function scaleFor(setup: IEquipmentSetup, query: IEquipmentLoadQuery): IEffectiveScale {
-  const ratio = setup.type === "stack" ? (setup.pullRatio ?? 1) : 1;
-  const base = setup.type === "plates" ? setup.base : setup.type === "stack" ? (setup.base ?? 0) * ratio : 0;
+  const ratio = setup.type === "stack" || setup.type === "plates" ? (setup.pullRatio ?? 1) : 1;
+  const base = (setup.type === "plates" || setup.type === "stack" ? (setup.base ?? 0) : 0) * ratio;
   const hasBodyweight = setup.bodyweight != null && query.bodyweight != null;
   const bodyweight =
     hasBodyweight && query.bodyweight

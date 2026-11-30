@@ -10,6 +10,8 @@ import {
   EquipmentSetupEdit_bodyweightMode,
   EquipmentSetupEdit_bodyweightModesToAdd,
   EquipmentSetupEdit_pinNumbersExample,
+  EquipmentSetupEdit_pullRatioField,
+  EquipmentSetupEdit_setPullRatio,
   EquipmentSetupEdit_setHornName,
   EquipmentSetupEdit_bodyweightPercent,
   EquipmentSetupEdit_canAddHorn,
@@ -39,7 +41,7 @@ import {
 import { EquipmentSetup_convertUnit, EquipmentSetup_validate } from "../src/models/equipmentSetup";
 import { Equipment_setupIn, Equipment_legacyChanged } from "../src/models/equipment";
 import { Settings_build } from "../src/models/settings";
-import { IEquipmentSetup, IStackSetup, IWeightRange } from "../src/types";
+import { IEquipmentSetup, IPlatesSetup, IStackSetup, IWeightRange } from "../src/types";
 
 describe("EquipmentSetupEdit", () => {
   it("builds a valid default for every type in both units", () => {
@@ -217,6 +219,25 @@ describe("EquipmentSetupEdit", () => {
     expect(EquipmentSetupEdit_pinNumbersExample(stack)).to.equal(
       "Counted from the lightest plate: #1 is 11 lb, #2 is 22 lb, #3 is 33 lb."
     );
+  });
+
+  it("offers the same pull ratios for stacks and plates", () => {
+    const stack: IStackSetup = { type: "stack", unit: "lb", ranges: [{ from: 10, to: 200, step: 10 }] };
+    expect(EquipmentSetupEdit_pullRatioField(stack)).to.eql({
+      name: "Stack says 100 lb, you pull",
+      value: "1",
+      values: [
+        ["1", "100 lb, same"],
+        ["0.5", "50 lb, half"],
+        ["0.25", "25 lb, quarter"],
+      ],
+    });
+    const cable: IPlatesSetup = { type: "plates", unit: "kg", base: 5, plates: [], sides: 1, pullRatio: 0.5 };
+    const field = EquipmentSetupEdit_pullRatioField(cable);
+    expect(field.name).to.equal("You load 100 kg, you pull");
+    expect(field.value).to.equal("0.5");
+    expect(EquipmentSetupEdit_setPullRatio(cable, "0.25").pullRatio).to.equal(0.25);
+    expect(EquipmentSetupEdit_setPullRatio(cable, "abc")).to.equal(cable);
   });
 
   it("renames a horn unless the name is empty or taken", () => {

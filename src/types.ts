@@ -1557,6 +1557,7 @@ export interface IStackSetup extends IEquipmentSetupBase {
   ranges: IWeightRange[];
   builtin?: number[];
   addOn?: IPlateCount[];
+  addOnSides?: number;
   skipAddOnsInWarmups?: boolean;
   pullRatio?: number;
   stackCount?: number;
@@ -1569,6 +1570,7 @@ const _VStackSetup = v.object({
   ranges: v.array(_VWeightRange),
   builtin: v.optional(v.array(v.number())),
   addOn: v.optional(v.array(_VPlateCount)),
+  addOnSides: v.optional(v.number()),
   skipAddOnsInWarmups: v.optional(v.boolean()),
   pullRatio: v.optional(v.number()),
   stackCount: v.optional(v.number()),
@@ -1589,6 +1591,7 @@ export interface IPlatesSetup extends IEquipmentSetupBase {
   sides: number;
   horns?: IEquipmentHorn[];
   warmupPlates?: number[];
+  pullRatio?: number;
 }
 const _VPlatesSetup = v.object({
   ..._equipmentSetupBaseEntries,
@@ -1598,6 +1601,7 @@ const _VPlatesSetup = v.object({
   sides: v.number(),
   horns: v.optional(v.array(v.object({ name: v.string(), ratio: v.number() }))),
   warmupPlates: v.optional(v.array(v.number())),
+  pullRatio: v.optional(v.number()),
 });
 const _VPlatesSetupMatches: IEquals<v.InferOutput<typeof _VPlatesSetup>, IPlatesSetup> = true;
 void _VPlatesSetupMatches;
@@ -1607,6 +1611,7 @@ export interface IFixedSetup extends IEquipmentSetupBase {
   ranges: IWeightRange[];
   values: number[];
   addOn?: IPlateCount[];
+  skipAddOnsInWarmups?: boolean;
 }
 const _VFixedSetup = v.object({
   ..._equipmentSetupBaseEntries,
@@ -1614,6 +1619,7 @@ const _VFixedSetup = v.object({
   ranges: v.array(_VWeightRange),
   values: v.array(v.number()),
   addOn: v.optional(v.array(_VPlateCount)),
+  skipAddOnsInWarmups: v.optional(v.boolean()),
 });
 const _VFixedSetupMatches: IEquals<v.InferOutput<typeof _VFixedSetup>, IFixedSetup> = true;
 void _VFixedSetupMatches;

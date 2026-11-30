@@ -116,5 +116,6 @@ Your [equipment](/features/equipment-and-gyms) can make warmups easier to load:
 
 - For plates, **Use fewer plates for warmups** adds a **Warmups use only** card. Warmups then load only the plate sizes you switch on there.
 - For a weight stack with add-ons, **Skip add-ons in warmups** makes warmups use the stack only.
+- For fixed weights with plates you add, **Skip add-ons in warmups** keeps fractional plates off warmup dumbbells.
 
 When those plates cannot make a warmup weight, the app uses all your plates for it.

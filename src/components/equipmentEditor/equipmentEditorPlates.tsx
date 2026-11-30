@@ -27,6 +27,8 @@ import {
   EquipmentEditorBodyweightActions,
   EquipmentEditorBodyweightCard,
   EquipmentEditorNumberRow,
+  EquipmentEditorPullRatioCard,
+  EquipmentEditorSidesRow,
   IEquipmentEditorSectionProps,
 } from "./equipmentEditorShared";
 
@@ -45,28 +47,14 @@ export function EquipmentEditorPlates(props: IEquipmentEditorSectionProps<IPlate
           testID="equipment-base"
           onChange={(base) => onChange({ ...setup, base })}
         />
-        {setup.sides === 1 || setup.sides === 2 ? (
-          <MenuItemEditable
-            name="Loading"
-            type="select"
-            isBorderless={true}
-            value={`${setup.sides}`}
-            values={[
-              ["2", "Both sides"],
-              ["1", "One side"],
-            ]}
-            onChange={(value) => onChange({ ...setup, sides: Number(value) })}
-          />
-        ) : (
-          <EquipmentEditorNumberRow
-            label="Sides"
-            isLast={true}
-            value={setup.sides}
-            testID="equipment-sides-count"
-            onChange={(sides) => onChange({ ...setup, sides })}
-          />
-        )}
+        <EquipmentEditorSidesRow
+          label="Loading"
+          value={setup.sides}
+          testID="equipment-sides-count"
+          onChange={(sides) => onChange({ ...setup, sides })}
+        />
       </EquipmentEditorCard>
+      {setup.pullRatio != null && <EquipmentEditorPullRatioCard setup={setup} onChange={onChange} />}
       <EquipmentEditorCard title="Plates you have · total count">
         <EquipmentEditorPlateCounts
           plates={setup.plates}
@@ -160,6 +148,15 @@ export function EquipmentEditorPlates(props: IEquipmentEditorSectionProps<IPlate
                   label: "Use fewer plates for warmups",
                   onClick: () =>
                     onChange({ ...setup, warmupPlates: EquipmentSetupEdit_defaultWarmupPlates(setup.plates) }),
+                },
+              ]
+            : []),
+          ...(setup.pullRatio == null
+            ? [
+                {
+                  name: "equipment-add-ratio",
+                  label: "Add pull ratio (plate-loaded cable)",
+                  onClick: () => onChange({ ...setup, pullRatio: 1 }),
                 },
               ]
             : []),

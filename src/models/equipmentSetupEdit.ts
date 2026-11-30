@@ -4,6 +4,7 @@ import {
   IEquipmentHorn,
   IEquipmentSetup,
   IPlateCount,
+  IPlatesSetup,
   IStackSetup,
   IUnit,
   IWeight,
@@ -237,6 +238,31 @@ export function EquipmentSetupEdit_pinNumbersExample(setup: IStackSetup): string
   }
   const examples = pins.map((pin, i) => `#${i + 1} is ${pin} ${setup.unit}`).join(", ");
   return examples !== "" ? `Counted from the lightest plate: ${examples}.` : "Counted from the lightest plate.";
+}
+
+const PULL_RATIOS: { ratio: number; label: string }[] = [
+  { ratio: 1, label: "same" },
+  { ratio: 0.5, label: "half" },
+  { ratio: 0.25, label: "quarter" },
+];
+
+export interface IEquipmentPullRatioField {
+  name: string;
+  value: string;
+  values: [string, string][];
+}
+
+export function EquipmentSetupEdit_pullRatioField(setup: IStackSetup | IPlatesSetup): IEquipmentPullRatioField {
+  return {
+    name: `${setup.type === "stack" ? "Stack says" : "You load"} 100 ${setup.unit}, you pull`,
+    value: `${setup.pullRatio ?? 1}`,
+    values: PULL_RATIOS.map((o) => [`${o.ratio}`, `${100 * o.ratio} ${setup.unit}, ${o.label}`]),
+  };
+}
+
+export function EquipmentSetupEdit_setPullRatio<T extends IStackSetup | IPlatesSetup>(setup: T, value: string): T {
+  const ratio = Number(value);
+  return PULL_RATIOS.some((o) => o.ratio === ratio) ? { ...setup, pullRatio: ratio } : setup;
 }
 
 export function EquipmentSetupEdit_bodyweightPercent(setup: IEquipmentSetup): number {

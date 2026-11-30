@@ -155,16 +155,21 @@ function stackToLegacy(setup: IStackSetup): ILegacyFields {
 
 export function EquipmentSetup_toLegacy(setup: IEquipmentSetup): ILegacyFields {
   switch (setup.type) {
-    case "plates":
+    case "plates": {
+      const ratio = setup.pullRatio ?? 1;
       return {
-        bar: legacyBar(setup.base, setup.unit),
+        bar: legacyBar(setup.base * ratio, setup.unit),
         multiplier: setup.sides,
-        plates: legacyPlates(setup.plates, setup.unit),
+        plates: legacyPlates(
+          setup.plates.map((p) => ({ weight: p.weight * ratio, num: p.num })),
+          setup.unit
+        ),
         fixed: [],
         isFixed: false,
         useBodyweightForBar: setup.bodyweight != null,
         isAssisting: legacyAssisting(setup, setup.base),
       };
+    }
     case "stack":
       return stackToLegacy(setup);
     case "electric":
@@ -341,8 +346,8 @@ function countErrors(items: { weight: number; num: number }[], what: string): st
   return errors;
 }
 
-function combinationErrors(items: { weight: number; num: number }[], what: string): string[] {
-  return EquipmentLoadSolver_hasTooManyTotals(items)
+function combinationErrors(items: IPlateCount[], what: string, sides: number = 1): string[] {
+  return EquipmentLoadSolver_hasTooManyTotals(items, sides)
     ? [`Too many ${what} to combine. Remove some sizes or lower their counts.`]
     : [];
 }
@@ -360,15 +365,20 @@ function typeErrors(setup: IEquipmentSetup): string[] {
           ? [`The number of stacks must be a whole number from 1 to ${MAX_STACKS}.`]
           : []),
         ...((setup.builtin ?? []).some((b) => !isNumber(b) || b <= 0) ? ["Built-in weights must be above 0."] : []),
+        ...(setup.addOnSides != null && (!Number.isInteger(setup.addOnSides) || setup.addOnSides < 1)
+          ? ["Sides for added plates must be a whole number, 1 or more."]
+          : []),
         ...countErrors(setup.addOn ?? [], "added plate"),
-        ...combinationErrors(setup.addOn ?? [], "added plates"),
+        ...combinationErrors(setup.addOn ?? [], "added plates", setup.addOnSides),
       ];
     }
     case "plates": {
       const horns = setup.horns ?? [];
+      const pullRatio = setup.pullRatio ?? 1;
       return [
         ...(!isNumber(setup.base) || setup.base < 0 ? ["The base weight can't be negative."] : []),
         ...(!Number.isInteger(setup.sides) || setup.sides < 1 ? ["Sides must be a whole number, 1 or more."] : []),
+        ...(!isNumber(pullRatio) || pullRatio <= 0 ? ["The pull ratio must be above 0."] : []),
         ...countErrors(setup.plates, "plate"),
         ...(horns.some((h) => !isNumber(h.ratio) || h.ratio < 0) ? ["Horn ratios can't be negative."] : []),
         ...(horns.length > 0 && !horns.some((h) => h.ratio > 0) ? ["At least one horn needs a ratio above 0."] : []),
@@ -416,11 +426,16 @@ export function EquipmentSetup_summary(setup: IEquipmentSetup): string {
       parts.push(setup.stackCount != null && setup.stackCount > 1 ? `${setup.stackCount} stacks` : undefined);
       parts.push(setup.showPinNumbers ? "pin numbers" : undefined);
       parts.push(addOns.length > 0 ? `+${addOns.join("/")}` : undefined);
+      parts.push(
+        setup.addOnSides != null && setup.addOnSides > 1 && (setup.addOn ?? []).length > 0
+          ? `added plates on ${setup.addOnSides} sides`
+          : undefined
+      );
       break;
     }
     case "plates": {
       const loadedHorns = (setup.horns ?? []).filter((h) => h.ratio > 0);
-      parts.push("Plates", setup.base > 0 ? `${setup.base} ${setup.unit} base` : undefined);
+      parts.push("Plates", setup.base > 0 ? `${setup.base} ${setup.unit} base` : undefined, ratioText(setup.pullRatio));
       parts.push(setup.horns != null && setup.horns.length > 1 ? `${setup.horns.length} horns` : undefined);
       parts.push(loadedHorns.length > 1 ? loadedHorns.map((h) => h.ratio).join(":") : undefined);
       parts.push(setup.sides === 1 ? "one side" : undefined);

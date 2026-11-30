@@ -73,6 +73,7 @@ Optional cards:
 
 - **Add horns (multi-horn plate-loaded machine)** adds a **Horns · plates are shared** card. Each horn has a ratio. Top 3 and Middle 1 puts three plates on Top for each one on Middle. You can have up to 3 horns.
 - **Use fewer plates for warmups** adds a **Warmups use only** card. Warmup sets load only the sizes you switch on there. It starts with your two heaviest sizes.
+- **Add pull ratio (plate-loaded cable)**: for a plate-loaded cable tower or pulley. **You load 100 lb, you pull** has **100 lb, same**, **50 lb, half** and **25 lb, quarter**. The ratio applies to the base weight too, and **Try a weight** shows the weight at the handle.
 
 ### Weight stack
 
@@ -81,7 +82,7 @@ For cable columns and stack machines. The **Stack** card holds a range, like 10 
 Optional cards:
 
 - **Add built-in weights (lever, drop-down, knob)**: weights on the machine you can add, one per set.
-- **Add plates you add (magnets, small blocks)**: small plates you combine with the pin. With built-in weights or added plates, **Skip add-ons in warmups** makes warmups use the stack only.
+- **Add plates you add (magnets, small blocks)**: small plates you combine with the pin. With built-in weights or added plates, **Skip add-ons in warmups** makes warmups use the stack only. Set **Loading** to **Both sides** when the plates go on two horns, one on each side of the stack. Enter the total you own, and the app splits them evenly, so 26.5 lb on a 2:1 trainer shows **Pin 44 + 1/0.5 per side**.
 - **Add pull ratio**: for pulleys. **Stack says 100 lb, you pull** has **100 lb, same**, **50 lb, half** and **25 lb, quarter**.
 - **Add weight that always lifts with the stack**: a handle or carriage the stack number does not include.
 - **Add a second stack pinned together**: for two or more identical stacks you use at once. **Stacks** takes 2 to 4. The **Stack** card describes one stack, so 100 lb on two stacks shows **Pin 50 × 2**.
@@ -93,7 +94,7 @@ Optional cards:
 
 For dumbbells, kettlebells and fixed barbells. The **Weights** card holds ranges, like 5 → 50 by 5 lb. **Add another range** adds one. **Single weights outside the ranges** lists odd sizes, like a 110 lb dumbbell. **Add a single weight** adds one, and tapping a weight removes it.
 
-**Add plates you add (fractional plates)** adds small plates that clip onto a fixed weight.
+**Add plates you add (fractional plates)** adds small plates that clip onto a fixed weight. **Skip add-ons in warmups** keeps them off warmup sets.
 
 ### Electric
 

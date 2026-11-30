@@ -3,15 +3,18 @@ import { View } from "react-native";
 import { Text } from "../primitives/text";
 import { InputNumber2 } from "../inputNumber2";
 import { MenuItem } from "../menuItem";
-import { IEquipmentSetup, IWeight } from "../../types";
+import { MenuItemEditable } from "../menuItemEditable";
+import { IEquipmentSetup, IFixedSetup, IPlatesSetup, IStackSetup, IWeight } from "../../types";
 import {
   EquipmentSetupEdit_bodyweightMode,
   EquipmentSetupEdit_bodyweightModesToAdd,
+  EquipmentSetupEdit_pullRatioField,
+  EquipmentSetupEdit_setPullRatio,
   EquipmentSetupEdit_setBodyweight,
   IEquipmentBodyweightMode,
   IEquipmentWeightList,
 } from "../../models/equipmentSetupEdit";
-import { IEquipmentEditorAction } from "./equipmentEditorParts";
+import { EquipmentEditorCard, EquipmentEditorClose, IEquipmentEditorAction } from "./equipmentEditorParts";
 import { EquipmentEditorBodyweight } from "./equipmentEditorBodyweight";
 
 export interface IEquipmentEditorSectionProps<T extends IEquipmentSetup> {
@@ -96,6 +99,88 @@ export function EquipmentEditorNumberRow(props: {
           {props.unit != null && <Text className="text-sm text-text-secondary">{props.unit}</Text>}
         </View>
       }
+    />
+  );
+}
+
+export function EquipmentEditorPullRatioCard<T extends IStackSetup | IPlatesSetup>(props: {
+  setup: T;
+  onChange: (setup: T) => void;
+}): JSX.Element {
+  const { setup, onChange } = props;
+  const field = EquipmentSetupEdit_pullRatioField(setup);
+  return (
+    <EquipmentEditorCard
+      title="Pull ratio"
+      help={`Not sure? Pick "same".`}
+      right={
+        <EquipmentEditorClose
+          testID="equipment-ratio-remove"
+          onPress={() => onChange({ ...setup, pullRatio: undefined })}
+        />
+      }
+    >
+      <MenuItemEditable
+        name={field.name}
+        type="select"
+        isBorderless={true}
+        value={field.value}
+        values={field.values}
+        onChange={(value) => onChange(EquipmentSetupEdit_setPullRatio(setup, value ?? ""))}
+      />
+    </EquipmentEditorCard>
+  );
+}
+
+export function EquipmentEditorSkipAddOnsCard<T extends IStackSetup | IFixedSetup>(props: {
+  setup: T;
+  help: string;
+  onChange: (setup: T) => void;
+}): JSX.Element {
+  const { setup, onChange } = props;
+  return (
+    <EquipmentEditorCard>
+      <MenuItemEditable
+        name="Skip add-ons in warmups"
+        type="boolean"
+        isBorderless={true}
+        value={setup.skipAddOnsInWarmups ? "true" : "false"}
+        underName={<Text className="text-xs text-text-secondary">{props.help}</Text>}
+        onChange={(value) => onChange({ ...setup, skipAddOnsInWarmups: value === "true" || undefined })}
+      />
+    </EquipmentEditorCard>
+  );
+}
+
+export function EquipmentEditorSidesRow(props: {
+  label: string;
+  value: number;
+  testID: string;
+  onChange: (sides: number) => void;
+}): JSX.Element {
+  if (props.value === 1 || props.value === 2) {
+    return (
+      <MenuItemEditable
+        name={props.label}
+        type="select"
+        isBorderless={true}
+        value={`${props.value}`}
+        values={[
+          ["2", "Both sides"],
+          ["1", "One side"],
+        ]}
+        onChange={(value) => props.onChange(Number(value))}
+      />
+    );
+  }
+  return (
+    <EquipmentEditorNumberRow
+      label="Sides"
+      isLast={true}
+      min={1}
+      value={props.value}
+      testID={props.testID}
+      onChange={props.onChange}
     />
   );
 }

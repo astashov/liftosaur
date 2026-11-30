@@ -1,7 +1,5 @@
 import { JSX } from "react";
 import { View } from "react-native";
-import { Text } from "../primitives/text";
-import { MenuItemEditable } from "../menuItemEditable";
 import { IStackSetup } from "../../types";
 import { EquipmentSetupEdit_pinNumbersExample } from "../../models/equipmentSetupEdit";
 import {
@@ -16,14 +14,11 @@ import {
   EquipmentEditorBodyweightActions,
   EquipmentEditorBodyweightCard,
   EquipmentEditorNumberRow,
+  EquipmentEditorPullRatioCard,
+  EquipmentEditorSidesRow,
+  EquipmentEditorSkipAddOnsCard,
   IEquipmentEditorSectionProps,
 } from "./equipmentEditorShared";
-
-const PULL_RATIOS: { ratio: number; label: string }[] = [
-  { ratio: 1, label: "same" },
-  { ratio: 0.5, label: "half" },
-  { ratio: 0.25, label: "quarter" },
-];
 
 export function EquipmentEditorStack(props: IEquipmentEditorSectionProps<IStackSetup>): JSX.Element {
   const { setup, onChange } = props;
@@ -41,30 +36,7 @@ export function EquipmentEditorStack(props: IEquipmentEditorSectionProps<IStackS
           onChange={(ranges) => onChange({ ...setup, ranges })}
         />
       </EquipmentEditorCard>
-      {setup.pullRatio != null && (
-        <EquipmentEditorCard
-          title="Pull ratio"
-          help={`Not sure? Pick "same".`}
-          right={
-            <EquipmentEditorClose
-              testID="equipment-ratio-remove"
-              onPress={() => onChange({ ...setup, pullRatio: undefined })}
-            />
-          }
-        >
-          <MenuItemEditable
-            name={`Stack says 100 ${setup.unit}, you pull`}
-            type="select"
-            isBorderless={true}
-            value={`${setup.pullRatio}`}
-            values={PULL_RATIOS.map<[string, string]>((o) => [
-              `${o.ratio}`,
-              `${100 * o.ratio} ${setup.unit}, ${o.label}`,
-            ])}
-            onChange={(value) => onChange({ ...setup, pullRatio: Number(value) })}
-          />
-        </EquipmentEditorCard>
-      )}
+      {setup.pullRatio != null && <EquipmentEditorPullRatioCard setup={setup} onChange={onChange} />}
       {setup.stackCount != null && (
         <EquipmentEditorCard
           title="Stacks pinned together"
@@ -160,19 +132,16 @@ export function EquipmentEditorStack(props: IEquipmentEditorSectionProps<IStackS
             onAdd={() => props.onAddWeight("addOn")}
             onChange={(addOn) => onChange({ ...setup, addOn })}
           />
+          <EquipmentEditorSidesRow
+            label="Loading"
+            value={setup.addOnSides ?? 1}
+            testID="equipment-addon-sides"
+            onChange={(sides) => onChange({ ...setup, addOnSides: sides === 1 ? undefined : sides })}
+          />
         </EquipmentEditorCard>
       )}
       {hasAddOns && (
-        <EquipmentEditorCard>
-          <MenuItemEditable
-            name="Skip add-ons in warmups"
-            type="boolean"
-            isBorderless={true}
-            value={setup.skipAddOnsInWarmups ? "true" : "false"}
-            underName={<Text className="text-xs text-text-secondary">Warmups use the stack only</Text>}
-            onChange={(value) => onChange({ ...setup, skipAddOnsInWarmups: value === "true" || undefined })}
-          />
-        </EquipmentEditorCard>
+        <EquipmentEditorSkipAddOnsCard setup={setup} help="Warmups use the stack only" onChange={onChange} />
       )}
       <EquipmentEditorBodyweightCard {...props} />
       {props.extraCards}

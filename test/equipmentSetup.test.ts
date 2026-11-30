@@ -197,6 +197,21 @@ describe("EquipmentSetup", () => {
         },
       ],
       ["half-ratio stack", { type: "stack", unit: "lb", ranges: [{ from: 10, to: 200, step: 10 }], pullRatio: 0.5 }],
+      [
+        "half-ratio plate-loaded cable",
+        {
+          type: "plates",
+          unit: "lb",
+          base: 10,
+          plates: [
+            { weight: 25, num: 4 },
+            { weight: 10, num: 4 },
+            { weight: 5, num: 2 },
+          ],
+          sides: 1,
+          pullRatio: 0.5,
+        },
+      ],
       ["two linked stacks", { type: "stack", unit: "lb", ranges: [{ from: 10, to: 150, step: 10 }], stackCount: 2 }],
       ["stack with base", { type: "stack", unit: "kg", base: 3, ranges: [{ from: 5, to: 60, step: 5 }] }],
       ["electric", { type: "electric", unit: "lb", min: 5, max: 200, step: 1 }],
@@ -400,6 +415,24 @@ describe("EquipmentSetup", () => {
       ]);
     });
 
+    it("counts add-on combinations per side and checks the side count", () => {
+      const stack: IEquipmentSetup = {
+        type: "stack",
+        unit: "lb",
+        ranges: [{ from: 10, to: 200, step: 10 }],
+        addOn: [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64].map((weight) => ({ weight, num: 2 })),
+      };
+      expect(EquipmentSetup_validate(stack)).to.eql([
+        "Too many added plates to combine. Remove some sizes or lower their counts.",
+      ]);
+      expect(EquipmentSetup_validate({ ...stack, addOnSides: 2 })).to.eql([]);
+      expect(EquipmentSetup_validate({ ...stack, addOnSides: 1.5 })).to.include(
+        "Sides for added plates must be a whole number, 1 or more."
+      );
+      const plates: IEquipmentSetup = { type: "plates", unit: "lb", base: 10, plates: [], sides: 1 };
+      expect(EquipmentSetup_validate({ ...plates, pullRatio: 0 })).to.eql(["The pull ratio must be above 0."]);
+    });
+
     it("checks the bodyweight share", () => {
       const fixed: IEquipmentSetup = {
         type: "fixed",
@@ -440,6 +473,12 @@ describe("EquipmentSetup", () => {
       expect(EquipmentSetup_summary({ ...setup, stackCount: 2, showPinNumbers: true })).to.equal(
         "Weight stack · 10–200 by 10 · half · 2 stacks · pin numbers · +5/10"
       );
+      const twoSided: IEquipmentSetup = { ...setup, builtin: undefined, addOn: [{ weight: 1, num: 2 }], addOnSides: 2 };
+      expect(EquipmentSetup_summary(twoSided)).to.equal(
+        "Weight stack · 10–200 by 10 · half · +1 · added plates on 2 sides"
+      );
+      const cable: IEquipmentSetup = { type: "plates", unit: "lb", base: 10, plates: [], sides: 1, pullRatio: 0.5 };
+      expect(EquipmentSetup_summary(cable)).to.equal("Plates · 10 lb base · half · one side");
     });
 
     it("allows 1 to 4 linked stacks", () => {
