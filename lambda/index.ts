@@ -4256,7 +4256,7 @@ const getMusclesForExerciseHandler: RouteHandler<
   } else {
     di.log.log("Missed cached response for muscles for exercise:", exerciseName);
     const anthropicKey = await di.secrets.getAnthropicKey();
-    const llmProvider = new ClaudeProvider(anthropicKey);
+    const llmProvider = new ClaudeProvider(anthropicKey, "claude-haiku-5-5", "low");
     const llmMuscles = new LlmMuscles(di, llmProvider);
     const muscleGenerator = new MuscleGenerator(di, llmMuscles);
     const musclesResponse = await muscleGenerator.generateMuscles(match.params.exercise);

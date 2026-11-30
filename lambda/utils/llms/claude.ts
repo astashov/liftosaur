@@ -4,17 +4,17 @@ import { HttpStreaming_streamRequest } from "./httpStreaming";
 export class ClaudeProvider implements ILLMProvider {
   constructor(
     private readonly apiKey: string,
-    private readonly model: string = "claude-sonnet-4-5-20250929"
+    private readonly model: string = "claude-sonnet-5-5",
+    private readonly effort?: "low" | "medium" | "high" | "xhigh" | "max"
   ) {}
 
   public async *generate(
     systemPrompt: string,
-    userInput: string,
-    temperature: number = 0.2
+    userInput: string
   ): AsyncGenerator<{ type: "progress" | "result" | "error" | "retry" | "finish"; data: string }, void, unknown> {
     const requestBody = JSON.stringify({
       model: this.model,
-      temperature: temperature,
+      ...(this.effort ? { output_config: { effort: this.effort } } : {}),
       system: [
         {
           type: "text",
@@ -45,7 +45,6 @@ export class ClaudeProvider implements ILLMProvider {
           "Content-Type": "application/json",
           "x-api-key": this.apiKey,
           "anthropic-version": "2023-06-01",
-          "anthropic-beta": "prompt-caching-2024-07-31,extended-cache-ttl-2025-04-11",
         },
         body: requestBody,
       });
