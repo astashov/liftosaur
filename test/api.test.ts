@@ -500,6 +500,12 @@ Squat / 3x5 / 120lb / progress: lp(5lb)`;
       expect(updateResult.statusCode).to.equal(200);
       expect(parseBody(updateResult).data.text).to.include("120lb");
 
+      const userDao = new UserDao(di);
+      const revisions = await userDao.listProgramRevisions(userId, programId);
+      expect(revisions).to.have.length.greaterThan(0);
+      const latest = await userDao.getProgramRevision(userId, programId, revisions[0]);
+      expect(JSON.stringify(latest?.program.planner)).to.include("120");
+
       const deleteResult = await handler(
         buildEvent("DELETE", `/api/v1/programs/${programId}`, { headers: apiHeaders(apiKey) }),
         { getRemainingTimeInMillis: () => 10000 }

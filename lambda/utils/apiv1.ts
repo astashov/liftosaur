@@ -398,7 +398,7 @@ export async function ApiV1_createProgram(
     user,
     (old) => ({ ...old, programs: [...(old.programs || []), program] }),
     deviceId,
-    [userDao.saveProgram(userId, program)]
+    [userDao.saveProgram(userId, program), userDao.saveProgramRevision(userId, program)]
   );
 
   return ok({ id: program.id, name: program.name, text });
@@ -446,7 +446,7 @@ export async function ApiV1_updateProgram(
     user,
     (old) => ({ ...old, programs: (old.programs || []).map((p) => (p.id === resolvedId ? updatedProgram : p)) }),
     deviceId,
-    [userDao.saveProgram(userId, updatedProgram)]
+    [userDao.saveProgram(userId, updatedProgram), userDao.saveProgramRevision(userId, updatedProgram)]
   );
 
   const currentProgramId = user.storage.currentProgramId || "";
