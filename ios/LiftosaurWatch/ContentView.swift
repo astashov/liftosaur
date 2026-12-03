@@ -382,6 +382,9 @@ struct ContentView: View {
                 showWorkoutExercises = false
                 selectedExerciseIndex = nil
             }
+            if isNil && !isFinishingFromSheet {
+                showAllSetsCompletedSheet = false
+            }
         }
     }
 }
