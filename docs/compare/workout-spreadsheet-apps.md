@@ -493,7 +493,7 @@ These are all good apps for their use cases - just not a replacement for a sprea
 
 - **You want a proper grid.** None of the apps here has cells you can select and type a formula into. Liftosaur's grid mode is the closest - weeks are columns, and you can drag exercises, days and weeks around - but the formulas live in the program text, not in cells.
 - **You do ad-hoc math.** For stuff like "what if I ran 3 more weeks with 87.5%", a spreadsheet is the best tool.
-- **You get a sheet from the coach each block.** Rewriting it into some app every 4 weeks gets tedious pretty quickly. Though in Liftosaur the AI assistant can do that part.
+- **You get a sheet from the coach each block.** Rewriting it into some app every 4 weeks gets tedious pretty quickly. Though you can [connect ChatGPT, Claude or Gemini to Liftosaur](/features/chatgpt-claude-and-ai) and ask it to do that part (that needs Premium).
 
 And if you like logging in Strong or Hevy - you can keep the sheet for planning and the app for the gym. Plenty of people do that.
 
