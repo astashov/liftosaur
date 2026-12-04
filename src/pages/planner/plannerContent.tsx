@@ -433,7 +433,7 @@ export function PlannerContent(props: IPlannerContentProps): JSX.Element {
     const exportProgram = Program_exportProgram(program, settings);
     const baseUrl = UrlUtils_build("/planner", window.location.href);
     const encodedUrl = await Encoder_encodeIntoUrl(JSON.stringify(exportProgram), baseUrl.toString());
-    const source = getCurrentSource() ?? (settings.affiliateEnabled ? props.account?.id : undefined);
+    const source = props.source ?? getCurrentSource() ?? (settings.affiliateEnabled ? props.account?.id : undefined);
     const url = await service.postShortUrl(encodedUrl.toString(), "p", source);
     ClipboardUtils_copy(url);
     setShowClipboardInfo(url);
