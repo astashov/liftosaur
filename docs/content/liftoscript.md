@@ -128,6 +128,8 @@ Plank / 3x1 60s|30s
 
 That's 3 sets of plank, holding each for 60s, then resting 30s. The `|` is what distinguishes a set timer from a plain rest timer - a bare `90s` is still just the rest timer (backwards compatible).
 
+Use `s` for seconds or `m` for minutes on either side of `|`. For example, `5m|30s` sets 5 minutes of work and 30 seconds of rest.
+
 Use `?` on the rest side to keep the global default rest timer and only set the active timer:
 
 ```liftoscript
