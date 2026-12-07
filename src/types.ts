@@ -2117,6 +2117,7 @@ interface IStorageRaw {
   referrer?: string;
   landingPage?: string;
   attribution?: string;
+  timezone?: string;
   importSessions?: IImportSession[];
   workoutOutcomes?: IWorkoutOutcome[];
   // Localized store prices (displayPrice strings keyed by product id) captured on a native device,
@@ -2151,6 +2152,7 @@ const _VStorage = v.object({
   referrer: v.optional(v.string()),
   landingPage: v.optional(v.string()),
   attribution: v.optional(v.string()),
+  timezone: v.optional(v.string()),
   importSessions: v.optional(v.array(VImportSession)),
   workoutOutcomes: v.optional(v.array(VWorkoutOutcome)),
   subscriptionPrices: v.optional(v.record(v.string(), v.optional(v.string()))),

@@ -2325,6 +2325,12 @@ export function Thunk_fetchInitial(): IThunk {
     if (AdminDebug_isDebugAccountId(getState().storage.tempUserId)) {
       return;
     }
+    if (getState().storage.timezone == null) {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (timezone) {
+        updateState(dispatch, [lb<IState>().p("storage").p("timezone").record(timezone)], "Set timezone");
+      }
+    }
     dispatch(Thunk_verifySubscriptionKey());
     if (getState().storage.subscription.apple.length > 0) {
       dispatch(Thunk_postevent("check-apple-subscription"));
