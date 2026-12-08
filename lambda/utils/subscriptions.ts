@@ -34,6 +34,8 @@ export const APPLE_BUNDLE_ID = "com.liftosaur.www";
 export const GOOGLE_TRIAL_OFFER_TAGS: string[] = ["freetrial"];
 export const GOOGLE_PROMO_OFFER_TAGS: string[] = ["promo"];
 
+const GOOGLE_ACK_RECHECK_DELAYS_MS = [1000, 2000];
+
 export function Subscriptions_isTransientGoogleStatus(status: number): boolean {
   return status >= 500 || status === 429;
 }
@@ -922,11 +924,27 @@ export class Subscriptions {
     if (json.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_PENDING") {
       return;
     }
-    if (json.purchaseStateContext?.purchaseState === "PURCHASED") {
-      if (await this.acknowledgeGooglePurchase(token, productId)) {
+    if (json.purchaseStateContext?.purchaseState !== "PURCHASED") {
+      return;
+    }
+    if (await this.acknowledgeGooglePurchase(token, productId)) {
+      json.acknowledgementState = "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
+      return;
+    }
+    // The client's finishTransaction acks the same token at the same moment, and Google answers our ack
+    // with 409 concurrentUpdate. Its ack lands a moment later, so read the purchase again.
+    for (const delayMs of GOOGLE_ACK_RECHECK_DELAYS_MS) {
+      await this.sleep(delayMs);
+      const fresh = await this.getGoogleProductV2(token);
+      if (fresh?.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") {
         json.acknowledgementState = "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED";
+        return;
       }
     }
+  }
+
+  public sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   // Entitlement check for hasSubscription. Fails open (true) on a transport failure to match the prior v1

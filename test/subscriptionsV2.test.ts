@@ -516,15 +516,47 @@ describe("maybeAcknowledgeGoogleProductV2", () => {
     expect(subs.isGoogleProductV2Active(json)).to.equal(true);
   });
 
-  it("does not mutate the json when the ack POST fails", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function stubFailedAck(refetches: Array<IProductPurchaseV2 | undefined>): { reads: number; sleeps: number[] } {
+    const calls = { reads: 0, sleeps: [] as number[] };
+    /* eslint-disable @typescript-eslint/no-explicit-any */
     (subs as any).acknowledgeGooglePurchase = async (): Promise<boolean> => false;
+    (subs as any).sleep = async (ms: number): Promise<void> => {
+      calls.sleeps.push(ms);
+    };
+    (subs as any).getGoogleProductV2 = async (): Promise<IProductPurchaseV2 | undefined> => refetches[calls.reads++];
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+    return calls;
+  }
+
+  it("does not mutate the json when the ack POST fails and Google still reports it pending", async () => {
+    const pending: IProductPurchaseV2 = {
+      purchaseStateContext: { purchaseState: "PURCHASED" },
+      acknowledgementState: "ACKNOWLEDGEMENT_STATE_PENDING",
+    };
+    const calls = stubFailedAck([pending, pending]);
+    const json: IProductPurchaseV2 = { ...pending };
+    await subs.maybeAcknowledgeGoogleProductV2(json, "tok", "com.liftosaur.subscription.and_lifetime");
+    expect(json.acknowledgementState).to.equal("ACKNOWLEDGEMENT_STATE_PENDING");
+    expect(calls.reads).to.equal(2);
+    expect(calls.sleeps).to.deep.equal([1000, 2000]);
+  });
+
+  it("marks the json acknowledged when the ack POST lost a race with the client's own ack", async () => {
+    const calls = stubFailedAck([
+      undefined,
+      {
+        purchaseStateContext: { purchaseState: "PURCHASED" },
+        acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+      },
+    ]);
     const json: IProductPurchaseV2 = {
       purchaseStateContext: { purchaseState: "PURCHASED" },
       acknowledgementState: "ACKNOWLEDGEMENT_STATE_PENDING",
     };
     await subs.maybeAcknowledgeGoogleProductV2(json, "tok", "com.liftosaur.subscription.and_lifetime");
-    expect(json.acknowledgementState).to.equal("ACKNOWLEDGEMENT_STATE_PENDING");
+    expect(json.acknowledgementState).to.equal("ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED");
+    expect(subs.isGoogleProductV2Active(json)).to.equal(true);
+    expect(calls.reads).to.equal(2);
   });
 });
 
