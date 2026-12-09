@@ -1432,7 +1432,7 @@ Deadlift / 1x5 / 200lb`;
       const next = await req("GET", `/api/v1/workout/next?programId=${programId}`);
       const workout = next.data.data.workout;
       expect(Object.keys(workout).sort()).to.deep.equal(
-        ["dayData", "dayName", "entries", "programId", "programName", "startTime"].sort()
+        ["dayData", "dayName", "entries", "programId", "programName", "restTimer", "startTime"].sort()
       );
       expect(Object.keys(workout.dayData).sort()).to.deep.equal(["day", "dayInWeek", "week"].sort());
       expect(Object.keys(workout.entries[0]).sort()).to.deep.equal(
@@ -1479,6 +1479,30 @@ Deadlift / 1x5 / 200lb`;
       expect(workout.entries[0].exerciseId).to.equal("squat_barbell");
       // A path, not an absolute URL.
       expect(workout.entries[0].imageUrl).to.match(/^\/externalimages\//);
+    });
+
+    // A client that shows the rest (a watch, say) has to follow the one the phone runs. Without the time a set was
+    // completed or the timer's start, it can only start its own when it next polls, seconds late.
+    it("reports when a set was completed and the rest timer it started", async () => {
+      const started = await startWorkout();
+      expect(started.data.data.workout.restTimer).to.equal(null);
+      const { entryId, setId } = firstWorkingSet(started.data.data.workout);
+      // Date.now is stubbed here; the rest timer starts from new Date(), so each is checked against its own clock.
+      const before = Date.now();
+      const wallBefore = new Date().getTime();
+      await req("POST", "/api/v1/workout/set", { entryId, setId, completed: { reps: 5 } }, clientHeaders);
+      const after = Date.now();
+      const wallAfter = new Date().getTime();
+
+      const current = (await req("GET", "/api/v1/workout/current")).data.data.workout;
+      const completed = current.entries[0].sets[0].completed;
+      expect(Object.keys(completed).sort()).to.deep.equal(
+        ["reps", "repsLeft", "rpe", "setTimer", "setTimerLeft", "timestamp", "weight"].sort()
+      );
+      expect(completed.timestamp).to.be.within(before, after);
+      expect(current.restTimer.setId).to.equal(setId);
+      expect(current.restTimer.duration).to.equal(current.entries[0].sets[0].timer);
+      expect(current.restTimer.since).to.be.within(wallBefore, wallAfter);
     });
 
     it("previews the next workout without creating one", async () => {
