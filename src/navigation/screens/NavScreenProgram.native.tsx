@@ -15,7 +15,7 @@ import { ScreenMusclesDay } from "../../components/muscles/screenMusclesDay";
 import { Screen1RM } from "../../components/screen1RM";
 import { ScreenProgramSelect as ScreenProgramSelectComponent } from "../../components/screenProgramSelect";
 import { ScreenProgramPreview as ScreenProgramPreviewComponent } from "../../components/screenProgramPreview";
-import { Program_getProgram, Program_fullProgram } from "../../models/program";
+import { Program_getCurrentOrEmpty, Program_getProgram, Program_fullProgram } from "../../models/program";
 import { Progress_getCurrentProgress } from "../../models/progress";
 import { FallbackScreen } from "../../components/fallbackScreen";
 import { Thunk_pullScreen } from "../../ducks/thunks";
@@ -133,11 +133,8 @@ export function NavScreenOnerms(): React.JSX.Element {
   const dispatch = useTrackedDispatch();
   const navCommon = untrack(buildNavCommon(state));
   const currentProgram = untrack(
-    state.storage.currentProgramId != null ? Program_getProgram(state, state.storage.currentProgramId) : undefined
+    Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId)
   );
-  if (currentProgram == null) {
-    throw new Error("Opened 'onerms' screen, but 'currentProgram' is null");
-  }
   return (
     <Screen1RM
       navCommon={navCommon}

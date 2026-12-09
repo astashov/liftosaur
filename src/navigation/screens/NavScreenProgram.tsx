@@ -12,7 +12,7 @@ import { ScreenMusclesDay } from "../../components/muscles/screenMusclesDay";
 import { Screen1RM } from "../../components/screen1RM";
 import { ScreenProgramSelect as ScreenProgramSelectComponent } from "../../components/screenProgramSelect";
 import { ScreenProgramPreview as ScreenProgramPreviewComponent } from "../../components/screenProgramPreview";
-import { Program_getProgram, Program_fullProgram } from "../../models/program";
+import { Program_getCurrentOrEmpty, Program_getProgram, Program_fullProgram } from "../../models/program";
 import { Progress_getCurrentProgress } from "../../models/progress";
 import { FallbackScreen } from "../../components/fallbackScreen";
 import { Thunk_pullScreen } from "../../ducks/thunks";
@@ -115,11 +115,7 @@ export function NavScreenMuscles(): JSX.Element {
 export function NavScreenOnerms(): JSX.Element {
   const { state, dispatch } = useAppState();
   const navCommon = buildNavCommon(state);
-  const currentProgram =
-    state.storage.currentProgramId != null ? Program_getProgram(state, state.storage.currentProgramId) : undefined;
-  if (currentProgram == null) {
-    throw new Error("Opened 'onerms' screen, but 'currentProgram' is null");
-  }
+  const currentProgram = Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId);
   return (
     <Screen1RM navCommon={navCommon} dispatch={dispatch} program={currentProgram} settings={state.storage.settings} />
   );

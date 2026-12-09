@@ -25,7 +25,7 @@ import { SocialState_pendingRequestCount, SocialState_unseenProgramEdits } from 
 import { ScreenExerciseStats as ScreenExerciseStatsComponent } from "../../components/screenExerciseStats";
 import { ScreenRecentImports as ScreenRecentImportsComponent } from "../../components/screenRecentImports";
 import { ScreenImportPreview as ScreenImportPreviewComponent } from "../../components/screenImportPreview";
-import { Program_getProgram } from "../../models/program";
+import { Program_getCurrentOrEmpty, Program_getProgram } from "../../models/program";
 import { Exercise_find, Exercise_toKey } from "../../models/exercise";
 import { Equipment_getEquipmentOfGym } from "../../models/equipment";
 import { Thunk_pullScreen } from "../../ducks/thunks";
@@ -205,11 +205,8 @@ export function NavScreenExercises(): React.JSX.Element {
   const dispatch = useTrackedDispatch();
   const navCommon = untrack(buildNavCommon(state));
   const currentProgram = untrack(
-    state.storage.currentProgramId != null ? Program_getProgram(state, state.storage.currentProgramId) : undefined
+    Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId)
   );
-  if (currentProgram == null) {
-    throw new Error("Opened 'exercises' screen, but 'currentProgram' is null");
-  }
   return (
     <View className="flex-1 bg-background-default">
       <NavScreenContent>

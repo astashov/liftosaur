@@ -203,6 +203,14 @@ export function Program_getProgram(state: IState, id?: string): IProgram | undef
   }
 }
 
+export function Program_getCurrentOrEmpty(programs: IProgram[], currentProgramId?: string): IProgram {
+  const current =
+    currentProgramId != null && currentProgramId !== emptyProgramId
+      ? programs.find((p) => p.id === currentProgramId)
+      : undefined;
+  return current ?? Program_createEmptyProgram();
+}
+
 export function Program_getFullProgram(state: IState, id?: string): IProgram | undefined {
   const program = Program_getProgram(state, id);
   if (program) {

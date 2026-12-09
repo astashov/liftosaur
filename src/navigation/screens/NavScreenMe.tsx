@@ -25,7 +25,7 @@ import { SocialState_pendingRequestCount, SocialState_unseenProgramEdits } from 
 import { ScreenExerciseStats as ScreenExerciseStatsComponent } from "../../components/screenExerciseStats";
 import { ScreenRecentImports as ScreenRecentImportsComponent } from "../../components/screenRecentImports";
 import { ScreenImportPreview as ScreenImportPreviewComponent } from "../../components/screenImportPreview";
-import { Program_getProgram } from "../../models/program";
+import { Program_getCurrentOrEmpty, Program_getProgram } from "../../models/program";
 import { Exercise_find, Exercise_toKey } from "../../models/exercise";
 import { Equipment_getEquipmentOfGym } from "../../models/equipment";
 import { Thunk_pullScreen } from "../../ducks/thunks";
@@ -174,11 +174,7 @@ export function NavScreenGyms(): JSX.Element {
 export function NavScreenExercises(): JSX.Element {
   const { state, dispatch } = useAppState();
   const navCommon = buildNavCommon(state);
-  const currentProgram =
-    state.storage.currentProgramId != null ? Program_getProgram(state, state.storage.currentProgramId) : undefined;
-  if (currentProgram == null) {
-    throw new Error("Opened 'exercises' screen, but 'currentProgram' is null");
-  }
+  const currentProgram = Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId);
   return (
     <NavScreenContent>
       <ScreenExercisesComponent
