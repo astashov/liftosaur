@@ -340,6 +340,10 @@ const mainConfig = {
         to: `healthconnectprivacypolicy.html`,
       },
       {
+        from: `src/social-publisher-privacy.html`,
+        to: `social-publisher-privacy.html`,
+      },
+      {
         from: `src/terms.html`,
         to: `terms.html`,
       },
