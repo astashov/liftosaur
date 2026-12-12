@@ -86,6 +86,8 @@ export interface IWorkoutSet {
     rpe: number | null;
     setTimer: number | null;
     setTimerLeft: number | null;
+    // When the set was completed, in ms since the epoch.
+    timestamp: number | null;
   } | null;
 }
 
@@ -114,6 +116,14 @@ export interface IWorkoutPayload {
   dayData: Required<IDayData>;
   startTime: number;
   entries: IWorkoutEntry[];
+  restTimer: IWorkoutRestTimer | null;
+}
+
+// The rest running after a completed set: `duration` seconds from `since` (ms since the epoch).
+export interface IWorkoutRestTimer {
+  setId: string | null;
+  duration: number;
+  since: number;
 }
 
 export interface IFinishedWorkoutSummary {
@@ -265,6 +275,7 @@ function serializeSet(
           rpe: set.completedRpe ?? null,
           setTimer: set.completedSetTimer ?? null,
           setTimerLeft: set.completedSetTimerLeft ?? null,
+          timestamp: set.timestamp ?? null,
         }
       : null,
   };
@@ -331,7 +342,18 @@ function serializeWorkout(
     },
     startTime: progress.startTime,
     entries: progress.entries.map((e) => serializeEntry(e, progress, evaluated, settings)),
+    restTimer: serializeRestTimer(progress),
   };
+}
+
+function serializeRestTimer(progress: IHistoryRecord): IWorkoutRestTimer | null {
+  if (progress.timer == null || progress.timerSince == null) {
+    return null;
+  }
+  const entry = progress.timerEntryIndex != null ? progress.entries[progress.timerEntryIndex] : undefined;
+  const sets = progress.timerMode === "warmup" ? entry?.warmupSets : entry?.sets;
+  const set = progress.timerSetIndex != null ? sets?.[progress.timerSetIndex] : undefined;
+  return { setId: set?.id ?? null, duration: progress.timer, since: progress.timerSince };
 }
 
 // `getLimitedById` returns `progress` inline in the user row but never `programs`, so only the one program the
