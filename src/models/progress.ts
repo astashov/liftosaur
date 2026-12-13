@@ -116,6 +116,7 @@ import { UidFactory_generateUid } from "../utils/generator";
 import { ProgramSet_getEvaluatedWeight } from "./programSet";
 import { Stats_getCurrentMovingAverageBodyweight, Stats_getEmpty } from "./stats";
 import { IChangeAMRAPAction, ICompleteSetAction } from "../ducks/reducer";
+import { LiftoscriptSetWrites_canWrite } from "./liftoscriptSetWrites";
 import {
   LiveActivityManager_updateProgressLiveActivity,
   LiveActivityManager_updateLiveActivityForNextEntry,
@@ -544,14 +545,7 @@ export function Progress_startTimer(
     timer = RestTimer_forSet(Progress_isCurrent(progress) ? set : undefined, mode, entry.superset != null, settings);
   }
   if (!timer) {
-    return {
-      ...progress,
-      timerSince: undefined,
-      timer: undefined,
-      timerMode: undefined,
-      timerEntryIndex: undefined,
-      timerSetIndex: undefined,
-    };
+    return Progress_stopTimer(effects, progress);
   }
   if (subscription && Subscriptions_hasSubscription(subscription)) {
     // A backdated start (rest resumed after the screen was locked past the target) can already be overrun,
@@ -1209,7 +1203,7 @@ export function Progress_applyBindings(
           isCompleted: false,
         };
       }
-      if (!entry.sets[i].isCompleted) {
+      if (LiftoscriptSetWrites_canWrite(key, !!entry.sets[i].isCompleted, i + 1, bindings.setIndex)) {
         if (key === "RPE") {
           const value = bindings.RPE[i];
           entry.sets[i].rpe = value !== 0 ? value : undefined;

@@ -1060,6 +1060,18 @@ Like working sets, completed warmup sets are never changed or removed. When the 
 So, to change the 2nd set, you do `weights[2] = 60lb`, and to change all sets, you do `weights = 50lb`.
 You **cannot** change the sets that already completed, if you try that, it'd be ignored.
 
+There is one exception. `timers[setIndex]` changes the rest timer of the set you just tapped. The script runs before the rest timer starts, so the new value is used for the rest right after that set. For example, add a minute of rest for every rep you missed:
+
+```
+Bicep Curl / 3x5 30lb 180s / update: custom() {~
+  if (setIndex > 0) {
+    timers[setIndex] = 180 + 60 * (reps[setIndex] - completedReps[setIndex])
+  }
+~}
+```
+
+Use `=` with the full value here, not `+=`. If you untap the set and tap it again, the script runs again, and `+=` would add the extra rest twice.
+
 You cannot change other set variations, weeks or days, so syntax like `weights[1:2:3:4]` is not allowed, you can only do `weights` or `weights[1]`.
 
 By changing `numberOfSets` you can add or delete sets. E.g. if you had 2 sets, and you do `numberOfSets = 5`, you'll add 3 more sets. You can also delete the sets - if you had 5 sets, and you do `numberOfSets = 2`, it'd delete last 3 sets. But again - only if they weren't already finished.
