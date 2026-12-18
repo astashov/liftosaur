@@ -2607,6 +2607,7 @@ export function Thunk_syncOnBoot(): IThunk {
       }
     }
     dispatch(Thunk_sync2({ force: true }));
+    await env.service.renewSession();
   };
 }
 

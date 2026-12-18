@@ -24,6 +24,7 @@ import { IFeedResponse } from "../models/feedWorkout";
 import { IReaction, IReactionSummary } from "../models/reactions";
 import { IInboundSocial, IInboundSocialRequest } from "../models/inboundSocial";
 import { UrlUtils_build } from "../utils/url";
+import { SessionRenewal } from "../utils/sessionRenewal";
 import { IStorageUpdate2 } from "../utils/sync";
 import { IFieldVersion } from "../models/versionTracker/types";
 import { IExportedProgram, IProgramIndexEntry } from "../models/program";
@@ -248,10 +249,29 @@ function Service_withAdminTarget(rawUrl: string, admin?: IServiceAdminTarget): s
 }
 
 export class Service {
+  // Static, because every instance shares one cookie jar and the web account screen builds its own Service.
+  private static readonly sessionRenewal = new SessionRenewal();
   public readonly client: Window["fetch"];
 
   constructor(client: Window["fetch"]) {
     this.client = client;
+  }
+
+  public async renewSession(): Promise<void> {
+    await Service.sessionRenewal.renew((signal) => this.postRenewSession(signal));
+  }
+
+  private async postRenewSession(signal: AbortSignal): Promise<void> {
+    await this.client(`${__API_HOST__}/api/session/renew`, {
+      method: "POST",
+      body: JSON.stringify({}),
+      credentials: "include",
+      signal,
+    });
+  }
+
+  private changeAuth(url: string, options: RequestInit): Promise<Response> {
+    return Service.sessionRenewal.changeAuth(() => this.client(url, options));
   }
 
   public async googleSignIn(
@@ -266,7 +286,7 @@ export class Service {
       forceuseremail: args.forcedUserEmail,
       historylimit,
     });
-    const response = await this.client(`${__API_HOST__}/api/signin/google`, {
+    const response = await this.changeAuth(`${__API_HOST__}/api/signin/google`, {
       method: "POST",
       body: body,
       credentials: "include",
@@ -376,7 +396,7 @@ export class Service {
 
   public async appleSignIn(code: string, idToken: string, id: string): Promise<IGetStorageResponse> {
     const historylimit = 20;
-    const response = await this.client(`${__API_HOST__}/api/signin/apple`, {
+    const response = await this.changeAuth(`${__API_HOST__}/api/signin/apple`, {
       method: "POST",
       body: JSON.stringify({
         code,
@@ -414,7 +434,7 @@ export class Service {
     let response: Response;
     let json: IGetStorageResponse & { status?: string; error?: string; providers?: string[] };
     try {
-      response = await this.client(url, {
+      response = await this.changeAuth(url, {
         method: "POST",
         body: JSON.stringify({ ...body, historylimit }),
         credentials: "include",
@@ -520,7 +540,7 @@ export class Service {
   }
 
   public async signout(): Promise<void> {
-    await this.client(`${__API_HOST__}/api/signout`, {
+    await this.changeAuth(`${__API_HOST__}/api/signout`, {
       method: "POST",
       body: JSON.stringify({}),
       credentials: "include",
@@ -649,7 +669,7 @@ export class Service {
     const url = UrlUtils_build(`${__API_HOST__}/api/admin/debugsession`);
     url.searchParams.set("userid", userId);
     url.searchParams.set("key", adminKey);
-    const response = await this.client(url.toString(), {
+    const response = await this.changeAuth(url.toString(), {
       method: "POST",
       body: JSON.stringify({}),
       credentials: "include",
@@ -1112,7 +1132,7 @@ export class Service {
 
   public async deleteAccount(): Promise<boolean> {
     const url = UrlUtils_build(`${__API_HOST__}/api/deleteaccount`);
-    const response = await this.client(url.toString(), { method: "DELETE", credentials: "include" });
+    const response = await this.changeAuth(url.toString(), { method: "DELETE", credentials: "include" });
     const json = await response.json();
     return json.data === "ok";
   }

@@ -54,6 +54,7 @@ import { renderFriendsPageHtml } from "./friendsWeb";
 import { IReactionSummary, Reactions_isReaction } from "../src/models/reactions";
 import { FeedWorkout_key } from "../src/models/feedWorkout";
 import { RecordShare_settingsWithoutNotes, RecordShare_withoutNotes } from "../src/models/recordShare";
+import { SessionCookie_build, SessionCookie_renew } from "./utils/sessionCookie";
 import { SyncAccountGuard_decide } from "./utils/syncAccountGuard";
 import { HistoryIds_parse } from "../src/utils/historyIds";
 import * as Cookie from "cookie";
@@ -686,7 +687,6 @@ const postSync2Handler: RouteHandler<IPayload, APIGatewayProxyResult, typeof pos
   match: { params },
 }) => {
   const { event, di } = payload;
-  const setCookie: string | undefined = undefined;
   const rawBodyJson = getBodyJson(event);
 
   // Support both compressed (with data field) and uncompressed payloads
@@ -721,7 +721,7 @@ const postSync2Handler: RouteHandler<IPayload, APIGatewayProxyResult, typeof pos
   }
   const key = keyResult ? (keyResult.isClaimed ? keyResult.key : "unclaimed") : undefined;
   const response = (status: number, r: IPostSyncResponse): APIGatewayProxyResult =>
-    ResponseUtils_json(status, event, r, setCookie ? { "set-cookie": setCookie } : undefined);
+    ResponseUtils_json(status, event, r);
   const eventDao = new EventDao(di);
   const storageDao = new StorageDao(di);
   if (userId != null) {
@@ -984,14 +984,8 @@ const postDebugSessionHandler: RouteHandler<IPayload, APIGatewayProxyResult, typ
     const debugUser = UserDao.build(debugId, email, {});
     await userDao.saveStorage(debugUser, debugUser.storage, VersionTrackerUtils_SERVER_DEVICE_ID);
   }
-  const session = JWT.sign({ userId: debugId }, await di.secrets.getCookieSecret());
-  const setCookie = Cookie.serialize("session", session, {
-    httpOnly: true,
-    domain: ".liftosaur.com",
-    path: "/",
-    expires: new Date(new Date().getFullYear() + 10, 0, 1),
-  });
-  return ResponseUtils_json(200, event, { session, userId: debugId, email }, { "set-cookie": setCookie });
+  const { session, cookie } = SessionCookie_build(debugId, await di.secrets.getCookieSecret(), Date.now());
+  return ResponseUtils_json(200, event, { session, userId: debugId, email }, { "set-cookie": cookie });
 };
 
 const postDevFriendPushEndpoint = Endpoint.build("/api/dev/friendpush");
@@ -1118,7 +1112,7 @@ async function signInResponse(
   isNewUser: boolean
 ): Promise<APIGatewayProxyResult> {
   const cookieSecret = await di.secrets.getCookieSecret();
-  const session = JWT.sign({ userId: user.id }, cookieSecret);
+  const { session, cookie } = SessionCookie_build(user.id, cookieSecret, Date.now());
   const isNativeClient = (event.headers["x-client"] || event.headers["X-Client"] || "").startsWith("liftosaur-native");
   // The free-user key is response-only (never persisted in storage), so it must ride along on the sign-in
   // response too. Without it the client shows no premium until some later sync re-injects it - and right
@@ -1145,12 +1139,7 @@ async function signInResponse(
     body: JSON.stringify(resp),
     headers: {
       ...ResponseUtils_getHeaders(event),
-      "set-cookie": Cookie.serialize("session", session, {
-        httpOnly: true,
-        domain: ".liftosaur.com",
-        path: "/",
-        expires: new Date(new Date().getFullYear() + 10, 0, 1),
-      }),
+      "set-cookie": cookie,
     },
   };
 }
@@ -1829,6 +1818,16 @@ const signoutEndpoint = Endpoint.build("/api/signout");
 const signoutHandler: RouteHandler<IPayload, APIGatewayProxyResult, typeof signoutEndpoint> = async ({ payload }) => {
   const { event } = payload;
   return ResponseUtils_json(200, event, {}, { "set-cookie": ResponseUtils_clearSessionCookie() });
+};
+
+const renewSessionEndpoint = Endpoint.build("/api/session/renew");
+const renewSessionHandler: RouteHandler<IPayload, APIGatewayProxyResult, typeof renewSessionEndpoint> = async ({
+  payload,
+}) => {
+  const { event, di } = payload;
+  const cookieHeader = event.headers.Cookie || event.headers.cookie;
+  const cookie = SessionCookie_renew(cookieHeader, await di.secrets.getCookieSecret(), Date.now());
+  return ResponseUtils_json(200, event, {}, cookie ? { "set-cookie": cookie } : undefined);
 };
 
 const postSaveProgramEndpoint = Endpoint.build("/api/program");
@@ -4966,6 +4965,7 @@ export const getRawHandler = (diBuilder: () => IDI): IHandler => {
       .get(getResetPasswordPageEndpoint, getResetPasswordPageHandler)
       .post(appleCallbackMobileEndpoint, appleCallbackMobileHandler)
       .post(signoutEndpoint, signoutHandler)
+      .post(renewSessionEndpoint, renewSessionHandler)
       .get(getProgramsEndpoint, getProgramsHandler)
       .get(getHistoryRecordEndpoint, getHistoryRecordHandler)
       .get(getHistoryRecordImageEndpoint, getHistoryRecordImageHandler)
