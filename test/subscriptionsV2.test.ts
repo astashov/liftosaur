@@ -523,7 +523,10 @@ describe("maybeAcknowledgeGoogleProductV2", () => {
     (subs as any).sleep = async (ms: number): Promise<void> => {
       calls.sleeps.push(ms);
     };
-    (subs as any).getGoogleProductV2 = async (): Promise<IProductPurchaseV2 | undefined> => refetches[calls.reads++];
+    (subs as any).getGoogleProductV2 = async (): Promise<IProductPurchaseV2 | undefined> => {
+      calls.reads += 1;
+      return refetches[calls.reads - 1];
+    };
     /* eslint-enable @typescript-eslint/no-explicit-any */
     return calls;
   }

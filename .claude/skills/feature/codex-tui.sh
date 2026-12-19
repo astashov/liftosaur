@@ -50,7 +50,7 @@ fi
 PROMPT+=$'\n\n'"[$TAG]"
 
 ARGS=(-s read-only -a never -m "$MODEL" -c model_reasoning_effort="$EFFORT")
-[ -f ./CLAUDE.md ] && ARGS+=(-c project_doc="./CLAUDE.md")
+[ -f ./CLAUDE.md ] && ARGS+=(-c 'project_doc_fallback_filenames=["CLAUDE.md"]')
 if [ "$RESUME" = "1" ] && [ -s "$THREAD_FILE" ]; then
   CMD=(codex resume "${ARGS[@]}" "$(cat "$THREAD_FILE")" "$PROMPT")
 else

@@ -132,9 +132,7 @@ export function NavScreenOnerms(): React.JSX.Element {
   const state = useTrackedState();
   const dispatch = useTrackedDispatch();
   const navCommon = untrack(buildNavCommon(state));
-  const currentProgram = untrack(
-    Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId)
-  );
+  const currentProgram = untrack(Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId));
   return (
     <Screen1RM
       navCommon={navCommon}

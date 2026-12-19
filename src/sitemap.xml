@@ -13,6 +13,9 @@
     <loc>https://www.liftosaur.com/features</loc>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/compare</loc>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/blog</loc>
   </url>
   <url>
@@ -113,7 +116,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/recommended-routine</loc>
-    <lastmod>2026-07-07T18:18:11-05:00</lastmod>
+    <lastmod>2026-10-13T08:25:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/pzerofullbody</loc>
@@ -121,7 +124,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/gzclp</loc>
-    <lastmod>2026-02-22T19:34:23-06:00</lastmod>
+    <lastmod>2026-11-27T13:57:57-06:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/gzclp-blacknoir</loc>
@@ -173,19 +176,19 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/phrakgreyskull</loc>
-    <lastmod>2026-02-22T19:34:23-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/ss1</loc>
-    <lastmod>2026-02-22T19:34:23-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/ss2</loc>
-    <lastmod>2026-02-22T19:34:23-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/ss3</loc>
-    <lastmod>2026-02-22T19:34:23-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/strongcurves</loc>
@@ -228,12 +231,20 @@
     <lastmod>2026-07-01T19:55:10-05:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/programs/candito-6-week</loc>
+    <lastmod>2026-11-23T00:45:38-06:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/programs/coolcicada-ppl</loc>
     <lastmod>2026-03-25T08:43:26-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/cube-method</loc>
-    <lastmod>2026-03-07T01:11:09-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/programs/dark-horse</loc>
+    <lastmod>2026-11-23T12:20:00-06:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/deep-water</loc>
@@ -244,8 +255,12 @@
     <lastmod>2026-03-01T20:10:43-06:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/programs/dorian-yates-blood-and-guts</loc>
+    <lastmod>2026-11-24T14:20:31-06:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/programs/doug-hepburn-method</loc>
-    <lastmod>2026-04-05T16:35:11-05:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/easy-strength</loc>
@@ -280,6 +295,10 @@
     <lastmod>2026-03-07T01:11:09-06:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/programs/kong</loc>
+    <lastmod>2026-11-21T11:46:19-06:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/programs/mike-mentzer-consolidated</loc>
     <lastmod>2026-02-28T14:09:26-06:00</lastmod>
   </url>
@@ -296,28 +315,44 @@
     <lastmod>2026-02-28T23:41:08-06:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/programs/prison-workout</loc>
+    <lastmod>2026-11-24T14:20:31-06:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/programs/sheiko-29-32</loc>
-    <lastmod>2026-03-23T07:50:33-05:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/shortcut-to-size</loc>
-    <lastmod>2026-03-11T07:47:07-05:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/smolov-jr</loc>
-    <lastmod>2026-02-28T16:45:06-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/smolov-squat</loc>
     <lastmod>2026-03-01T21:32:35-06:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/programs/steve-reeves</loc>
+    <lastmod>2026-11-24T14:20:31-06:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/programs/super-squats</loc>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/programs/tactical-barbell-mass-protocol</loc>
-    <lastmod>2026-03-01T21:32:35-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/tactical-barbell-operator</loc>
-    <lastmod>2026-03-01T21:32:35-06:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/programs/tom-platz</loc>
+    <lastmod>2026-11-24T14:20:31-06:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/tsa-9-week-intermediate</loc>
@@ -329,11 +364,15 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/programs/westside-for-skinny-bastards</loc>
-    <lastmod>2026-04-12T11:29:32-05:00</lastmod>
+    <lastmod>2026-10-21T22:33:35-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/doc/api</loc>
     <lastmod>2026-03-07</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/doc/liftograph</loc>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/doc/liftoscript</loc>
@@ -341,7 +380,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/doc/mcp</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-10-07</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/account</loc>
@@ -349,7 +388,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/api</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/apple-watch</loc>
@@ -365,7 +404,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/chatgpt-claude-and-ai</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/custom-exercises</loc>
@@ -373,19 +412,23 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/equipment-and-gyms</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-10-18</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/exercise-library</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/first-run-and-settings</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/features/friends</loc>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/graphs</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/health-sync</loc>
@@ -397,7 +440,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/liftoscript</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/lock-screen-and-notifications</loc>
@@ -421,7 +464,7 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/progressions</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/rest-timer</loc>
@@ -452,8 +495,12 @@
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/features/warmups</loc>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/features/web-editor</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/week-insights</loc>
@@ -465,7 +512,27 @@
   </url>
   <url>
     <loc>https://www.liftosaur.com/features/workout-screen</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/compare/gzclp-apps</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/compare/progressive-overload-apps</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/compare/simple-workout-log-apps</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/compare/workout-program-apps</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/compare/workout-spreadsheet-apps</loc>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/exercises/bodyweight-ab-wheel</loc>
@@ -1032,6 +1099,10 @@
     <lastmod>2026-02-27T16:19:26-06:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-incline-row</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/exercises/bodyweight-inverted-row</loc>
     <lastmod>2026-02-27T16:19:26-06:00</lastmod>
   </url>
@@ -1334,6 +1405,10 @@
   <url>
     <loc>https://www.liftosaur.com/exercises/band-reverse-hyperextension</loc>
     <lastmod>2026-02-27T16:19:26-06:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-reverse-hyperextension</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/exercises/leverage-machine-reverse-hyperextension</loc>
@@ -1880,6 +1955,10 @@
     <lastmod>2026-07-07T11:41:39-05:00</lastmod>
   </url>
   <url>
+    <loc>https://www.liftosaur.com/exercises/band-nordic-curl</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
     <loc>https://www.liftosaur.com/exercises/bodyweight-nordic-curl</loc>
     <lastmod>2026-07-07T11:41:39-05:00</lastmod>
   </url>
@@ -1922,6 +2001,34 @@
   <url>
     <loc>https://www.liftosaur.com/exercises/dumbbell-renegade-row</loc>
     <lastmod>2026-07-07T18:18:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-ring-ab-rollout</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-kneeling-ring-ab-rollout</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-archer-pull-up</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-skin-the-cat</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-hollow-body-hold</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/bodyweight-dead-bug</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
+  </url>
+  <url>
+    <loc>https://www.liftosaur.com/exercises/band-shoulder-pass-through</loc>
+    <lastmod>2026-10-03T13:12:11-05:00</lastmod>
   </url>
   <url>
     <loc>https://www.liftosaur.com/one-rep-max-calculator</loc>

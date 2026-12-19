@@ -58,7 +58,7 @@ ARGS=(--json -m "$MODEL"
       -c model_reasoning_effort="$EFFORT"
       -c stream_idle_timeout_ms=900000
       -o "$LAST")
-[ -f ./CLAUDE.md ] && ARGS+=(-c project_doc="./CLAUDE.md")
+[ -f ./CLAUDE.md ] && ARGS+=(-c 'project_doc_fallback_filenames=["CLAUDE.md"]')
 [ -n "$SCHEMA" ] && ARGS+=(--output-schema "$SCHEMA")
 
 if [ "$RESUME" = "1" ] && [ -s "$THREAD_FILE" ]; then

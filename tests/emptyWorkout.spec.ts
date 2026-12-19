@@ -24,8 +24,6 @@ test("Empty Workout", async ({ page }) => {
   await page.getByTestId("menu-item-bench-press-barbell").click();
   await page.getByTestId("exercise-picker-confirm").click();
 
-  await page.getByTestId("add-workout-set").click();
-
   await page.getByTestId("entry-bench-press").getByTestId("set-options").click();
   await page.getByTestId("edit-set-target").click();
 
@@ -47,7 +45,6 @@ test("Empty Workout", async ({ page }) => {
   await page.getByTestId("exercise-picker-confirm").click();
 
   await page.getByTestId("add-exercise-button").scrollIntoViewIfNeeded();
-  await page.getByTestId("entry-squat").getByTestId("add-workout-set").click();
   await PlaywrightUtils_typeKeyboard(
     page,
     page.getByTestId("entry-squat").getByTestId("input-set-reps-field").nth(0),
