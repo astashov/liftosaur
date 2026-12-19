@@ -203,7 +203,7 @@ class FastTextView(context: Context) : View(context) {
     val contentWidth = (width - 2 * spec.paddingHorizontalPx).toInt()
     val l =
       layout?.takeIf { lastWidth == contentWidth }
-        ?: FastTextLayoutBuilder.layout(context, spec, contentWidth).also {
+        ?: layoutWithoutRoundingWrap(contentWidth).also {
           layout = it
           lastWidth = contentWidth
         }
@@ -211,5 +211,20 @@ class FastTextView(context: Context) : View(context) {
     canvas.translate(spec.paddingHorizontalPx, 0f)
     l.draw(canvas)
     canvas.restore()
+  }
+
+  // Fabric snaps the measured width to the pixel grid and can lose up to 1px per edge,
+  // which wraps the last word onto a line the measured height has no room for.
+  private fun layoutWithoutRoundingWrap(contentWidth: Int): StaticLayout {
+    val exact = FastTextLayoutBuilder.layout(context, spec, contentWidth)
+    if (spec.maxLines > 0 || exact.height <= height) {
+      return exact
+    }
+    val widened = FastTextLayoutBuilder.layout(context, spec, contentWidth + ROUNDING_SLACK_PX)
+    return if (widened.lineCount < exact.lineCount) widened else exact
+  }
+
+  companion object {
+    private const val ROUNDING_SLACK_PX = 2
   }
 }
