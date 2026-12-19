@@ -37,6 +37,7 @@ export interface IRecapCardProps {
   width: number;
   height: number;
   topInset: number;
+  bottomLift: number;
   Video?: ComponentType<IRecapVideoProps>;
   video: IRecapVideoMode;
   uriOf: (path: string) => string;
@@ -55,6 +56,7 @@ export interface IRecapThemeColors {
 const PADDING_X = 24;
 const CALENDAR_GAP = 20;
 const ART_BOTTOM = 72;
+const PLATES_BOTTOM = 48;
 const CAPTION_BOTTOM = 108;
 const TRADING_ABOVE = 92;
 
@@ -79,7 +81,7 @@ export function RecapCardFace(
   const [fillContentBottom, setFillContentBottom] = useState<number | undefined>(undefined);
   const [fillHeight, setFillHeight] = useState<number | undefined>(undefined);
   const [captionHeight, setCaptionHeight] = useState(0);
-  const tradingBottom = view.trading?.tierLine != null ? CAPTION_BOTTOM : ART_BOTTOM;
+  const tradingBottom = (view.trading?.tierLine != null ? CAPTION_BOTTOM : ART_BOTTOM) + props.bottomLift;
   const onFillLayout = (e: LayoutChangeEvent): void => {
     setFillY(e.nativeEvent.layout.y);
     setFillHeight(e.nativeEvent.layout.height);
@@ -201,7 +203,11 @@ export function RecapCardFace(
         </RecapEnter>
       )}
       {view.plates != null && (
-        <View className="items-center justify-center flex-1 w-full pb-12" onLayout={onFillLayout}>
+        <View
+          className="items-center justify-center flex-1 w-full"
+          style={{ paddingBottom: PLATES_BOTTOM + props.bottomLift }}
+          onLayout={onFillLayout}
+        >
           <View onLayout={onFillContentLayout}>
             <RecapPlates plates={view.plates} width={Math.min(contentWidth, 360)} motion={motion} />
           </View>
@@ -239,7 +245,7 @@ export function RecapCardFace(
       {view.art != null && (
         <View
           className="flex-1 w-full"
-          style={{ paddingTop: artPaddingTop, paddingBottom: ART_BOTTOM }}
+          style={{ paddingTop: artPaddingTop, paddingBottom: ART_BOTTOM + props.bottomLift }}
           onLayout={onFillLayout}
         >
           <RecapEnter step={RecapMotion_stepOf(steps, "art")} motion={motion} className="flex-1 w-full" fill>

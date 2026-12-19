@@ -16,6 +16,7 @@ interface IRecapEggProps {
   width: number;
   height: number;
   topInset: number;
+  bottomLift: number;
 }
 
 const EGG_PATH = "M0-270C150-270 210-40 210 60 210 190 120 270 0 270-120 270-210 190-210 60-210-40-150-270 0-270Z";
@@ -124,7 +125,7 @@ export function RecapEgg(props: IRecapEggProps): JSX.Element | null {
         <Text className="mt-3 text-base text-center" style={{ color: c.white, maxWidth: 300 }}>
           {props.prompt}
         </Text>
-        <View className="items-center justify-center flex-1 w-full" style={{ paddingBottom: 72 }}>
+        <View className="items-center justify-center flex-1 w-full" style={{ paddingBottom: 72 + props.bottomLift }}>
           <Animated.View
             pointerEvents="none"
             style={{

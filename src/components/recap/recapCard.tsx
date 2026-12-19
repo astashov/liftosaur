@@ -125,7 +125,7 @@ export function RecapCard(props: IRecapCardProps): JSX.Element {
           color={colors.fg}
           delayMs={RecapMotion_hintAtMs(view)}
           motion={motion}
-          bottom={36}
+          bottom={36 + props.bottomLift}
         />
       )}
       {view.debug != null && (
@@ -134,7 +134,7 @@ export function RecapCard(props: IRecapCardProps): JSX.Element {
           className="absolute px-3 py-1 rounded-lg"
           style={{
             left: 12,
-            bottom: 40,
+            bottom: 40 + props.bottomLift,
             maxWidth: props.width - 110,
             zIndex: 10,
             backgroundColor: view.debug.passed ? Tailwind_colors().green[700] : Tailwind_colors().red[600],
@@ -155,6 +155,7 @@ export function RecapCard(props: IRecapCardProps): JSX.Element {
           width={props.width}
           height={props.height}
           topInset={props.topInset}
+          bottomLift={props.bottomLift}
         />
       )}
     </View>

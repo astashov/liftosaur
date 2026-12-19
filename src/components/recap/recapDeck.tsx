@@ -6,11 +6,12 @@ import {
   Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   View,
   useWindowDimensions,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { RecapCard } from "./recapCard";
 import { RecapVideo_load } from "./recapVideo";
 import { IRecapVideoProps } from "./recapVideoProps";
@@ -23,6 +24,7 @@ import { TapHaptic_play } from "../../utils/tapHaptic";
 import { ImagePreloader_uri } from "../../utils/imagePreloader";
 import { RecapAssetStore_dir, RecapAssetStore_present } from "./recapAssetStore";
 import { RecapAssets_artPath, RecapAssets_musicPath, RecapAssets_uri } from "../../models/recap/recapAssets";
+import { RecapFrame_bottomLift, RecapFrame_size } from "../../models/recap/recapFrame";
 import { RecapDefinition_2026 } from "../../models/recap/recapDefinition";
 import { IRecapCardView, RecapCardView_artOf, RecapCardView_isLight } from "../../models/recap/recapCardView";
 import {
@@ -42,7 +44,7 @@ interface IRecapDeckProps {
 }
 
 export function RecapDeck(props: IRecapDeckProps): JSX.Element {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = RecapFrame_size(Platform.OS === "web", useWindowDimensions(), useSafeAreaFrame());
   const insets = useSafeAreaInsets();
   const cardRefs = useRef<Map<number, View>>(new Map());
   const [playback, dispatchPlayback] = useReducer(RecapPlayback_next, undefined, RecapPlayback_initial);
@@ -121,6 +123,7 @@ export function RecapDeck(props: IRecapDeckProps): JSX.Element {
             width={width}
             height={height}
             topInset={insets.top}
+            bottomLift={RecapFrame_bottomLift(insets.bottom)}
             Video={Video}
             video={RecapPlayback_video(playback, i, props.views.length)}
             uriOf={uriOf}
