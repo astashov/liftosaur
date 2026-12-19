@@ -4,6 +4,7 @@ import { Text } from "../primitives/text";
 import { IRecapMotion, RecapMotion_endMs, RecapMotion_weekCell } from "../../models/recap/recapMotion";
 import { IRecapCardView, IRecapWeekCell } from "../../models/recap/recapCardView";
 import { Tailwind_colors } from "../../utils/tailwindConfig";
+import { useRemScale } from "../../utils/useRem";
 import { RecapTimeline_window, useRecapTimeline } from "./useRecapTimeline";
 
 interface IRecapWeekGridProps {
@@ -34,14 +35,16 @@ export function RecapWeekGrid(props: IRecapWeekGridProps): JSX.Element {
   const columns = rows[0]?.cells.length ?? 0;
   const windows = rows.flatMap((r, row) => r.cells.map((_, column) => RecapMotion_weekCell(row * columns + column)));
   const t = useRecapTimeline(props.motion, RecapMotion_endMs(windows));
-  const size = (props.width - LABEL_WIDTH - columns * COLUMN_GAP) / columns;
+  const labelWidth = LABEL_WIDTH * useRemScale();
+  const size = (props.width - labelWidth - columns * COLUMN_GAP) / columns;
   return (
     <View className="mt-6" style={{ width: props.width, gap: ROW_GAP }}>
       {rows.map((r, row) => (
         <View key={r.label} className="flex-row items-center" style={{ gap: COLUMN_GAP }}>
           <Text
             className="text-xs font-bold"
-            style={{ width: LABEL_WIDTH, color: Tailwind_colors().white, opacity: 0.55 }}
+            numberOfLines={1}
+            style={{ width: labelWidth, color: Tailwind_colors().white, opacity: 0.55 }}
           >
             {r.label}
           </Text>

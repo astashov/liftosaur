@@ -192,6 +192,25 @@ function hoursByYear(
     .filter((y) => y.hours > 0);
 }
 
+function isWellTimed(time: IRecapYearTime): boolean {
+  return time.sets > 0 && time.timedSets / time.sets >= REST_MIN_TIMESTAMP_SHARE;
+}
+
+function restHoursByYear(
+  facts: IRecapFacts,
+  year: number
+): Array<{ year: number; hours: number; estimated?: boolean }> {
+  const wellTimed = yearsUpTo(facts.timeByYear, year)
+    .map((y) => facts.timeByYear[y])
+    .filter(isWellTimed);
+  const activeMinutes = wellTimed.reduce((sum, t) => sum + t.activeMinutes, 0);
+  const restMinutes = wellTimed.reduce((sum, t) => sum + t.restMinutes, 0);
+  const restShare = activeMinutes > 0 ? restMinutes / activeMinutes : 0;
+  return hoursByYear(facts, year, (t) =>
+    isWellTimed(t) ? t.restMinutes : Math.max(t.restMinutes, t.activeMinutes * restShare)
+  ).map((y) => (isWellTimed(facts.timeByYear[y.year]) ? y : { ...y, estimated: true }));
+}
+
 function prsByMonth(days: number[], year: number): number[] {
   const months = Array(12).fill(0);
   for (const day of days) {
@@ -502,9 +521,7 @@ export function RecapCards_build(
       card: {
         id: "restTime",
         hours: facts.restMinutes / 60,
-        byYear: hoursByYear(facts, year, (t) =>
-          t.sets > 0 && t.timedSets / t.sets >= REST_MIN_TIMESTAMP_SHARE ? t.restMinutes : 0
-        ),
+        byYear: restHoursByYear(facts, year),
       },
       passed: facts.timestampShare >= REST_MIN_TIMESTAMP_SHARE,
       value: percentText(facts.timestampShare),

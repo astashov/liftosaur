@@ -1,6 +1,7 @@
 import "mocha";
 import { expect } from "chai";
 import {
+  RecapCardView_bigFont,
   RecapCardView_deck,
   RecapCardView_isLight,
   RecapCardView_of,
@@ -170,6 +171,35 @@ describe("RecapCardView", () => {
     });
     const single = RecapCardView_of({ id: "workouts", count: 80, byYear: [byYear[2]], dayCounts }, lb);
     expect(single.flip).to.equal(undefined);
+  });
+
+  it("keeps a year without data on the flip side as an empty column", () => {
+    const byYear = [
+      { year: 2023, hours: 40 },
+      { year: 2026, hours: 80 },
+    ];
+    const view = RecapCardView_of({ id: "restTime", hours: 80, byYear }, lb);
+    expect(view.flip?.bars).to.deep.equal([
+      { label: "'23", value: "40", height: 0.5, current: false },
+      { label: "'24", value: "-", height: 0, current: false, missing: true },
+      { label: "'25", value: "-", height: 0, current: false, missing: true },
+      { label: "'26", value: "80", height: 1, current: true },
+    ]);
+  });
+
+  it("marks estimated hours with a tilde on the flip side", () => {
+    const byYear = [
+      { year: 2025, hours: 57.7, estimated: true },
+      { year: 2026, hours: 80 },
+    ];
+    const view = RecapCardView_of({ id: "restTime", hours: 80, byYear }, lb);
+    expect(view.flip?.bars?.map((b) => b.value)).to.deep.equal(["~58", "80"]);
+  });
+
+  it("shrinks a long name until its longest word fits the width", () => {
+    const font = RecapCardView_bigFont("Hyperextension Machine", 342);
+    expect(font.fontSize).to.equal(Math.floor(342 / (14 * 0.68)));
+    expect(RecapCardView_bigFont("Overhead Press", 342).fontSize).to.equal(44);
   });
 
   it("shows the debug gate as a pass or fail line", () => {

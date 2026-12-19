@@ -17,10 +17,10 @@ export function RecapBanner(props: IRecapBannerProps): JSX.Element {
     <Pressable
       testID="recap-banner"
       onPress={props.onOpen}
-      className="flex-row items-center pl-4 mx-4 mt-4 mb-4 overflow-hidden rounded-2xl"
+      className="flex-row items-center py-3 pl-4 mx-4 mt-4 mb-4 overflow-hidden rounded-2xl"
       style={({ pressed }) => ({
         backgroundColor: c.purple[950],
-        height: 88,
+        minHeight: 88,
         opacity: pressed ? 0.85 : 1,
         transform: [{ scale: pressed ? 0.97 : 1 }],
       })}
@@ -35,6 +35,7 @@ export function RecapBanner(props: IRecapBannerProps): JSX.Element {
       </View>
       <Image
         source={{ uri: ImagePreloader_uri("/images/recap/flex.webp") }}
+        className="-my-3"
         style={{ height: 88, aspectRatio: 2 / 3 }}
         resizeMode="cover"
       />

@@ -64,6 +64,7 @@ export interface IRecapBarView {
   value: string;
   height: number;
   current: boolean;
+  missing?: boolean;
 }
 
 export interface IRecapTradingMoveView {
@@ -369,6 +370,40 @@ export function RecapCardView_bars(
   }));
 }
 
+function yearBars(
+  year: number,
+  items: Array<{ year: number; value: number; text: string }>,
+  fromZero: boolean
+): IRecapBarView[] {
+  const bars = RecapCardView_bars(
+    items.map((i) => ({
+      label: yearLabel(i.year),
+      value: i.value,
+      text: i.text,
+      current: i.year === year,
+    })),
+    fromZero
+  );
+  const byYear = new Map(items.map((i, index) => [i.year, bars[index]]));
+  const first = Math.min(...items.map((i) => i.year));
+  const last = Math.max(...items.map((i) => i.year));
+  return Array.from(
+    { length: last - first + 1 },
+    (_, i) =>
+      byYear.get(first + i) ?? {
+        label: yearLabel(first + i),
+        value: "-",
+        height: 0,
+        current: false,
+        missing: true,
+      }
+  );
+}
+
+function yearLabel(year: number): string {
+  return `'${String(year).slice(2)}`;
+}
+
 const YEARS_HINT = "Tap to see your years";
 
 function yearFlip(
@@ -382,27 +417,23 @@ function yearFlip(
   return {
     title,
     hint: YEARS_HINT,
-    bars: RecapCardView_bars(
-      items.map((i) => ({
-        label: `'${String(i.year).slice(2)}`,
-        value: i.value,
-        text: i.text,
-        current: i.year === year,
-      })),
-      true
-    ),
+    bars: yearBars(year, items, true),
   };
 }
 
 function hoursFlip(
   title: string,
   year: number,
-  byYear?: Array<{ year: number; hours: number }>
+  byYear?: Array<{ year: number; hours: number; estimated?: boolean }>
 ): IRecapCardView["flip"] {
   return yearFlip(
     title,
     year,
-    (byYear ?? []).map((y) => ({ year: y.year, value: y.hours, text: fmt(Math.round(y.hours)) }))
+    (byYear ?? []).map((y) => ({
+      year: y.year,
+      value: y.hours,
+      text: `${y.estimated ? "~" : ""}${fmt(Math.round(y.hours))}`,
+    }))
   );
 }
 
@@ -451,11 +482,13 @@ export function RecapCardView_bigFont(
   width: number,
   maxFont: number = BIG_MAX_FONT
 ): { fontSize: number; lineHeight: number; marginBottom: number } {
-  if (big.length > BIG_LONG_CHARS) {
-    return { fontSize: BIG_LONG_FONT, lineHeight: 52, marginBottom: 2 };
-  }
   const longestWord = Math.max(...big.split(" ").map((w) => w.length), 1);
-  const fontSize = Math.min(maxFont, Math.floor(width / (longestWord * BIG_CHAR_WIDTH_EM)));
+  const wordFont = Math.floor(width / (longestWord * BIG_CHAR_WIDTH_EM));
+  if (big.length > BIG_LONG_CHARS) {
+    const longFont = Math.min(BIG_LONG_FONT, wordFont);
+    return { fontSize: longFont, lineHeight: Math.round(longFont * 1.18), marginBottom: 2 };
+  }
+  const fontSize = Math.min(maxFont, wordFont);
   return { fontSize, lineHeight: Math.round(fontSize * 1.14), marginBottom: -Math.round(fontSize / 6) };
 }
 
@@ -819,13 +852,14 @@ function viewOf(card: IRecapCard, ctx: IRecapViewContext): IRecapCardView {
                 title: LIFT_NAMES[lift],
                 subtitle: `Estimated 1RM by year, ${unit}`,
                 hint: YEARS_HINT,
-                bars: RecapCardView_bars(
+                bars: yearBars(
+                  year,
                   card.e1rmByYear.map((e) => ({
-                    label: `'${String(e.year).slice(2)}`,
+                    year: e.year,
                     value: e.e1rmLb,
                     text: String(Math.round(unit === "kg" ? e.e1rmLb / KG_TO_LB : e.e1rmLb)),
-                    current: e.year === year,
-                  }))
+                  })),
+                  false
                 ),
               }
             : undefined,

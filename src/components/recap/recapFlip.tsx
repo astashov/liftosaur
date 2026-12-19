@@ -2,6 +2,8 @@ import { JSX, ReactNode, useEffect, useRef } from "react";
 import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "../primitives/text";
 import { IRecapBarView } from "../../models/recap/recapCardView";
+import { RecapTextFit_font, RecapTextFit_wrap } from "../../models/recap/recapTextFit";
+import { useRemScale } from "../../utils/useRem";
 import { RecapContentEnd } from "./recapShareMark";
 
 interface IRecapFlipProps {
@@ -55,6 +57,7 @@ interface IRecapBarsProps {
   bars: IRecapBarView[];
   color: string;
   accent: string;
+  width: number;
   topInset: number;
   showHint: boolean;
   onContentBottom?: (y: number) => void;
@@ -62,41 +65,54 @@ interface IRecapBarsProps {
 
 const BAR_AREA = 260;
 const MIN_BAR = 0.08;
+const PADDING_X = 24;
+const BAR_GAP = 10;
+const MAX_COLUMN = 74;
+const VALUE_FONT = 12;
+const LABEL_FONT = 14;
 
 export function RecapBars(props: IRecapBarsProps): JSX.Element {
+  const scale = useRemScale();
+  const column = Math.min(MAX_COLUMN, (props.width - PADDING_X * 2) / props.bars.length);
+  const textStyle = (texts: string[], font: number): { fontSize: number; lineHeight: number; color: string } => {
+    const fontSize = RecapTextFit_font(texts, column, font * scale);
+    return { fontSize, lineHeight: fontSize * 1.5, color: props.color };
+  };
+  const valueStyle = textStyle(
+    props.bars.map((b) => b.value),
+    VALUE_FONT
+  );
+  const labelStyle = textStyle(
+    props.bars.map((b) => b.label),
+    LABEL_FONT
+  );
   return (
     <View className="items-center flex-1 px-6" style={{ paddingTop: props.topInset + 56 }}>
       <Text className="text-2xl font-bold text-center" style={{ color: props.color }}>
-        {props.title}
+        {RecapTextFit_wrap(props.title)}
       </Text>
       {props.subtitle != null && (
         <Text className="mt-1 text-base text-center" style={{ color: props.color }}>
           {props.subtitle}
         </Text>
       )}
-      <View className="flex-row items-end justify-center w-full mt-10" style={{ height: BAR_AREA + 48, gap: 10 }}>
+      <View className="flex-row items-end justify-center mt-10">
         {props.bars.map((bar, i) => (
-          <View key={i} className="items-center flex-1" style={{ maxWidth: 64 }}>
-            <Text
-              className="mb-1 text-xs font-bold"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.6}
-              style={{ color: props.color }}
-            >
+          <View key={i} className="items-center" style={{ width: column }}>
+            <Text className="mb-1 font-bold" numberOfLines={1} style={valueStyle}>
               {bar.value}
             </Text>
             <View
               style={{
-                width: "100%",
-                height: Math.max(MIN_BAR, bar.height) * BAR_AREA,
+                width: column - BAR_GAP,
+                height: bar.missing ? 0 : Math.max(MIN_BAR, bar.height) * BAR_AREA,
                 borderTopLeftRadius: 6,
                 borderTopRightRadius: 6,
                 backgroundColor: props.accent,
                 opacity: bar.current ? 1 : 0.4,
               }}
             />
-            <Text className="mt-1 text-sm font-bold" style={{ color: props.color }}>
+            <Text className="mt-1 font-bold" numberOfLines={1} style={labelStyle}>
               {bar.label}
             </Text>
           </View>

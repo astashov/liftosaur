@@ -8,6 +8,7 @@ interface IRecapEnterProps {
   style?: StyleProp<ViewStyle>;
   className?: string;
   fill?: boolean;
+  grow?: boolean;
   children: ReactNode;
 }
 
@@ -68,7 +69,11 @@ export function RecapEnter(props: IRecapEnterProps): JSX.Element {
     <Animated.View className={props.className} style={[props.style, animated]}>
       {stepBlur > 0 ? (
         // RN 0.84 iOS resets a view's opacity to its rendered value on every blur update, so blur gets its own view.
-        <Animated.View style={{ flex: props.fill ? 1 : undefined, filter: blurFilter }}>{props.children}</Animated.View>
+        <Animated.View
+          style={{ flex: props.fill ? 1 : undefined, flexGrow: props.grow ? 1 : undefined, filter: blurFilter }}
+        >
+          {props.children}
+        </Animated.View>
       ) : (
         props.children
       )}

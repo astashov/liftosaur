@@ -24,6 +24,7 @@ export function RecapCalendarLabels(props: IRecapCalendarLabelsProps): JSX.Eleme
       {props.layout.months.map((m) => (
         <Animated.Text
           key={m.label}
+          allowFontScaling={false}
           style={{
             position: "absolute",
             left: m.x,

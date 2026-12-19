@@ -105,6 +105,7 @@ export function RecapCard(props: IRecapCardProps): JSX.Element {
                     bars={view.flip.bars}
                     color={colors.fg}
                     accent={colors.big}
+                    width={props.width}
                     topInset={props.topInset}
                     showHint={!props.still}
                     onContentBottom={setBackBottom}

@@ -83,13 +83,9 @@ function paletteOf(rarity: IRecapRarity): ITierPalette {
   }
 }
 
-function Sparkle(props: { x: number; y: number; delay: number; size: number; still: boolean }): JSX.Element {
-  const t = useRef(new Animated.Value(props.still ? 1 : 0)).current;
+function Sparkle(props: { x: number; y: number; delay: number; size: number }): JSX.Element {
+  const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (props.still) {
-      t.setValue(1);
-      return undefined;
-    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(props.delay),
@@ -99,7 +95,7 @@ function Sparkle(props: { x: number; y: number; delay: number; size: number; sti
     );
     loop.start();
     return () => loop.stop();
-  }, [props.still]);
+  }, []);
   return (
     <Animated.Text
       allowFontScaling={false}
@@ -355,9 +351,8 @@ export function RecapTradingCard(props: IRecapTradingCardProps): JSX.Element {
                 </View>
               </View>
               {shiny &&
-                SPARKLES.map(([x, y, d]) => (
-                  <Sparkle key={`${x}-${y}`} x={x} y={y} delay={d} size={4.5 * u} still={still} />
-                ))}
+                !still &&
+                SPARKLES.map(([x, y, d]) => <Sparkle key={`${x}-${y}`} x={x} y={y} delay={d} size={4.5 * u} />)}
             </Animated.View>
           )}
           {(!still || flipped) && (

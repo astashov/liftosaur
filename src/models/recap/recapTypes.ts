@@ -166,7 +166,7 @@ type IRecapCardBody =
   | { id: "streak"; weeks: number; startWeek: number; trainedWeeks: number[] }
   | { id: "comeback"; breakWeeks: number; runWeeks: number }
   | { id: "gymTime"; hours: number; byYear?: Array<{ year: number; hours: number }> }
-  | { id: "restTime"; hours: number; byYear?: Array<{ year: number; hours: number }> }
+  | { id: "restTime"; hours: number; byYear?: Array<{ year: number; hours: number; estimated?: boolean }> }
   | { id: "timeOfDay"; fromHour: number; share: number; hourCounts: number[] }
   | { id: "weekday"; weekday: number; share: number }
   | {

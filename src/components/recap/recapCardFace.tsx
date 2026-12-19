@@ -16,6 +16,7 @@ import { IRecapVideoProps } from "./recapVideoProps";
 import { IRecapVideoMode, RecapPlayback_videoRewinds } from "../../models/recap/recapPlayback";
 import { RecapAssets_artPath, RecapAssets_clipPath } from "../../models/recap/recapAssets";
 import { IRecapCardView, RecapCardView_bigFont } from "../../models/recap/recapCardView";
+import { RecapTextFit_tradingCardWidth, RecapTextFit_wrap } from "../../models/recap/recapTextFit";
 import { RecapCalendarLayout_build } from "../../models/recap/recapCalendarLayout";
 import { RecapPlates } from "./recapPlates";
 import { RecapTradingCard } from "./recapTradingCard";
@@ -53,6 +54,9 @@ export interface IRecapThemeColors {
 
 const PADDING_X = 24;
 const CALENDAR_GAP = 20;
+const ART_BOTTOM = 72;
+const CAPTION_BOTTOM = 108;
+const TRADING_ABOVE = 92;
 
 export function RecapCardFace(
   props: IRecapCardProps & { colors: IRecapThemeColors; onContentBottom: (y: number) => void }
@@ -73,7 +77,13 @@ export function RecapCardFace(
   const [markerY, setMarkerY] = useState<number | undefined>(undefined);
   const [fillY, setFillY] = useState<number | undefined>(undefined);
   const [fillContentBottom, setFillContentBottom] = useState<number | undefined>(undefined);
-  const onFillLayout = (e: LayoutChangeEvent): void => setFillY(e.nativeEvent.layout.y);
+  const [fillHeight, setFillHeight] = useState<number | undefined>(undefined);
+  const [captionHeight, setCaptionHeight] = useState(0);
+  const tradingBottom = view.trading?.tierLine != null ? CAPTION_BOTTOM : ART_BOTTOM;
+  const onFillLayout = (e: LayoutChangeEvent): void => {
+    setFillY(e.nativeEvent.layout.y);
+    setFillHeight(e.nativeEvent.layout.height);
+  };
   const onFillContentLayout = (e: LayoutChangeEvent): void =>
     setFillContentBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height);
   const { onContentBottom } = props;
@@ -108,7 +118,7 @@ export function RecapCardFace(
       )}
       <RecapEnter step={RecapMotion_stepOf(steps, "title")} motion={motion}>
         <Text className="text-2xl font-bold text-center" style={{ color: colors.fg }}>
-          {view.title}
+          {RecapTextFit_wrap(view.title)}
         </Text>
       </RecapEnter>
       {view.yearDrop != null && <RecapYearDrop text={view.yearDrop} color={colors.big} motion={motion} />}
@@ -125,21 +135,27 @@ export function RecapCardFace(
       {view.after != null && (
         <RecapEnter step={RecapMotion_stepOf(steps, "after")} motion={motion}>
           <Text className="text-xl font-bold text-center" style={{ color: colors.fg }}>
-            {view.after}
+            {RecapTextFit_wrap(view.after)}
           </Text>
         </RecapEnter>
       )}
       {view.chip != null && (
         <RecapEnter step={RecapMotion_stepOf(steps, "chip")} motion={motion}>
-          <View className="px-3 py-1 mt-4 rounded-full" style={{ backgroundColor: Tailwind_colors().orange[400] }}>
-            <Text className="text-sm font-bold" style={{ color: Tailwind_colors().darkgray[950] }}>
+          <View className="px-4 py-1 mt-4 rounded-full" style={{ backgroundColor: Tailwind_colors().orange[400] }}>
+            <Text className="text-sm font-bold text-center" style={{ color: Tailwind_colors().darkgray[950] }}>
               {view.chip}
             </Text>
           </View>
         </RecapEnter>
       )}
       {view.stats != null && (
-        <RecapStatTiles stats={view.stats} motion={motion} valueColor={colors.big} labelColor={colors.fg} />
+        <RecapStatTiles
+          stats={view.stats}
+          motion={motion}
+          valueColor={colors.big}
+          labelColor={colors.fg}
+          width={contentWidth}
+        />
       )}
       {view.programs != null && (
         <RecapProgramCards
@@ -147,6 +163,7 @@ export function RecapCardFace(
           more={view.programs.more}
           motion={motion}
           moreColor={colors.fg}
+          width={contentWidth}
         />
       )}
       {view.weekGrid != null && (
@@ -164,7 +181,7 @@ export function RecapCardFace(
       {view.sub != null && (
         <RecapEnter step={RecapMotion_stepOf(steps, "sub")} motion={motion}>
           <Text className="mt-4 text-base text-center" style={{ color: colors.fg, maxWidth: 320 }}>
-            {view.sub}
+            {RecapTextFit_wrap(view.sub)}
           </Text>
         </RecapEnter>
       )}
@@ -193,22 +210,28 @@ export function RecapCardFace(
       {view.trading != null && (
         <View
           className="items-center justify-center flex-1 w-full"
-          style={{ paddingBottom: 72 }}
+          style={{ paddingBottom: tradingBottom }}
           onLayout={onFillLayout}
         >
           <View className="items-center" onLayout={onFillContentLayout}>
             <RecapTradingEnter motion={motion}>
               <RecapTradingCard
                 view={view.trading}
-                width={Math.min(props.width * 0.84, (props.height - props.topInset - 200) * 0.716)}
+                width={RecapTextFit_tradingCardWidth(
+                  props.width,
+                  (fillHeight ?? props.height - props.topInset - TRADING_ABOVE) - tradingBottom,
+                  captionHeight
+                )}
                 artUri={props.uriOf(RecapAssets_artPath(view.trading.art))}
                 still={props.still}
               />
             </RecapTradingEnter>
             {view.trading.tierLine != null && (
-              <Text className="mt-4 text-sm font-bold text-center" style={{ color: colors.fg, maxWidth: 300 }}>
-                {view.trading.tierLine}
-              </Text>
+              <View className="pt-4" onLayout={(e) => setCaptionHeight(e.nativeEvent.layout.height)}>
+                <Text className="text-sm font-bold text-center" style={{ color: colors.fg, maxWidth: 300 }}>
+                  {RecapTextFit_wrap(view.trading.tierLine)}
+                </Text>
+              </View>
             )}
           </View>
         </View>
@@ -216,7 +239,7 @@ export function RecapCardFace(
       {view.art != null && (
         <View
           className="flex-1 w-full"
-          style={{ paddingTop: artPaddingTop, paddingBottom: 72 }}
+          style={{ paddingTop: artPaddingTop, paddingBottom: ART_BOTTOM }}
           onLayout={onFillLayout}
         >
           <RecapEnter step={RecapMotion_stepOf(steps, "art")} motion={motion} className="flex-1 w-full" fill>

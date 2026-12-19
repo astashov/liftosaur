@@ -189,6 +189,24 @@ describe("RecapCards", () => {
     ).to.equal(10);
   });
 
+  it("estimates rest in badly timed years from gym time and the rest share of well timed years", () => {
+    const timeByYear = {
+      2022: { activeMinutes: 6000, restMinutes: 4200, sets: 100, timedSets: 100 },
+      2023: { activeMinutes: 4800, restMinutes: 1200, sets: 100, timedSets: 60 },
+      2024: { activeMinutes: 3000, restMinutes: 0, sets: 100, timedSets: 0 },
+      2025: { activeMinutes: 1200, restMinutes: 1080, sets: 100, timedSets: 79 },
+      2026: { activeMinutes: 6000, restMinutes: 4800, sets: 100, timedSets: 80 },
+    };
+    const cards = RecapCards_build(facts({ timeByYear }), RecapDefinition_2026, "lb");
+    expect(card(cards, "restTime")?.byYear).to.deep.equal([
+      { year: 2022, hours: 70 },
+      { year: 2023, hours: 60, estimated: true },
+      { year: 2024, hours: 37.5, estimated: true },
+      { year: 2025, hours: 18, estimated: true },
+      { year: 2026, hours: 80 },
+    ]);
+  });
+
   it("shows tonnage vs last year at +10% when 2025 had 10+ workouts", () => {
     const cards = RecapCards_build(
       facts({ byYear: { 2025: { workouts: 30, tonnageLb: 80000 }, 2026: { workouts: 40, tonnageLb: 100000 } } }),
