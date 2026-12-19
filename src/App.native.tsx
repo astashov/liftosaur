@@ -14,6 +14,7 @@ declare let Rollbar: RB;
 
 declare let __HOST__: string;
 declare const __PERF__: boolean | undefined;
+declare const __LOCAL_ASSETS__: boolean | undefined;
 
 // Inject compile-time constants that are normally provided by webpack's DefinePlugin.
 // Metro doesn't have an equivalent, so we attach them to globalThis at module init.
@@ -22,7 +23,9 @@ declare const __PERF__: boolean | undefined;
 // its own dev/api/streaming ports (see scripts/worktree-create.sh).
 // A PERF=1 release build also targets local: its traces post to the devserver's /api/_dev/perf.
 const useLocal = __DEV__ || (typeof __PERF__ !== "undefined" && __PERF__ === true);
-const nativeHost = useLocal ? `https://${localdomain}.liftosaur.com:${localport}` : "https://www.liftosaur.com";
+const localAssets = typeof __LOCAL_ASSETS__ !== "undefined" && __LOCAL_ASSETS__ === true;
+const nativeHost =
+  useLocal || localAssets ? `https://${localdomain}.liftosaur.com:${localport}` : "https://www.liftosaur.com";
 const nativeApiHost = useLocal
   ? `https://${localapidomain}.liftosaur.com:${localapiport}`
   : "https://api3.liftosaur.com";

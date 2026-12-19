@@ -9,6 +9,10 @@ import { ChooseProgramView } from "../../components/chooseProgram";
 import { Program_getProgram } from "../../models/program";
 import { useScreenPerf } from "../../utils/useScreenPerf";
 import { ImagePreloader_preload } from "../../utils/imagePreloader";
+import { RecapDefinition_2026 } from "../../models/recap/recapDefinition";
+import { YearRecapPromo_qualifies, YearRecapPromo_showBanner } from "../../models/recap/yearRecapPromo";
+import { RecapAssets_action } from "../../models/recap/recapAssets";
+import { RecapAssetStore_sync } from "../../components/recap/recapAssetStore";
 
 const subscriptionImages = ["/images/subscriptionhero.png"];
 
@@ -29,6 +33,14 @@ export function NavScreenMain(): JSX.Element {
     state.storage.currentProgramId != null ? Program_getProgram(state, state.storage.currentProgramId) : undefined
   );
   const insets = useSafeAreaInsets();
+  const recapQualifies = YearRecapPromo_qualifies(untrack(state.storage.history), RecapDefinition_2026);
+
+  useEffect(() => {
+    RecapAssetStore_sync(
+      RecapDefinition_2026,
+      RecapAssets_action(Date.now(), RecapDefinition_2026, recapQualifies)
+    ).catch(() => undefined);
+  }, [recapQualifies]);
 
   if (currentProgram == null) {
     return (
@@ -60,6 +72,12 @@ export function NavScreenMain(): JSX.Element {
         dispatch={dispatch}
         initialHistoryRecordId={route.params?.historyRecordId}
         social={trackedSocial(state)}
+        showRecapBanner={YearRecapPromo_showBanner(
+          Date.now(),
+          recapQualifies,
+          state.storage.helps,
+          RecapDefinition_2026
+        )}
       />
     </View>
   );

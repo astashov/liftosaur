@@ -34,6 +34,9 @@ import { navigateToModal } from "../navigation/navigationService";
 import { useTrackedState } from "../navigation/TrackedStateContext";
 import { HistoryRecordView } from "./historyRecord";
 import { Program_evaluate, Program_getProgramDay } from "../models/program";
+import { RecapBanner } from "./recap/recapBanner";
+import { RecapDefinition_2026 } from "../models/recap/recapDefinition";
+import { YearRecapPromo_dismiss, YearRecapPromo_dismissToast } from "../models/recap/yearRecapPromo";
 
 interface IProps {
   program: IProgram;
@@ -45,6 +48,7 @@ interface IProps {
   dispatch: IDispatch;
   initialHistoryRecordId?: number;
   social?: ISocialState;
+  showRecapBanner?: boolean;
 }
 
 const ownReactionsWindow = 50;
@@ -341,6 +345,27 @@ export function ProgramHistoryView(props: IProps): JSX.Element {
           }
         }}
         initialScrollIndex={initialScrollIndex}
+        ListHeaderComponent={
+          props.showRecapBanner ? (
+            <RecapBanner
+              year={RecapDefinition_2026.year}
+              onOpen={() => navigateToModal("yearRecapModal")}
+              onDismiss={() =>
+                updateState(
+                  dispatch,
+                  [
+                    lb<IState>()
+                      .p("storage")
+                      .p("helps")
+                      .recordModify((helps) => YearRecapPromo_dismiss(helps, RecapDefinition_2026)),
+                    lb<IState>().p("toast").record(YearRecapPromo_dismissToast),
+                  ],
+                  "Dismiss year recap banner"
+                )
+              }
+            />
+          ) : undefined
+        }
         waitForInitialLayout={true}
         onViewableItemsChanged={onViewableItemsChanged}
         onScrollBeginDrag={scrollMarkers.onScrollBeginDrag}

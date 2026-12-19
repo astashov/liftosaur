@@ -38,6 +38,7 @@ import { LinkButton } from "./linkButton";
 import { Features_isEnabled } from "../utils/features";
 import { Slider } from "./primitives/slider";
 import { usePerfRenderCount } from "../utils/usePerfRenderCount";
+import { RecapDefinition_2026 } from "../models/recap/recapDefinition";
 
 interface IProps {
   dispatch: IDispatch;
@@ -49,6 +50,7 @@ interface IProps {
   settings: ISettings;
   importSessions?: IImportSession[];
   navCommon: INavCommon;
+  showYearRecap?: boolean;
 }
 
 function openExternal(url: string): void {
@@ -72,6 +74,13 @@ function ScreenSettingsInner(props: IProps): JSX.Element {
 
   return (
     <View className="px-gutter">
+      {props.showYearRecap && (
+        <MenuItem
+          shouldShowRightArrow={true}
+          name={`Your ${RecapDefinition_2026.year} wrapped`}
+          onClick={() => navigateToModal("yearRecapModal")}
+        />
+      )}
       <MenuItem
         shouldShowRightArrow={true}
         name="Program"

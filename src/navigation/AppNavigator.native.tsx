@@ -77,6 +77,7 @@ import {
 } from "./screens/NavScreenMe";
 import { Footer2Wrapper } from "./screens/NavScreenFooter2";
 import { NavModalMonthCalendar } from "./modals/NavModalMonthCalendar";
+import { NavModalYearRecap } from "./modals/NavModalYearRecap";
 import { NavModalTour } from "./modals/NavModalTour";
 import { NavModalChangeNextDay } from "./modals/NavModalChangeNextDay";
 import { NavModalExercisePicker } from "./modals/NavModalExercisePicker";
@@ -463,6 +464,7 @@ export function AppNavigator(props: { initialScreen?: IScreen }): JSX.Element {
             }}
           >
             <RootStack.Screen name="monthCalendarModal" component={NavModalMonthCalendar} />
+            <RootStack.Screen name="yearRecapModal" component={NavModalYearRecap} />
             <RootStack.Screen name="exerciseLiftoEditorModal" component={NavModalExerciseLiftoEditor} />
             <RootStack.Screen name="dayLiftoEditorModal" component={NavModalDayLiftoEditor} />
             <RootStack.Screen name="dashboardsModal" component={NavModalDashboards} />
