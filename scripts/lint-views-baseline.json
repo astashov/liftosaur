@@ -223,6 +223,18 @@
   "src/navigation/modals/NavModalAmrap.tsx": {
     "decision-in-view:cancelAmrap": "predates the rule"
   },
+  "src/components/recap/recapDeck.tsx": {
+    "decision-in-view:share": "runs platform effects in order: prefetch art, wait two frames, capture the card view, open the share sheet. The only decision is the double-tap guard on playback.sharing; a recapShare.ts state machine was rejected in the phase 8 triage"
+  },
+  "src/components/recap/recapSwipeHint.tsx": {
+    "decision-in-view:useEffect#1": "builds and starts one native-driver animation, a fade-in then an endless bounce; the start time comes from RecapMotion_hintAtMs, tested in test/recap/recapMotion.test.ts"
+  },
+  "src/components/recap/recapCountUp.tsx": {
+    "decision-in-view:useEffect#1": "the requestAnimationFrame loop and the pulse animation; the text per frame and the frame the final number shows come from RecapMotion_countText and RecapMotion_countReached, tested in test/recap/recapMotion.test.ts"
+  },
+  "src/navigation/modals/NavModalYearRecap.tsx": {
+    "decision-in-view:useEffect#1": "passes IndexedDB, setTimeout and the cancel flag into RecapLoad_cards, which owns the load steps and is tested in test/recap/recapLoad.test.ts"
+  },
   "src/navigation/modals/NavModalDayLiftoEditor.tsx": {
     "decision-in-view:onDone": "predates the rule"
   },
@@ -318,5 +330,8 @@
   },
   "src/pages/resetPassword/resetPasswordContent.tsx": {
     "decision-in-view:submit": "predates the rule"
+  },
+  "src/components/recap/recapCalendarCanvas.native.tsx": {
+    "decision-in-view:useDerivedValue#1": "the Skia draw loop on the UI thread; dot position, size, glow and zoom come from RecapCalendarLayout_view and RecapCalendarLayout_dot, tested in test/recap/recapCalendarLayout.test.ts"
   }
 }

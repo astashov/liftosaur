@@ -5,6 +5,8 @@ import { useAppState } from "../StateContext";
 import { buildNavCommon, programEditsOfExistingPrograms } from "../utils";
 import { NavScreenContent } from "../NavScreenContent";
 import { ScreenSettings as ScreenSettingsComponent } from "../../components/screenSettings";
+import { RecapDefinition_2026 } from "../../models/recap/recapDefinition";
+import { YearRecapPromo_qualifies, YearRecapPromo_showSettingsRow } from "../../models/recap/yearRecapPromo";
 import { ScreenAccount as ScreenAccountComponent } from "../../components/screenAccount";
 import { ScreenApiKeys as ScreenApiKeysComponent } from "../../components/screenApiKeys";
 import { ScreenTimers as ScreenTimersComponent } from "../../components/screenTimers";
@@ -69,6 +71,11 @@ export function NavScreenSettings(): JSX.Element {
         currentProgramName={currentProgram?.name || ""}
         settings={settings}
         importSessions={state.storage.importSessions}
+        showYearRecap={YearRecapPromo_showSettingsRow(
+          Date.now(),
+          YearRecapPromo_qualifies(state.storage.history, RecapDefinition_2026),
+          RecapDefinition_2026
+        )}
       />
     </NavScreenContent>
   );

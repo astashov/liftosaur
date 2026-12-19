@@ -162,6 +162,7 @@ export type IRootStackParamList = {
   programImageExportModal: { programId: string };
   programRevisionsModal: { programId: string };
   monthCalendarModal: undefined;
+  yearRecapModal: undefined;
   accountModal: undefined;
   emailAuthModal: { navigateHomeOnSignIn?: boolean } | undefined;
   changePasswordModal: undefined;

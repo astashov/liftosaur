@@ -5,28 +5,36 @@
 //
 // Set PERF=1 npm run ios-release  (or any release script) to enable.
 
-function inlinePerfFlag({ types: t }) {
-  const perfEnabled = process.env.PERF === "1";
+const BUILD_FLAGS = {
+  __PERF__: process.env.PERF === "1",
+  __LOCAL_ASSETS__: process.env.LOCAL_ASSETS === "1",
+};
+
+function buildFlagsCacheKey() {
+  return JSON.stringify(BUILD_FLAGS);
+}
+
+function inlineBuildFlags({ types: t }) {
   return {
-    name: "inline-perf-flag",
+    name: "inline-build-flags",
     visitor: {
       Identifier(path) {
-        if (path.node.name !== "__PERF__") return;
-        if (path.scope.hasBinding("__PERF__")) return;
+        const name = path.node.name;
+        if (!Object.prototype.hasOwnProperty.call(BUILD_FLAGS, name)) return;
+        if (path.scope.hasBinding(name)) return;
         // skip key/property positions
         if (path.parentPath.isMemberExpression() && path.parent.property === path.node) return;
         if (path.parentPath.isObjectProperty() && path.parent.key === path.node && !path.parent.computed) return;
-        path.replaceWith(t.booleanLiteral(perfEnabled));
+        path.replaceWith(t.booleanLiteral(BUILD_FLAGS[name]));
       },
     },
   };
 }
 
 module.exports = function (api) {
-  // Make babel's cache depend on PERF so toggling it invalidates transformed files.
-  api.cache.using(() => process.env.PERF || "0");
+  api.cache.using(buildFlagsCacheKey);
   return {
     presets: ["module:@react-native/babel-preset"],
-    plugins: [inlinePerfFlag, "react-native-worklets/plugin"],
+    plugins: [inlineBuildFlags, "react-native-worklets/plugin"],
   };
 };

@@ -113,6 +113,7 @@ import { NavModalProgramNextDay } from "./modals/NavModalProgramNextDay";
 import { NavModalProgramImageExport } from "./modals/NavModalProgramImageExport";
 import { NavModalProgramRevisions } from "./modals/NavModalProgramRevisions";
 import { NavModalMonthCalendar } from "./modals/NavModalMonthCalendar";
+import { NavModalYearRecap } from "./modals/NavModalYearRecap";
 import { NavModalAccount } from "./modals/NavModalAccount";
 import { NavModalEmailAuth } from "./modals/NavModalEmailAuth";
 import { NavModalChangePassword } from "./modals/NavModalChangePassword";
@@ -432,6 +433,7 @@ export function AppNavigator(props: { initialScreen?: IScreen }): JSX.Element {
             <RootStack.Screen name="programImageExportModal" component={NavModalProgramImageExport} />
             <RootStack.Screen name="programRevisionsModal" component={NavModalProgramRevisions} />
             <RootStack.Screen name="monthCalendarModal" component={NavModalMonthCalendar} />
+            <RootStack.Screen name="yearRecapModal" component={NavModalYearRecap} />
             <RootStack.Screen name="accountModal" component={NavModalAccount} />
             <RootStack.Screen name="emailAuthModal" component={NavModalEmailAuth} />
             <RootStack.Screen name="changePasswordModal" component={NavModalChangePassword} />

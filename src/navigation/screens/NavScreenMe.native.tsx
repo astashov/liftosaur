@@ -5,6 +5,8 @@ import { useTrackedState, useTrackedDispatch, untrack } from "../TrackedStateCon
 import { buildNavCommon, programEditsOfExistingPrograms } from "../utils";
 import { NavScreenContent } from "../NavScreenContent";
 import { ScreenSettings as ScreenSettingsComponent } from "../../components/screenSettings";
+import { RecapDefinition_2026 } from "../../models/recap/recapDefinition";
+import { YearRecapPromo_qualifies, YearRecapPromo_showSettingsRow } from "../../models/recap/yearRecapPromo";
 import { ScreenTimers as ScreenTimersComponent } from "../../components/screenTimers";
 import { ScreenRm1Formula } from "../../components/screenRm1Formula";
 import { Rm1Formula_fromSettings } from "../../models/rm1Formula";
@@ -72,6 +74,11 @@ export function NavScreenSettings(): React.JSX.Element {
           currentProgramName={currentProgram?.name || ""}
           settings={settings}
           importSessions={untrack(state.storage.importSessions)}
+          showYearRecap={YearRecapPromo_showSettingsRow(
+            Date.now(),
+            YearRecapPromo_qualifies(untrack(state.storage.history), RecapDefinition_2026),
+            RecapDefinition_2026
+          )}
         />
       </NavScreenContent>
     </View>
@@ -204,9 +211,7 @@ export function NavScreenExercises(): React.JSX.Element {
   const state = useTrackedState();
   const dispatch = useTrackedDispatch();
   const navCommon = untrack(buildNavCommon(state));
-  const currentProgram = untrack(
-    Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId)
-  );
+  const currentProgram = untrack(Program_getCurrentOrEmpty(state.storage.programs, state.storage.currentProgramId));
   return (
     <View className="flex-1 bg-background-default">
       <NavScreenContent>
