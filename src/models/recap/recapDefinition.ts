@@ -4,7 +4,7 @@ import { IRecapDefinition } from "./recapTypes";
 export const RecapDefinition_2026: IRecapDefinition = {
   id: "2026",
   year: 2026,
-  rulesVersion: 9,
+  rulesVersion: 10,
   showFrom: new Date(2026, 11, 1).getTime(),
   showUntil: new Date(2027, 0, 16).getTime(),
   outlierRatio: 2,

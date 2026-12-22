@@ -130,15 +130,15 @@ function epley(lb: number, reps: number): number {
 }
 
 function setTimes(record: IRecapRecord): number[] {
-  const times: number[] = [];
+  const times = new Set<number>();
   for (const entry of record.entries) {
     for (const set of entry.sets) {
       if (isDone(set) && set.timestamp) {
-        times.push(set.timestamp);
+        times.add(set.timestamp);
       }
     }
   }
-  return times.sort((a, b) => a - b);
+  return Array.from(times).sort((a, b) => a - b);
 }
 
 function segmentsOf(times: number[]): number[][] {
@@ -159,7 +159,7 @@ export function RecapFacts_activeMinutes(record: IRecapRecord): number | undefin
       return undefined;
     }
     const raw = (record.endTime - record.startTime) / MINUTE_MS;
-    return raw <= FALLBACK_MAX_MINUTES ? raw : undefined;
+    return raw > 0 && raw <= FALLBACK_MAX_MINUTES ? raw : undefined;
   }
   return segmentsOf(times).reduce((sum, s) => sum + (s[s.length - 1] - s[0]) / MINUTE_MS + LAST_SET_MINUTES, 0);
 }
@@ -355,6 +355,7 @@ function addRecord(fold: IRecapFold, record: IRecapRecord): void {
     }
   }
 
+  const hasSetTimes = setTimes(record).length >= 2;
   const sessionLifts = new Map<IRecapBigLift, number>();
   for (const entry of record.entries) {
     const liftId = bigLiftOf(entry.exercise);
@@ -371,13 +372,13 @@ function addRecord(fold: IRecapFold, record: IRecapRecord): void {
       const lb = RecapFacts_toLb(set.completedWeight ?? set.weight);
       yearStats.tonnageLb += reps * lb;
       yearTime.sets += 1;
-      if (set.timestamp) {
+      if (hasSetTimes && set.timestamp) {
         yearTime.timedSets += 1;
       }
       if (isCurrent) {
         fold.sets += 1;
         fold.reps += reps;
-        if (set.timestamp) {
+        if (hasSetTimes && set.timestamp) {
           fold.setsWithTimestamp += 1;
         }
         const ex = fold.exerciseSets.get(exerciseKey) ?? { exercise: entry.exercise, sets: 0 };

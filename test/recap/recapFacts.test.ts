@@ -82,6 +82,27 @@ describe("RecapFacts", () => {
       expect(facts.byYear[2026].workouts).to.equal(1);
     });
 
+    it("keeps imported workouts whose sets share one time", () => {
+      const start = at(2026, 3, 1).getTime();
+      const sets = [timed(fxSet(100, 5), start), timed(fxSet(100, 5), start), timed(fxSet(100, 5), start)];
+      const hevy = workout(at(2026, 3, 1), [fxEntry("squat", sets)], 50);
+      const csv = workout(
+        at(2026, 3, 2),
+        [
+          fxEntry(
+            "squat",
+            sets.map((s) => ({ ...s, timestamp: undefined }))
+          ),
+        ],
+        0
+      );
+      const facts = RecapFacts_fold([hevy, csv], RecapDefinition_2026, ctx);
+      expect(facts.byYear[2026].workouts).to.equal(2);
+      expect(facts.activeMinutes).to.equal(50);
+      expect(facts.restMinutes).to.equal(0);
+      expect(facts.timestampShare).to.equal(0);
+    });
+
     it("ignores workouts after the recap year", () => {
       const facts = RecapFacts_fold(
         [squats(at(2026, 12, 31, 23), 100, 5), squats(at(2027, 1, 1, 1), 100, 5)],

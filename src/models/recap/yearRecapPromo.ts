@@ -11,7 +11,8 @@ export function YearRecapPromo_bannerHelpKey(definition: IRecapDefinition): stri
 export function YearRecapPromo_qualifies(history: IHistoryRecord[], definition: IRecapDefinition): boolean {
   let count = 0;
   for (const record of history) {
-    const isLongEnough = record.endTime == null || record.endTime - record.startTime >= MIN_WORKOUT_MS;
+    const length = record.endTime == null ? 0 : record.endTime - record.startTime;
+    const isLongEnough = length <= 0 || length >= MIN_WORKOUT_MS;
     if (isLongEnough && new Date(record.startTime).getFullYear() === definition.year) {
       count += 1;
       if (count >= FULL_DECK_WORKOUTS) {

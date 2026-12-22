@@ -25,6 +25,7 @@ describe("YearRecapPromo", () => {
     expect(YearRecapPromo_qualifies(workouts(10), def)).to.equal(true);
     expect(YearRecapPromo_qualifies(workouts(9), def)).to.equal(false);
     expect(YearRecapPromo_qualifies(workouts(10, 3), def)).to.equal(false);
+    expect(YearRecapPromo_qualifies(workouts(10, 0), def)).to.equal(true);
     expect(YearRecapPromo_qualifies(workouts(10, 60, 2025), def)).to.equal(false);
   });
 
