@@ -44,6 +44,14 @@ export interface IRecapContext {
   localTime: (ts: number) => IRecapLocalTime;
   groupsOf: (exercise: IExerciseType) => IRecapGroup[] | undefined;
   oneRepMaxLb?: (lb: number, reps: number, rpe: number | undefined) => number;
+  restTimerSeconds?: number;
+}
+
+export interface IRecapWorkoutTime {
+  minutes: number | undefined;
+  restMinutes: number;
+  hasSetTimes: boolean;
+  isEstimated: boolean;
 }
 
 export interface IRecapRank {

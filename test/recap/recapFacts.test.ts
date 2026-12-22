@@ -3,11 +3,11 @@ import { expect } from "chai";
 import { fxEntry, fxRecord, fxSet } from "../liftographFixtures";
 import { IHistoryEntry, IHistoryRecord, ISet } from "../../src/types";
 import {
-  RecapFacts_activeMinutes,
   RecapFacts_finish,
   RecapFacts_fold,
   RecapFacts_start,
   RecapFacts_step,
+  RecapFacts_workoutTime,
 } from "../../src/models/recap/recapFacts";
 import { RecapCalendar_utc } from "../../src/models/recap/recapCalendar";
 import { RecapDefinition_2026 } from "../../src/models/recap/recapDefinition";
@@ -96,11 +96,12 @@ describe("RecapFacts", () => {
         ],
         0
       );
-      const facts = RecapFacts_fold([hevy, csv], RecapDefinition_2026, ctx);
+      const facts = RecapFacts_fold([hevy, csv], RecapDefinition_2026, { ...ctx, restTimerSeconds: 120 });
       expect(facts.byYear[2026].workouts).to.equal(2);
-      expect(facts.activeMinutes).to.equal(50);
-      expect(facts.restMinutes).to.equal(0);
+      expect(facts.activeMinutes).to.be.closeTo(50 + 8.75, 0.001);
+      expect(facts.restMinutes).to.be.closeTo((50 * 360) / 525 + 6, 0.001);
       expect(facts.timestampShare).to.equal(0);
+      expect(facts.longestWorkout?.minutes).to.equal(50);
     });
 
     it("ignores workouts after the recap year", () => {
@@ -137,12 +138,36 @@ describe("RecapFacts", () => {
           timed(fxSet(100, 5), start + 130 * MIN),
         ]),
       ]);
-      expect(RecapFacts_activeMinutes(record)).to.equal(20 + 3 + 10 + 3);
+      expect(RecapFacts_workoutTime(record).minutes).to.equal(20 + 3 + 10 + 3);
     });
 
     it("falls back to start and end time up to 4 hours", () => {
-      expect(RecapFacts_activeMinutes(workout(at(2026, 3, 1), [], 45))).to.equal(45);
-      expect(RecapFacts_activeMinutes(workout(at(2026, 3, 1), [], 300))).to.equal(undefined);
+      expect(RecapFacts_workoutTime(workout(at(2026, 3, 1), [], 45)).minutes).to.equal(45);
+      expect(RecapFacts_workoutTime(workout(at(2026, 3, 1), [], 300)).minutes).to.equal(undefined);
+    });
+
+    it("splits the start-to-end length into work and rest like the program estimate", () => {
+      const time = RecapFacts_workoutTime(workout(at(2026, 3, 1), [fxEntry("squat", [fxSet(100, 5)])], 35), 120);
+      expect(time).to.deep.equal({
+        minutes: 35,
+        restMinutes: (35 * 120) / 175,
+        hasSetTimes: false,
+        isEstimated: false,
+      });
+    });
+
+    it("estimates a workout with no usable length from its sets and the rest timer", () => {
+      const sets = [fxSet(100, 5), fxSet(100, 5)];
+      const forgotten = RecapFacts_workoutTime(workout(at(2026, 3, 1), [fxEntry("squat", sets)], 600), 120);
+      expect(forgotten).to.deep.equal({ minutes: 350 / 60, restMinutes: 4, hasSetTimes: false, isEstimated: true });
+    });
+
+    it("keeps an estimated workout under 5 minutes", () => {
+      const record = workout(at(2026, 3, 1), [fxEntry("squat", [fxSet(100, 5)])], 0);
+      const facts = RecapFacts_fold([record], RecapDefinition_2026, { ...ctx, restTimerSeconds: 60 });
+      expect(facts.byYear[2026].workouts).to.equal(1);
+      expect(facts.activeMinutes).to.be.closeTo(115 / 60, 0.001);
+      expect(facts.longestWorkout).to.equal(undefined);
     });
 
     it("subtracts 30 seconds per set from rest and caps a gap at 10 minutes", () => {

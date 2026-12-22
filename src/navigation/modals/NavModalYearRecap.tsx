@@ -40,6 +40,7 @@ export function NavModalYearRecap(): JSX.Element {
           groupsOf: (exercise) => RecapMuscleGroups_of(exercise, settings.exercises),
           oneRepMaxLb: (lb, reps, rpe) =>
             Weight_getOneRepMax(Weight_build(lb, "lb"), reps, Rm1Formula_fromSettings(settings), rpe).value,
+          restTimerSeconds: settings.timers.workout ?? undefined,
         },
         unit: settings.units,
         owner,

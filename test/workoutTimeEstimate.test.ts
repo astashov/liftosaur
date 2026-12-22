@@ -1,6 +1,6 @@
 import "mocha";
 import { expect } from "chai";
-import { WorkoutTimeEstimate_dayMs } from "../src/models/workoutTimeEstimate";
+import { WorkoutTimeEstimate_dayMs, WorkoutTimeEstimate_dayParts } from "../src/models/workoutTimeEstimate";
 import { PlannerStatsUtils_dayApproxTimeMs } from "../src/pages/planner/models/plannerStatsUtils";
 import { PlannerProgram_evaluate, PlannerProgram_evaluateText } from "../src/pages/planner/models/plannerProgram";
 import { Settings_build } from "../src/models/settings";
@@ -12,6 +12,11 @@ describe("WorkoutTimeEstimate_dayMs", () => {
   it("counts prepare, reps and rest for straight sets", () => {
     const ms = WorkoutTimeEstimate_dayMs([{ sets: [{ reps: 5 }, { reps: 5, timer: 60 }] }], { rest: 180 });
     expect(ms).to.equal((20 + 35 + 180) * sec + (20 + 35 + 60) * sec);
+  });
+
+  it("splits the same total into work and rest", () => {
+    const parts = WorkoutTimeEstimate_dayParts([{ sets: [{ reps: 5 }, { reps: 5, timer: 60 }] }], { rest: 180 });
+    expect(parts).to.deep.equal({ workMs: (20 + 35) * 2 * sec, restMs: (180 + 60) * sec });
   });
 
   it("uses the set timer as the work time", () => {

@@ -14,9 +14,11 @@ import {
   IRecapRecord,
   IRecapRepPr,
   IRecapSet,
+  IRecapWorkoutTime,
   IRecapYearTime,
 } from "./recapTypes";
 import { RecapCalendar_daysInYear } from "./recapCalendar";
+import { IWorkoutTimeEstimateExercise, WorkoutTimeEstimate_dayParts } from "../workoutTimeEstimate";
 
 const MINUTE_MS = 60 * 1000;
 const WEEK_MS = 7 * 24 * 60 * MINUTE_MS;
@@ -27,6 +29,7 @@ const SESSION_GAP_MINUTES = 60;
 const LAST_SET_MINUTES = 3;
 const REST_GAP_CAP_MINUTES = 10;
 const SET_WORK_MINUTES = 0.5;
+const DEFAULT_REST_TIMER_SECONDS = 180;
 const E1RM_MAX_REPS = 10;
 const CLUB_MAX_REPS = 5;
 const OUTLIER_WINDOW_MS = 8 * WEEK_MS;
@@ -152,21 +155,49 @@ function segmentsOf(times: number[]): number[][] {
   return segments;
 }
 
-export function RecapFacts_activeMinutes(record: IRecapRecord): number | undefined {
+export function RecapFacts_workoutTime(record: IRecapRecord, restTimerSeconds?: number): IRecapWorkoutTime {
   const times = setTimes(record);
-  if (times.length < 2) {
-    if (record.endTime == null) {
-      return undefined;
-    }
-    const raw = (record.endTime - record.startTime) / MINUTE_MS;
-    return raw > 0 && raw <= FALLBACK_MAX_MINUTES ? raw : undefined;
+  if (times.length >= 2) {
+    const segments = segmentsOf(times);
+    return {
+      minutes: segments.reduce((sum, s) => sum + (s[s.length - 1] - s[0]) / MINUTE_MS + LAST_SET_MINUTES, 0),
+      restMinutes: measuredRestMinutes(segments),
+      hasSetTimes: true,
+      isEstimated: false,
+    };
   }
-  return segmentsOf(times).reduce((sum, s) => sum + (s[s.length - 1] - s[0]) / MINUTE_MS + LAST_SET_MINUTES, 0);
+  const estimate = WorkoutTimeEstimate_dayParts(estimateExercises(record), {
+    rest: restTimerSeconds ?? DEFAULT_REST_TIMER_SECONDS,
+  });
+  const estimateMs = estimate.workMs + estimate.restMs;
+  const length = record.endTime == null ? 0 : (record.endTime - record.startTime) / MINUTE_MS;
+  if (length > 0 && length <= FALLBACK_MAX_MINUTES) {
+    const restShare = estimateMs > 0 ? estimate.restMs / estimateMs : 0;
+    return { minutes: length, restMinutes: length * restShare, hasSetTimes: false, isEstimated: false };
+  }
+  if (estimateMs > 0) {
+    return {
+      minutes: estimateMs / MINUTE_MS,
+      restMinutes: estimate.restMs / MINUTE_MS,
+      hasSetTimes: false,
+      isEstimated: true,
+    };
+  }
+  return { minutes: undefined, restMinutes: 0, hasSetTimes: false, isEstimated: false };
 }
 
-function restMinutesOf(record: IRecapRecord): number {
+function estimateExercises(record: IRecapRecord): IWorkoutTimeEstimateExercise[] {
+  return record.entries.map((entry) => ({
+    isUnilateral: entry.sets.some((set) => set.isUnilateral),
+    sets: entry.sets
+      .filter(isDone)
+      .map((set) => ({ reps: Math.max(set.completedReps ?? 0, set.completedRepsLeft ?? 0) })),
+  }));
+}
+
+function measuredRestMinutes(segments: number[][]): number {
   let rest = 0;
-  for (const segment of segmentsOf(setTimes(record))) {
+  for (const segment of segments) {
     for (let i = 1; i < segment.length; i++) {
       const gap = Math.min((segment[i] - segment[i - 1]) / MINUTE_MS, REST_GAP_CAP_MINUTES);
       rest += Math.max(0, gap - SET_WORK_MINUTES);
@@ -316,8 +347,9 @@ function trackPrs(
 }
 
 function addRecord(fold: IRecapFold, record: IRecapRecord): void {
-  const minutes = RecapFacts_activeMinutes(record);
-  if (minutes != null && minutes < MIN_WORKOUT_MINUTES) {
+  const workoutTime = RecapFacts_workoutTime(record, fold.ctx.restTimerSeconds);
+  const minutes = workoutTime.minutes;
+  if (!workoutTime.isEstimated && minutes != null && minutes < MIN_WORKOUT_MINUTES) {
     return;
   }
   const time = setTimes(record)[0] ?? record.startTime;
@@ -333,7 +365,7 @@ function addRecord(fold: IRecapFold, record: IRecapRecord): void {
   const yearTime = fold.timeByYear[local.year] ?? { activeMinutes: 0, restMinutes: 0, sets: 0, timedSets: 0 };
   fold.timeByYear[local.year] = yearTime;
   yearTime.activeMinutes += minutes ?? 0;
-  yearTime.restMinutes += restMinutesOf(record);
+  yearTime.restMinutes += workoutTime.restMinutes;
 
   if (isCurrent) {
     fold.weeks.add(local.weekOrdinal);
@@ -342,11 +374,11 @@ function addRecord(fold: IRecapFold, record: IRecapRecord): void {
     fold.dayCounts[local.dayOfYear] += 1;
     if (minutes != null) {
       fold.activeMinutes += minutes;
-      if (fold.longestWorkout == null || minutes > fold.longestWorkout.minutes) {
+      if (!workoutTime.isEstimated && (fold.longestWorkout == null || minutes > fold.longestWorkout.minutes)) {
         fold.longestWorkout = { recordId: record.id, date: time, minutes };
       }
     }
-    fold.restMinutes += restMinutesOf(record);
+    fold.restMinutes += workoutTime.restMinutes;
     const program = (record.programName ?? "").trim();
     if (program) {
       const weeks = fold.programWeeks.get(program) ?? new Set<number>();
@@ -355,7 +387,7 @@ function addRecord(fold: IRecapFold, record: IRecapRecord): void {
     }
   }
 
-  const hasSetTimes = setTimes(record).length >= 2;
+  const hasSetTimes = workoutTime.hasSetTimes;
   const sessionLifts = new Map<IRecapBigLift, number>();
   for (const entry of record.entries) {
     const liftId = bigLiftOf(entry.exercise);
