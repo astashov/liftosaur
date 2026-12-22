@@ -17,6 +17,8 @@
     "react-native-keep-awake": "@sayem314/react-native-keep-awake",
     "react-native-pager-view": "react-native-pager-view",
     "react-native-safe-area-context": "react-native-safe-area-context",
+    "react-native-skia": "@shopify/react-native-skia",
+    "react-native-video": "react-native-video",
     "react-native-slider": "@react-native-community/slider",
     "react-native-view-shot": "react-native-view-shot",
     "RNAppleAuthentication": "@invertase/react-native-apple-authentication",
@@ -194,7 +196,7 @@
     },
     {
       "id": "androidx",
-      "name": "AndroidX / Jetpack (appcompat, core, fragment, exifinterface, browser, biometric, lifecycle, transition, viewpager2, swiperefreshlayout, coordinatorlayout, annotation, collection, health-connect)",
+      "name": "AndroidX / Jetpack (appcompat, core, fragment, exifinterface, browser, biometric, lifecycle, transition, viewpager2, swiperefreshlayout, coordinatorlayout, annotation, collection, health-connect, media3)",
       "url": "https://developer.android.com/jetpack/androidx",
       "license": "Apache-2.0",
       "copyright": "Copyright (C) The Android Open Source Project",
@@ -232,6 +234,16 @@
       "platforms": ["android"],
       "pods": [],
       "gradle": ["com.google.firebase:"]
+    },
+    {
+      "id": "skia",
+      "name": "Skia",
+      "url": "https://skia.org",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2011 Google Inc. All rights reserved.",
+      "platforms": ["ios", "android"],
+      "pods": [],
+      "gradle": []
     },
     {
       "id": "fresco",
