@@ -1,5 +1,6 @@
 import { JSX, ReactNode, useRef, useState } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { Thunk_pullScreen, Thunk_saveMeasurementsToHealth } from "../ducks/thunks";
@@ -193,15 +194,16 @@ export function ScreenStats(props: IProps): JSX.Element {
     navTitle: "Add Measurements",
     navHelpKey: "stats",
     navRightButtons: [
-      <Pressable
+      <ButtonIcon
         key="filter"
-        className="p-2 nm-modify-stats"
-        data-testid="modify-stats"
+        name="modify-stats"
         testID="modify-stats"
+        accessibilityLabel="Filter"
+        className="p-2"
         onPress={() => navigateToModal("statsSettingsModal")}
       >
         <IconFilter />
-      </Pressable>,
+      </ButtonIcon>,
     ],
   });
 

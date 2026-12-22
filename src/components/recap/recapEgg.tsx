@@ -4,7 +4,7 @@ import { Circle, ClipPath, Defs, G, Path, Polygon, Svg } from "../primitives/svg
 import { Text } from "../primitives/text";
 import { Tailwind_colors } from "../../utils/tailwindConfig";
 import { IRecapEggState, RecapEgg_confetti } from "../../models/recap/recapEgg";
-import { SetCompleteHaptic_play } from "../../utils/setCompleteHaptic";
+import { Haptics_play } from "../../utils/haptics";
 import { ImpactHaptic_play } from "../../utils/impactHaptic";
 
 interface IRecapEggProps {
@@ -84,7 +84,7 @@ export function RecapEgg(props: IRecapEggProps): JSX.Element | null {
       useNativeDriver: true,
     });
     animation.start(({ finished }) => finished && onOpened());
-    SetCompleteHaptic_play();
+    Haptics_play("medium");
     const burst = setTimeout(ImpactHaptic_play, BURST_MS);
     return () => {
       animation.stop();

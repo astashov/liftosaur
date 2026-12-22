@@ -1,5 +1,6 @@
 import { JSX, useContext, useEffect, useRef } from "react";
-import { Animated, Platform, Pressable, View } from "react-native";
+import { Animated, Platform, View } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
 import { useFreeformKeyboardExit } from "../useFreeformKeyboardExit";
 import { Directions, Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Text } from "../primitives/text";
@@ -91,9 +92,15 @@ export function DashboardTextEditor(props: IDashboardTextEditorProps): JSX.Eleme
               <LiftoEditorCrumbs controller={controller} />
             </View>
             {hint != null && hintDismissed ? (
-              <Pressable testID="dashboard-editor-show-hint" className="p-1" onPress={() => setHintDismissed(false)}>
+              <ButtonIcon
+                name="dashboard-editor-show-hint"
+                testID="dashboard-editor-show-hint"
+                accessibilityLabel="Show hint"
+                className="p-1"
+                onPress={() => setHintDismissed(false)}
+              >
                 <IconHelp size={20 * iconScale} color={Tailwind_semantic().icon.neutral} />
-              </Pressable>
+              </ButtonIcon>
             ) : null}
           </View>
         ) : null}

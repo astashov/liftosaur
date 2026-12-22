@@ -3,6 +3,8 @@ import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, runOnJS } from "react-native-reanimated";
 import { WorkoutScrollGestureContext } from "./workoutScrollGestureContext";
+import { SwipeThreshold_crossed } from "../models/swipeThreshold";
+import { Haptics_play } from "../utils/haptics";
 
 interface ISwipeableRowProps {
   children: (props: {
@@ -26,6 +28,8 @@ export function SwipeableRow(props: ISwipeableRowProps): JSX.Element {
   const { children, width, openThreshold, closeThreshold } = props;
   const translateX = useSharedValue(0);
   const isOpen = useSharedValue(false);
+  const wasOpenAtStart = useSharedValue(false);
+  const thresholdLatched = useSharedValue(false);
   const moveRef = useRef<View>(null);
   const scrollGesture = useContext(WorkoutScrollGestureContext);
 
@@ -48,6 +52,7 @@ export function SwipeableRow(props: ISwipeableRowProps): JSX.Element {
     .activeOffsetX([-props.initiateTreshold, props.initiateTreshold])
     .failOffsetY([-props.scrollThreshold, props.scrollThreshold])
     .onStart(() => {
+      wasOpenAtStart.value = isOpen.value;
       if (props.onPointerDown) {
         runOnJS(firePointerDown)();
       }
@@ -55,6 +60,22 @@ export function SwipeableRow(props: ISwipeableRowProps): JSX.Element {
     .onUpdate((e) => {
       const delta = e.translationX + (isOpen.value ? -width : 0);
       translateX.value = Math.max(-width, Math.min(0, delta));
+      const threshold = SwipeThreshold_crossed(
+        wasOpenAtStart.value,
+        thresholdLatched.value,
+        translateX.value,
+        openThreshold
+      );
+      thresholdLatched.value = threshold.latched;
+      if (threshold.shouldFeedback) {
+        runOnJS(Haptics_play)("selection");
+      }
+    })
+    .onFinalize((_e, success) => {
+      thresholdLatched.value = false;
+      if (!success) {
+        translateX.value = withSpring(isOpen.value ? -width : 0, springConfig);
+      }
     })
     .onEnd(() => {
       if (!isOpen.value && translateX.value < -openThreshold) {

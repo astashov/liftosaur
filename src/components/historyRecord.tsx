@@ -1,5 +1,8 @@
 import { JSX, memo, useMemo } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { View, Platform, ViewStyle } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
+import { Elevation_shadow } from "../utils/elevation";
+import { Tailwind_isDark } from "../utils/tailwindConfig";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { DateUtils_format } from "../utils/date";
@@ -37,17 +40,11 @@ interface IProps {
   dispatch: IDispatch;
 }
 
-export function getNativeCardShadow(): Record<string, unknown> {
-  return Platform.select({
-    ios: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.1,
-      shadowRadius: 3,
-    },
-    android: { elevation: 2 },
-    default: {},
-  }) as Record<string, unknown>;
+export function getNativeCardShadow(): ViewStyle {
+  if (Platform.OS === "web") {
+    return {};
+  }
+  return { boxShadow: Elevation_shadow(1, "down", Tailwind_isDark()) };
 }
 
 export const HistoryRecordView = memo((props: IProps): JSX.Element => {
@@ -81,7 +78,8 @@ export const HistoryRecordView = memo((props: IProps): JSX.Element => {
           {!isCurrent ? DateUtils_format(historyRecord.date) : props.isOngoing ? "Ongoing workout" : "Next workout"}
         </Text>
       )}
-      <Pressable
+      <FeedbackPressable
+        kind="card"
         className={`rounded-2xl px-4 ${
           isCurrent
             ? props.isOngoing
@@ -173,7 +171,7 @@ export const HistoryRecordView = memo((props: IProps): JSX.Element => {
             </View>
           )}
         </View>
-      </Pressable>
+      </FeedbackPressable>
     </View>
   );
 }, ComparerUtils_noFns);

@@ -1,4 +1,5 @@
 import { JSX, useCallback, useEffect, useRef } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable } from "react-native";
 import { Text } from "./primitives/text";
 import { IHistoryRecord } from "../types";
@@ -84,24 +85,28 @@ export function WeekCalendar(props: IWeekCalendarProps): JSX.Element {
       ) : null}
       {selectedWeekCalendarIndex > 0 && (
         <View className="absolute top-0 left-0 z-10">
-          <Pressable
+          <ButtonIcon
+            name="week-calendar-prev"
+            accessibilityLabel="Previous week"
             className="p-3"
             onPress={() => pagerRef.current?.scrollToIndex(selectedWeekCalendarIndex - 1, true)}
           >
             <View style={{ transform: [{ rotate: "180deg" }] }}>
               <IconArrowRight width={5} height={9} />
             </View>
-          </Pressable>
+          </ButtonIcon>
         </View>
       )}
       {selectedWeekCalendarIndex < props.firstDayOfWeeks.length - 1 && (
         <View className="absolute top-0 right-0 z-10">
-          <Pressable
+          <ButtonIcon
+            name="week-calendar-next"
+            accessibilityLabel="Next week"
             className="p-2"
             onPress={() => pagerRef.current?.scrollToIndex(selectedWeekCalendarIndex + 1, true)}
           >
             <IconArrowRight width={5} height={9} />
-          </Pressable>
+          </ButtonIcon>
         </View>
       )}
       <View className="flex-1">

@@ -1,5 +1,6 @@
 import { JSX, useState } from "react";
-import { View, ScrollView, Platform } from "react-native";
+import { View, ScrollView, ViewStyle } from "react-native";
+import { Elevation_shadow } from "../utils/elevation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
@@ -13,21 +14,10 @@ import { ExerciseImage } from "./exerciseImage";
 import { InputWeight2 } from "./inputWeight2";
 import { Button } from "./button";
 import { Weight_isPct } from "../models/weight";
-import { Tailwind_colors, Tailwind_semantic } from "../utils/tailwindConfig";
+import { Tailwind_isDark } from "../utils/tailwindConfig";
 
-function getFooterShadowStyle(): Record<string, unknown> {
-  const semantic = Tailwind_semantic();
-  const colors = Tailwind_colors();
-  return Platform.select({
-    ios: {
-      shadowColor: semantic.background.default === colors.black ? colors.white : colors.black,
-      shadowOffset: { width: 0, height: -2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-    },
-    android: { elevation: 4 },
-    default: { boxShadow: "0 0 4px 0 rgba(0, 0, 0, 0.2)" },
-  }) as Record<string, unknown>;
+function getFooterShadowStyle(): ViewStyle {
+  return { boxShadow: Elevation_shadow(1, "up", Tailwind_isDark()) };
 }
 
 interface IScreen1RMProps {

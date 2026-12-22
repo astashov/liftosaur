@@ -13,7 +13,7 @@ import { ObjectUtils_filter, ObjectUtils_values } from "../utils/object";
 import { navigateToModal } from "../navigation/navigationService";
 import { Tour_start } from "./tour/tourConfigs";
 import { Tailwind_semantic, Tailwind_colors } from "../utils/tailwindConfig";
-import { useTrackClick } from "../utils/clickTracking";
+import { ButtonIcon } from "./buttonIcon";
 import { ITourId } from "../models/state";
 import type { IHelpKey } from "./help/helpRegistry";
 
@@ -35,7 +35,6 @@ interface INavbarProps extends INavbarCenterProps {
 }
 
 export const NavbarView = (props: INavbarProps): JSX.Element => {
-  const trackClick = useTrackClick();
   const [showDebug, setShowDebug] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { loading } = props.navCommon;
@@ -58,8 +57,10 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
       <View testID="navbar" className="z-30 w-full flex-row items-center justify-center px-2 bg-background-default">
         <View className="flex-row items-center justify-start" style={{ minWidth: railMinWidth }}>
           {showBackButton ? (
-            <Pressable
+            <ButtonIcon
+              name="navbar-back"
               testID="navbar-back"
+              accessibilityLabel="Back"
               className="p-2"
               onPress={() => {
                 if (!props.onBack || props.onBack()) {
@@ -68,7 +69,7 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
               }}
             >
               <IconBack color={Tailwind_semantic().icon.neutral} />
-            </Pressable>
+            </ButtonIcon>
           ) : null}
           {isLoading ? (
             <View className="pl-2">
@@ -106,10 +107,11 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
         >
           {props.rightButtons}
           {(props.helpTourId || props.helpKey) && (
-            <Pressable
+            <ButtonIcon
+              name={props.helpTourId ? `navbar-tour-${props.helpTourId}` : `navbar-help-${props.helpKey}`}
+              accessibilityLabel="Help"
               className="p-2"
               onPress={() => {
-                trackClick(props.helpTourId ? `navbar-tour-${props.helpTourId}` : `navbar-help-${props.helpKey}`);
                 if (props.helpTourId) {
                   Tour_start(props.dispatch, props.helpTourId);
                 } else if (props.helpKey) {
@@ -118,7 +120,7 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
               }}
             >
               <IconHelp color={Tailwind_semantic().icon.neutral} />
-            </Pressable>
+            </ButtonIcon>
           )}
         </View>
         {error && (
@@ -129,7 +131,9 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
           >
             <View className="flex-row items-center pl-4 rounded-full bg-background-error border-text-error">
               <Text className="text-sm font-bold text-text-alwayswhite">{error}</Text>
-              <Pressable
+              <ButtonIcon
+                name="navbar-clear-error"
+                accessibilityLabel="Close"
                 className="px-3"
                 onPress={() =>
                   updateState(
@@ -146,7 +150,7 @@ export const NavbarView = (props: INavbarProps): JSX.Element => {
                 }
               >
                 <IconClose size={16} color={Tailwind_colors().white} />
-              </Pressable>
+              </ButtonIcon>
             </View>
           </View>
         )}

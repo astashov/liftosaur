@@ -4,7 +4,6 @@ import { Text } from "./primitives/text";
 import { Button } from "./button";
 import { IDispatch } from "../ducks/types";
 import { Thunk_redeemCoupon } from "../ducks/thunks";
-import { IconSpinner } from "./icons/iconSpinner";
 import { Input, IInputHandle, IValidationError } from "./input";
 import { IEither } from "../utils/types";
 
@@ -59,8 +58,8 @@ export function ModalCouponContent(props: IModalCouponContentProps): JSX.Element
         handleRef={inputHandle}
       />
       <View className="items-center mt-4">
-        <Button name="redeem-coupon" kind="purple" disabled={isLoading} onClick={onSubmit}>
-          {isLoading ? <IconSpinner color="white" width={18} height={18} /> : "Redeem"}
+        <Button name="redeem-coupon" kind="purple" isLoading={isLoading} onClick={onSubmit}>
+          Redeem
         </Button>
       </View>
     </View>

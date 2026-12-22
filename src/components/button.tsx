@@ -1,7 +1,8 @@
 import { JSX, ReactNode } from "react";
-import { GestureResponderEvent, Pressable, View } from "react-native";
+import { View } from "react-native";
 import { IconSpinner } from "./icons/iconSpinner";
-import { Pressable as StickyPressable } from "./primitives/pressable";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
+import { Tailwind_colors } from "../utils/tailwindConfig";
 import { Text } from "./primitives/text";
 import { useTrackClick } from "../utils/clickTracking";
 
@@ -19,10 +20,11 @@ interface IProps {
   buttonSize?: "xs" | "sm" | "md" | "lg" | "lg2";
   kind: "orange" | "purple" | "grayv2" | "red" | "transparent-purple" | "lightpurple" | "lightgrayv3";
   name: string;
-  onPress?: (e: GestureResponderEvent) => void;
-  onClick?: (e: GestureResponderEvent) => void;
+  onPress?: () => void;
+  onClick?: () => void;
   disabled?: boolean;
   isLoading?: boolean;
+  isSticky?: boolean;
   className?: string;
   children?: ReactNode;
   testID?: string;
@@ -30,7 +32,6 @@ interface IProps {
   title?: string;
   style?: Record<string, unknown>;
   tabIndex?: number;
-  sticky?: boolean;
 }
 
 export function Button(props: IProps): JSX.Element {
@@ -58,6 +59,8 @@ export function Button(props: IProps): JSX.Element {
     textCn += textSize + " ";
   }
 
+  const isWhiteText = disabled || kind === "purple" || kind === "grayv2" || kind === "red";
+  const spinnerColor = isWhiteText ? Tailwind_colors().white : undefined;
   if (disabled) {
     containerCn += " bg-background-darkgray opacity-50";
     textCn += " text-text-alwayswhite";
@@ -109,31 +112,32 @@ export function Button(props: IProps): JSX.Element {
   const accessibilityLabel = typeof children === "string" ? children : undefined;
   const trackClick = useTrackClick();
   const userOnPress = props.onPress || props.onClick;
-  const onPress = (e: GestureResponderEvent): void => {
+  const onPress = (): void => {
     trackClick(props.name, props.className);
-    userOnPress?.(e);
+    userOnPress?.();
   };
-  const PressableComponent = props.sticky ? StickyPressable : Pressable;
+  const label = containsString(children) ? <Text className={textCn}>{children}</Text> : children;
   return (
-    <PressableComponent
-      accessibilityRole="button"
+    <FeedbackPressable
+      kind="scale"
       accessibilityLabel={accessibilityLabel}
       className={containerCn}
       onPress={onPress}
-      disabled={disabled || props.isLoading}
+      disabled={disabled}
+      isBusy={props.isLoading}
+      isSticky={props.isSticky}
       testID={testID}
-      data-testid={testID}
     >
       {props.isLoading ? (
-        <View className="flex-row items-center gap-2">
-          <IconSpinner width={14} height={14} />
-          {containsString(children) ? <Text className={textCn}>{children}</Text> : children}
+        <View>
+          <View style={{ opacity: 0 }}>{label}</View>
+          <View className="absolute inset-0 items-center justify-center">
+            <IconSpinner width={14} height={14} color={spinnerColor} />
+          </View>
         </View>
-      ) : containsString(children) ? (
-        <Text className={textCn}>{children}</Text>
       ) : (
-        children
+        label
       )}
-    </PressableComponent>
+    </FeedbackPressable>
   );
 }

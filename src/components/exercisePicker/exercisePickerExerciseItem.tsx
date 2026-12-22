@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import type { JSX } from "react";
 import { View, Pressable } from "react-native";
 import { FastText } from "../primitives/fastText";
@@ -99,26 +100,28 @@ export const ExercisePickerExerciseItem = memo(function ExercisePickerExerciseIt
       </View>
       <View className="flex-row items-center gap-1 ml-2">
         {onEdit && (
-          <Pressable
-            onPress={onEdit}
-            className="p-2"
-            data-testid={`custom-exercise-edit-${StringUtils_dashcase(e.name)}`}
+          <ButtonIcon
+            name="exercise-picker-exercise-item-edit2"
             testID={`custom-exercise-edit-${StringUtils_dashcase(e.name)}`}
+            accessibilityLabel="Edit"
+            className="p-2"
+            onPress={onEdit}
           >
             <IconEdit2 />
-          </Pressable>
+          </ButtonIcon>
         )}
         {onChoose &&
           (props.isMultiselect ? (
-            <Pressable
+            <ButtonIcon
+              name="exercise-picker-exercise-item-check-circle"
+              testID={`menu-item-${StringUtils_dashcase(e.name)}`}
+              accessibilityLabel="Select"
               className="p-2"
               disabled={isDisabled}
-              data-testid={`menu-item-${StringUtils_dashcase(e.name)}`}
-              testID={`menu-item-${StringUtils_dashcase(e.name)}`}
               onPress={() => onChoose(Exercise_toKey(e))}
             >
               <IconCheckCircle isChecked={!!props.isSelected} />
-            </Pressable>
+            </ButtonIcon>
           ) : (
             <Pressable
               className="p-2"

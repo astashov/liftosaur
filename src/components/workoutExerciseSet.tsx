@@ -1,14 +1,25 @@
 import type { JSX, ReactNode } from "react";
-import { memo, useCallback, useMemo } from "react";
-import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import Animated, {
+  Easing,
+  LayoutAnimationConfig,
+  SharedValue,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { useExpandedRowRegistration, useRefocusAfterKeyboardComplete } from "./workoutCenterExpandedRow";
 import { IDispatch } from "../ducks/types";
 import {
-  WorkoutBodyEntering,
-  WorkoutBodyExiting,
-  WorkoutLayoutClip,
-  WorkoutLayoutTransition,
-} from "./workoutLayoutTransition";
+  MotionPresets_clip,
+  MotionPresets_fadeIn,
+  MotionPresets_fadeOut,
+  MotionPresets_layout,
+  MotionPresets_rowEntering,
+  MotionPresets_rowExiting,
+} from "../utils/motionPresets";
+import { SetCompletion_change } from "../models/setCompletion";
+import { Haptics_play } from "../utils/haptics";
 import {
   ISettings,
   ISet,
@@ -41,10 +52,6 @@ import { Thunk_pushScreen } from "../ducks/thunks";
 import { IWorkoutSetType } from "./workoutExerciseSetFields";
 import { WorkoutExerciseSetCompact } from "./workoutExerciseSetCompact";
 import { WorkoutExerciseSetExpanded } from "./workoutExerciseSetExpanded";
-import { SetCompleteHaptic_play } from "../utils/setCompleteHaptic";
-import ReactNativeHapticFeedback from "react-native-haptic-feedback";
-
-const HAPTIC_OPTIONS = { enableVibrateFallback: false, ignoreAndroidSystemSettings: false };
 
 export interface ISetColumnWidths {
   set: number;
@@ -157,6 +164,24 @@ export interface IWorkoutExerciseSetBodyProps {
   platesLine?: IEquipmentLoadPicture;
   onOpenSubscription: () => void;
   footer?: ReactNode;
+  checkPulse: SharedValue<number>;
+}
+
+const CHECK_PULSE_MS = 400;
+
+function useCheckPulse(isCompleted: boolean): SharedValue<number> {
+  const checkPulse = useSharedValue(1);
+  const prevIsCompleted = useRef<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (SetCompletion_change(prevIsCompleted.current, isCompleted) === "completed") {
+      checkPulse.value = withSequence(
+        withTiming(0, { duration: 0 }),
+        withTiming(1, { duration: CHECK_PULSE_MS, easing: Easing.out(Easing.quad) })
+      );
+    }
+    prevIsCompleted.current = isCompleted;
+  }, [isCompleted, checkPulse]);
+  return checkPulse;
 }
 
 function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
@@ -175,6 +200,7 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
 
   const { dispatch, lbSet, lbSets, setIndex, entryIndex, programExercise, otherStates, isPlayground, type } = props;
   const { onToggleExpand: onToggleExpandProp, onCompleteExpansion, exerciseType, settings } = props;
+  const checkPulse = useCheckPulse(!!set.isCompleted);
 
   const onInputLeftReps = useCallback(
     (value: number | undefined) => {
@@ -265,7 +291,7 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
     FocusedInputFlush_flush();
     refocus();
     if (!set.isCompleted) {
-      SetCompleteHaptic_play();
+      Haptics_play("medium");
     }
     onCompleteExpansion?.(type, setIndex);
     dispatch({
@@ -331,7 +357,7 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
     );
   }, [trackClick, dispatch, settings, type, entryIndex, setIndex, programExercise, exerciseType, set]);
   const onLongPressSet = useCallback(() => {
-    ReactNativeHapticFeedback.trigger("impactMedium", HAPTIC_OPTIONS);
+    Haptics_play("medium");
     onEditTarget();
   }, [onEditTarget]);
   const onDeleteSet = useCallback(() => {
@@ -397,20 +423,27 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
     platesLine,
     onOpenSubscription,
     footer: props.footer,
+    checkPulse,
   };
 
   const rowRef = useExpandedRowRegistration(entryIndex, !!props.isExpanded);
   return (
-    <Animated.View ref={rowRef} layout={WorkoutLayoutTransition} style={WorkoutLayoutClip}>
+    <Animated.View
+      ref={rowRef}
+      layout={MotionPresets_layout}
+      entering={MotionPresets_rowEntering}
+      exiting={MotionPresets_rowExiting}
+      style={MotionPresets_clip}
+    >
       {/* Only a swap between the two bodies fades, never the row mounting with the screen.
           The distinct keys make the swap an unmount and a mount, which entering and exiting need. */}
       <LayoutAnimationConfig skipEntering skipExiting>
         {props.isExpanded ? (
-          <Animated.View key="expanded" entering={WorkoutBodyEntering} exiting={WorkoutBodyExiting}>
+          <Animated.View key="expanded" entering={MotionPresets_fadeIn} exiting={MotionPresets_fadeOut}>
             <WorkoutExerciseSetExpanded {...body} />
           </Animated.View>
         ) : (
-          <Animated.View key="compact" entering={WorkoutBodyEntering} exiting={WorkoutBodyExiting}>
+          <Animated.View key="compact" entering={MotionPresets_fadeIn} exiting={MotionPresets_fadeOut}>
             <WorkoutExerciseSetCompact {...body} />
           </Animated.View>
         )}

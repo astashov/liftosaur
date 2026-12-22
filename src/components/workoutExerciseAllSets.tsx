@@ -1,7 +1,8 @@
 import type { JSX } from "react";
 import { View, Pressable } from "react-native";
-import Animated from "react-native-reanimated";
-import { WorkoutLayoutTransition } from "./workoutLayoutTransition";
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
+import { MotionPresets_layout } from "../utils/motionPresets";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import {
@@ -263,65 +264,67 @@ function WorkoutExerciseAllSetsInner(props: IWorkoutExerciseAllSets): JSX.Elemen
       </View>
 
       <View>
-        {warmupSets.map((set, i) => (
-          <WorkoutExerciseSet
-            isCurrentProgress={props.isCurrentProgress}
-            isPlayground={props.isPlayground}
-            type="warmup"
-            key={`warmup-${set.id}-${i}`}
-            day={props.day}
-            exerciseType={props.exerciseType}
-            programExercise={props.programExercise}
-            otherStates={props.otherStates}
-            lastSet={props.lastWarmupSets?.[i]}
-            subscription={props.subscription}
-            lbSets={props.lbWarmupSets}
-            lbSet={lbWarmupSetByIndex[i]}
-            set={set}
-            entryIndex={props.entryIndex}
-            isNext={nextSetIndex === i}
-            isExpanded={expanded?.mode === "warmup" && expanded.setIndex === i}
-            onToggleExpand={expansion?.onToggle}
-            onCompleteExpansion={expansion?.onComplete}
-            previousLines={expanded?.mode === "warmup" && expanded.setIndex === i ? previousLines : undefined}
-            onMenuOpenChange={expansion?.onMenuOpenChange}
-            setIndex={i}
-            columnWidths={columnWidths}
-            settings={props.settings}
-            dispatch={props.dispatch}
-          />
-        ))}
-        {sets.map((set, i) => (
-          <WorkoutExerciseSet
-            key={`workout-${set.id}-${i}`}
-            isPlayground={props.isPlayground}
-            isCurrentProgress={props.isCurrentProgress}
-            type="workout"
-            footer={deviation?.setIndex === i ? deviationLine : undefined}
-            isExpanded={expanded?.mode === "workout" && expanded.setIndex === i}
-            onToggleExpand={expansion?.onToggle}
-            onCompleteExpansion={expansion?.onComplete}
-            previousLines={expanded?.mode === "workout" && expanded.setIndex === i ? previousLines : undefined}
-            onMenuOpenChange={expansion?.onMenuOpenChange}
-            isNext={nextSetIndex - warmupSets.length === i}
-            programExercise={props.programExercise}
-            day={props.day}
-            otherStates={props.otherStates}
-            exerciseType={props.exerciseType}
-            lastSet={props.lastSets?.[i]}
-            subscription={props.subscription}
-            lbSets={props.lbSets}
-            lbSet={lbSetByIndex[i]}
-            set={set}
-            entryIndex={props.entryIndex}
-            setIndex={i}
-            columnWidths={columnWidths}
-            settings={props.settings}
-            dispatch={props.dispatch}
-          />
-        ))}
+        <LayoutAnimationConfig skipEntering>
+          {warmupSets.map((set, i) => (
+            <WorkoutExerciseSet
+              isCurrentProgress={props.isCurrentProgress}
+              isPlayground={props.isPlayground}
+              type="warmup"
+              key={`warmup-${set.id}`}
+              day={props.day}
+              exerciseType={props.exerciseType}
+              programExercise={props.programExercise}
+              otherStates={props.otherStates}
+              lastSet={props.lastWarmupSets?.[i]}
+              subscription={props.subscription}
+              lbSets={props.lbWarmupSets}
+              lbSet={lbWarmupSetByIndex[i]}
+              set={set}
+              entryIndex={props.entryIndex}
+              isNext={nextSetIndex === i}
+              isExpanded={expanded?.mode === "warmup" && expanded.setIndex === i}
+              onToggleExpand={expansion?.onToggle}
+              onCompleteExpansion={expansion?.onComplete}
+              previousLines={expanded?.mode === "warmup" && expanded.setIndex === i ? previousLines : undefined}
+              onMenuOpenChange={expansion?.onMenuOpenChange}
+              setIndex={i}
+              columnWidths={columnWidths}
+              settings={props.settings}
+              dispatch={props.dispatch}
+            />
+          ))}
+          {sets.map((set, i) => (
+            <WorkoutExerciseSet
+              key={`workout-${set.id}`}
+              isPlayground={props.isPlayground}
+              isCurrentProgress={props.isCurrentProgress}
+              type="workout"
+              footer={deviation?.setIndex === i ? deviationLine : undefined}
+              isExpanded={expanded?.mode === "workout" && expanded.setIndex === i}
+              onToggleExpand={expansion?.onToggle}
+              onCompleteExpansion={expansion?.onComplete}
+              previousLines={expanded?.mode === "workout" && expanded.setIndex === i ? previousLines : undefined}
+              onMenuOpenChange={expansion?.onMenuOpenChange}
+              isNext={nextSetIndex - warmupSets.length === i}
+              programExercise={props.programExercise}
+              day={props.day}
+              otherStates={props.otherStates}
+              exerciseType={props.exerciseType}
+              lastSet={props.lastSets?.[i]}
+              subscription={props.subscription}
+              lbSets={props.lbSets}
+              lbSet={lbSetByIndex[i]}
+              set={set}
+              entryIndex={props.entryIndex}
+              setIndex={i}
+              columnWidths={columnWidths}
+              settings={props.settings}
+              dispatch={props.dispatch}
+            />
+          ))}
+        </LayoutAnimationConfig>
       </View>
-      <Animated.View layout={WorkoutLayoutTransition}>
+      <Animated.View layout={MotionPresets_layout}>
         {showExpandHint && (
           <Text className="px-4 pt-1 text-xs text-text-secondary" testID="workout-expand-hint">
             Tap a set to expand or collapse it
@@ -364,26 +367,28 @@ function WorkoutExerciseAllSetsInner(props: IWorkoutExerciseAllSets): JSX.Elemen
 
         <View className="flex-row gap-2 px-4 mt-1 mb-2">
           <View className="flex-1">
-            <Pressable
+            <FeedbackPressable
+              kind="dim"
               className={`${buttonBgColor} w-full py-2 rounded-md flex-row items-center justify-center`}
-              data-testid="add-warmup-set"
               testID="add-warmup-set"
+              accessibilityLabel="Add Warmup Set"
               onPress={onAddWarmupSet}
             >
               <IconPlus2 size={10} color={Tailwind_colors().blue[400]} />
               <Text className="ml-2 text-xs font-semibold text-text-link">Add Warmup Set</Text>
-            </Pressable>
+            </FeedbackPressable>
           </View>
           <View className="flex-1">
-            <Pressable
+            <FeedbackPressable
+              kind="dim"
               className={`${buttonBgColor} w-full py-2 rounded-md flex-row items-center justify-center`}
-              data-testid="add-workout-set"
               testID="add-workout-set"
+              accessibilityLabel="Add Set"
               onPress={onAddSet}
             >
               <IconPlus2 size={10} color={Tailwind_colors().blue[400]} />
               <Text className="ml-2 text-xs font-semibold text-text-link">Add Set</Text>
-            </Pressable>
+            </FeedbackPressable>
           </View>
         </View>
       </Animated.View>

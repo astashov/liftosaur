@@ -1,5 +1,6 @@
 import { JSX } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { MenuItemEditable } from "./menuItemEditable";
 import { IExercise, Exercise_onerm } from "../models/exercise";
@@ -48,17 +49,18 @@ export function ExerciseRM(props: IExerciseRMProps): JSX.Element {
         after={
           <>
             <Text className="ml-1 mr-2 font-normal text-text-secondary">{rm.unit}</Text>
-            <Pressable
-              className="px-2"
-              data-testid="onerm-calculator"
+            <ButtonIcon
+              name="onerm-calculator"
               testID="onerm-calculator"
+              accessibilityLabel="Calculator"
+              className="px-2"
               style={{ marginRight: -4 }}
               onPress={() => {
                 openCalculator({ unit: props.settings.units });
               }}
             >
               <IconCalculator size={16} />
-            </Pressable>
+            </ButtonIcon>
           </>
         }
       />

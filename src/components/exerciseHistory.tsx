@@ -1,9 +1,9 @@
 import { JSX, memo, useCallback, useMemo, useState } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { usePerfWhyRender } from "../utils/usePerfWhyRender";
 import { useTrackClick } from "../utils/clickTracking";
 import { View } from "react-native";
 import { Text } from "./primitives/text";
-import { Pressable } from "react-native";
 import { IDispatch } from "../ducks/types";
 import { IExerciseType, IHistoryRecord, ISettings, IUnit } from "../types";
 import { Weight_print, Weight_is, Weight_isPct, Weight_display, Weight_multiply } from "../models/weight";
@@ -113,15 +113,16 @@ export const ExerciseHistory = memo((props: IExerciseHistoryProps): JSX.Element 
         topPadding={true}
         name={headerName}
         rightAddOn={
-          <Pressable
-            className="p-2"
-            data-testid="exercise-stats-history-filter"
+          <ButtonIcon
+            name="exercise-stats-history-filter"
             testID="exercise-stats-history-filter"
+            accessibilityLabel="Filter"
+            className="p-2"
             style={{ marginRight: -8, marginTop: -8 }}
             onPress={onToggleFilters}
           >
             <IconFilter />
-          </Pressable>
+          </ButtonIcon>
         }
       />
       {showFilters && (

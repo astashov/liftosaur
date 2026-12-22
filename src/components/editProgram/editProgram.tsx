@@ -1,4 +1,5 @@
 import { JSX, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { View, LayoutChangeEvent } from "react-native";
 import { useRemScale } from "../../utils/useRem";
 import { Pressable } from "../primitives/pressable";
@@ -232,8 +233,11 @@ export const EditProgramNavbar = memo(function EditProgramNavbar(props: IEditPro
     <View className="py-2 pl-2 pr-4 border-b bg-background-default border-background-subtle" style={{ zIndex: 25 }}>
       <View className="flex-row items-center justify-between" onLayout={onRowLayout}>
         <View className="flex-row items-center" onLayout={onGroupLayout(0)}>
-          <Pressable
-            className="py-2 nm-program-undo"
+          <ButtonIcon
+            name="program-undo"
+            isSticky={true}
+            accessibilityLabel="Undo"
+            className="py-2"
             style={{ paddingHorizontal: padding }}
             disabled={!canUndo(props.state)}
             onPress={() => undo(props.plannerDispatch, props.state)}
@@ -243,9 +247,12 @@ export const EditProgramNavbar = memo(function EditProgramNavbar(props: IEditPro
               height={20}
               color={!canUndo(props.state) ? Tailwind_semantic().icon.light : Tailwind_semantic().icon.neutral}
             />
-          </Pressable>
-          <Pressable
-            className="py-2 nm-program-redo"
+          </ButtonIcon>
+          <ButtonIcon
+            name="program-redo"
+            isSticky={true}
+            accessibilityLabel="Redo"
+            className="py-2"
             style={{ paddingHorizontal: padding }}
             disabled={!canRedo(props.state)}
             onPress={() => redo(props.plannerDispatch, props.state)}
@@ -257,7 +264,7 @@ export const EditProgramNavbar = memo(function EditProgramNavbar(props: IEditPro
                 color={!canRedo(props.state) ? Tailwind_semantic().icon.light : Tailwind_semantic().icon.neutral}
               />
             </View>
-          </Pressable>
+          </ButtonIcon>
         </View>
         <View className="flex-row items-center" onLayout={onGroupLayout(1)}>
           <EditProgramModeSwitchButton
@@ -310,7 +317,7 @@ export const EditProgramNavbar = memo(function EditProgramNavbar(props: IEditPro
         </View>
         <View className="flex-row items-center" onLayout={onGroupLayout(2)}>
           <Button
-            sticky
+            isSticky={true}
             className="ls-program-save"
             disabled={!isValid}
             name="save-program"

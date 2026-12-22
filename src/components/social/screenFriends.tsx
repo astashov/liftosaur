@@ -1,4 +1,5 @@
 import { JSX, ReactNode, useCallback, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import { Pressable, View } from "react-native";
 import { Text } from "../primitives/text";
@@ -67,9 +68,10 @@ function PersonRow(props: {
 function RemoveRequestButton(props: { requestId: string; testID: string; dispatch: IDispatch }): JSX.Element {
   const [isRemoving, setIsRemoving] = useState(false);
   return (
-    <Pressable
+    <ButtonIcon
+      name="friends-remove-request"
       testID={props.testID}
-      data-testid={props.testID}
+      accessibilityLabel="Remove"
       className="p-2 border rounded-lg border-border-neutral"
       disabled={isRemoving}
       onPress={async () => {
@@ -82,7 +84,7 @@ function RemoveRequestButton(props: { requestId: string; testID: string; dispatc
       }}
     >
       {isRemoving ? <IconSpinner width={16} height={16} /> : <IconClose size={16} />}
-    </Pressable>
+    </ButtonIcon>
   );
 }
 

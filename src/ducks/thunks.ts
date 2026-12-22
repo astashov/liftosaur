@@ -28,6 +28,7 @@ import {
   Program_exportProgramToLink,
 } from "../models/program";
 import { getGoogleAccessToken } from "../utils/googleAccessToken";
+import { Haptics_play } from "../utils/haptics";
 import { SignIn_google, SignIn_apple, SignOut_google } from "../utils/signIn";
 import { Platform } from "react-native";
 import { SocialThunks_applyInbound } from "./socialThunks";
@@ -1688,6 +1689,7 @@ export function Thunk_finishProgramDay(args: {
     if (isCurrent) {
       dispatch(Thunk_postevent("finish-workout", { workout: JSON.stringify(progress) }));
       env.workout.finishWorkout();
+      Haptics_play("success");
     }
     const { navigateTo, goBack } = await getNavigationService();
     // Navigate before dispatch so the progress screen unmounts before

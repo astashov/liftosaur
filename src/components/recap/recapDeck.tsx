@@ -1,4 +1,5 @@
 import { ComponentType, JSX, useEffect, useReducer, useRef, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import {
   ActivityIndicator,
   AppState,
@@ -157,23 +158,27 @@ export function RecapDeck(props: IRecapDeckProps): JSX.Element {
         ))}
       </View>
       {Video != null && (
-        <Pressable
+        <ButtonIcon
+          name="recap-music"
           testID="recap-music"
+          accessibilityLabel="Sound"
           className="absolute p-2"
           style={{ top: insets.top + 16, left: 12, opacity: playback.musicOn ? 1 : 0.4 }}
           onPress={() => dispatchPlayback({ type: "toggleMusic" })}
         >
           <IconSpeaker color={control} />
-        </Pressable>
+        </ButtonIcon>
       )}
-      <Pressable
+      <ButtonIcon
+        name="recap-close"
         testID="recap-close"
+        accessibilityLabel="Close"
         className="absolute p-2"
         style={{ top: insets.top + 16, right: 12 }}
         onPress={props.onClose}
       >
         <IconClose color={control} />
-      </Pressable>
+      </ButtonIcon>
       {props.views[index]?.noShare !== true && (
         <Pressable
           testID="recap-share"

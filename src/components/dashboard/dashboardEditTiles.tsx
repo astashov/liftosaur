@@ -1,4 +1,5 @@
 import { JSX, memo, useCallback } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { LayoutChangeEvent, Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Text } from "../primitives/text";
@@ -145,14 +146,16 @@ export const DashboardEditSlot = memo(function DashboardEditSlot(props: IDashboa
             },
           ]}
           renderTrigger={(open) => (
-            <Pressable
+            <ButtonIcon
+              name="dashboard-edit-tiles-kebab"
               testID={`dashboard-edit-menu-${slot.id}`}
+              accessibilityLabel="More options"
               className="items-center justify-center w-8 h-8 border rounded-full bg-background-default border-border-neutral"
               hitSlop={8}
               onPress={open}
             >
               <IconKebab />
-            </Pressable>
+            </ButtonIcon>
           )}
         />
       </View>

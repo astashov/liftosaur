@@ -1,5 +1,6 @@
 import { JSX, memo } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View } from "react-native";
 import { Text } from "../primitives/text";
 import { ExerciseImage } from "../exerciseImage";
 import { SimpleMarkdown } from "../simpleMarkdown";
@@ -271,9 +272,10 @@ function PlaygroundExerciseTopBar(props: IPlaygroundExerciseTopBarProps): JSX.El
     >
       <View className="flex-row items-center gap-2">
         {!props.isReadOnly && (
-          <Pressable
-            data-testid="program-preview-edit-exercise"
+          <ButtonIcon
+            name="program-preview-edit-exercise"
             testID="program-preview-edit-exercise"
+            accessibilityLabel="Edit"
             onPress={() => {
               props.dispatch({
                 type: "UpdateProgress",
@@ -295,12 +297,13 @@ function PlaygroundExerciseTopBar(props: IPlaygroundExerciseTopBarProps): JSX.El
             }}
           >
             <IconEditSquare color={Tailwind_semantic().icon.neutralsubtle} />
-          </Pressable>
+          </ButtonIcon>
         )}
         {props.isPlayground && (
-          <Pressable
-            data-testid="program-preview-complete-exercise"
+          <ButtonIcon
+            name="program-preview-complete-exercise"
             testID="program-preview-complete-exercise"
+            accessibilityLabel="Select"
             onPress={() => {
               props.dispatch({
                 type: "UpdateProgress",
@@ -335,7 +338,7 @@ function PlaygroundExerciseTopBar(props: IPlaygroundExerciseTopBarProps): JSX.El
             }}
           >
             <IconCheckCircle isChecked={true} color={Reps_isCompleted(props.entry.sets) ? "#38A169" : "#BAC4CD"} />
-          </Pressable>
+          </ButtonIcon>
         )}
       </View>
     </View>

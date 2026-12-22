@@ -1,4 +1,5 @@
 import { JSX, useEffect, useRef, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
@@ -116,17 +117,18 @@ function AddReactionButton(props: {
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.value}deg` }] }));
   return (
     <Animated.View layout={pillLayout}>
-      <Pressable
+      <ButtonIcon
+        name="reaction-bar-plus2"
         testID={props.testId}
-        data-testid={props.testId}
-        onPress={props.onPress}
+        accessibilityLabel="Add"
         className={addButtonClassName(props.tone)}
         style={{ width: pillHeight, height: pillHeight }}
+        onPress={props.onPress}
       >
         <Animated.View style={iconStyle}>
           <IconPlus2 size={14} />
         </Animated.View>
-      </Pressable>
+      </ButtonIcon>
     </Animated.View>
   );
 }

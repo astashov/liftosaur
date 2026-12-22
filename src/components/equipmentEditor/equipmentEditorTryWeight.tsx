@@ -11,7 +11,7 @@ import {
   EquipmentTryWeight_step,
   EquipmentTryWeight_view,
 } from "../../models/equipmentTryWeight";
-import { ExactLoadHaptic_play } from "../../utils/exactLoadHaptic";
+import { Haptics_play } from "../../utils/haptics";
 import { EquipmentLoadPicture } from "../equipmentLoadPicture";
 
 interface IProps {
@@ -29,7 +29,7 @@ export function EquipmentEditorTryWeight(props: IProps): JSX.Element {
   useEffect(() => {
     const change = EquipmentTryWeight_exactChanged(wasExactRef.current, isExact);
     if (change.shouldPlayHaptic) {
-      ExactLoadHaptic_play();
+      Haptics_play("light");
     }
     wasExactRef.current = change.wasExact;
   }, [isExact]);

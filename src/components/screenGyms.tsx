@@ -1,5 +1,6 @@
 import { JSX } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { IEquipment, IGym, ISettings } from "../types";
@@ -46,9 +47,10 @@ export function ScreenGyms(props: IProps): JSX.Element {
             }
             value={
               <View className="flex-row">
-                <Pressable
+                <ButtonIcon
+                  name="edit-gym"
                   testID="edit-gym"
-                  data-testid="edit-gym"
+                  accessibilityLabel="Edit"
                   className="px-2"
                   onPress={() => {
                     updateState(props.dispatch, [lb<IState>().p("selectedGymId").record(gym.id)], "Select gym to edit");
@@ -56,8 +58,10 @@ export function ScreenGyms(props: IProps): JSX.Element {
                   }}
                 >
                   <IconEditSquare />
-                </Pressable>
-                <Pressable
+                </ButtonIcon>
+                <ButtonIcon
+                  name="screen-gyms-duplicate2"
+                  accessibilityLabel="Duplicate"
                   className="px-2"
                   onPress={() => {
                     updateState(
@@ -82,11 +86,12 @@ export function ScreenGyms(props: IProps): JSX.Element {
                   }}
                 >
                   <IconDuplicate2 />
-                </Pressable>
+                </ButtonIcon>
                 {props.settings.gyms.length > 1 && (
-                  <Pressable
+                  <ButtonIcon
+                    name="screen-gyms-trash"
                     testID={`menu-item-delete-${StringUtils_dashcase(gym.name)}`}
-                    data-testid={`menu-item-delete-${StringUtils_dashcase(gym.name)}`}
+                    accessibilityLabel="Delete"
                     className="px-2"
                     onPress={async () => {
                       if (await Dialog_confirm("Are you sure you want to delete this gym?")) {
@@ -111,7 +116,7 @@ export function ScreenGyms(props: IProps): JSX.Element {
                     }}
                   >
                     <IconTrash />
-                  </Pressable>
+                  </ButtonIcon>
                 )}
               </View>
             }

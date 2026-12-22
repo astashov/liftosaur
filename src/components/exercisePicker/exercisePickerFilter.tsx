@@ -1,4 +1,5 @@
 import { JSX, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { View, Pressable, ScrollView } from "react-native";
 import { Text } from "../primitives/text";
 import {
@@ -88,11 +89,12 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
   return (
     <View className="flex-1 pb-4" style={{ marginTop: -12 }}>
       <View className="flex-row items-center py-4 mt-2">
-        <Pressable
+        <ButtonIcon
+          name="navbar-back"
+          testID="navbar-back"
+          accessibilityLabel="Back"
           className="px-4 py-2"
           hitSlop={12}
-          data-testid="navbar-back"
-          testID="navbar-back"
           onPress={() => {
             props.dispatch(
               lb<IExercisePickerState>()
@@ -103,7 +105,7 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
           }}
         >
           <IconBack />
-        </Pressable>
+        </ButtonIcon>
         <Text className="flex-1 pr-12 font-bold text-center">Filter and sort</Text>
       </View>
       <ScrollView className="flex-1">

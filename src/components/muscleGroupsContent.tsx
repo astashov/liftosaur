@@ -1,5 +1,6 @@
 import { JSX, Fragment, useState } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, Platform } from "react-native";
 import { Text } from "./primitives/text";
 import {
   Muscle_getAvailableMuscleGroups,
@@ -83,10 +84,11 @@ export function MuscleGroupsContent(props: IProps): JSX.Element {
                 </Text>
               </View>
               <View className="flex-row">
-                <Pressable
-                  className="p-2"
+                <ButtonIcon
+                  name="muscle-groups-content-edit2"
                   testID={`edit-muscle-group-${muscleGroupSlug}`}
-                  data-testid={`edit-muscle-group-${muscleGroupSlug}`}
+                  accessibilityLabel="Edit"
+                  className="p-2"
                   onPress={() => {
                     if (props.useInlineModals) {
                       setShowMusclePicker(muscleGroup);
@@ -98,17 +100,18 @@ export function MuscleGroupsContent(props: IProps): JSX.Element {
                   }}
                 >
                   <IconEdit2 />
-                </Pressable>
-                <Pressable
-                  className="p-2"
+                </ButtonIcon>
+                <ButtonIcon
+                  name="muscle-groups-content-eye-closed"
                   testID={`delete-muscle-group-${muscleGroupSlug}`}
-                  data-testid={`delete-muscle-group-${muscleGroupSlug}`}
+                  accessibilityLabel={isBuiltin ? "Hide" : "Delete"}
+                  className="p-2"
                   onPress={() => {
                     props.onDelete(muscleGroup);
                   }}
                 >
                   {isBuiltin ? <IconEyeClosed /> : <IconTrash />}
-                </Pressable>
+                </ButtonIcon>
               </View>
             </View>
           </MenuItemWrapper>

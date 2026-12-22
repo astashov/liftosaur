@@ -2,6 +2,8 @@ import { JSX, Fragment, memo, useCallback, useEffect, useMemo, useRef, useState 
 import { useRemScale } from "../../utils/useRem";
 import { FitText_fontSize } from "../../utils/fitText";
 import { View, Pressable, Platform, Keyboard } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { FeedbackPressable } from "../primitives/feedbackPressable";
 import { TextInput } from "../primitives/textInput";
 import Animated, {
   useSharedValue,
@@ -664,17 +666,32 @@ export function ExercisePickerMain(props: IProps): JSX.Element {
           return (
             <SheetDragHandle>
               <View className="flex-row items-center gap-2 px-2 py-1" onLayout={onTitleLayout}>
-                <Pressable className="px-2" onPress={onSettingsPress}>
+                <ButtonIcon
+                  name="exercise-picker-filter"
+                  accessibilityLabel="Filter"
+                  className="px-2"
+                  onPress={onSettingsPress}
+                >
                   <IconFilter />
-                </Pressable>
+                </ButtonIcon>
                 <Text className="flex-1 py-2 font-bold text-center">{title}</Text>
                 <View className="flex-row items-center gap-1">
-                  <Pressable className="px-2" onPress={onToggleMuscles}>
+                  <ButtonIcon
+                    name="exercise-picker-muscles"
+                    accessibilityLabel="Show muscles"
+                    className="px-2"
+                    onPress={onToggleMuscles}
+                  >
                     <IconMuscles2 color={Tailwind_semantic().icon.purple} isSelected={showMuscles} />
-                  </Pressable>
-                  <Pressable className="px-2" onPress={onToggleStarred}>
+                  </ButtonIcon>
+                  <ButtonIcon
+                    name="exercise-picker-starred"
+                    accessibilityLabel="Show starred"
+                    className="px-2"
+                    onPress={onToggleStarred}
+                  >
                     <IconStar isSelected={isStarred} color={Tailwind_semantic().icon.purple} />
-                  </Pressable>
+                  </ButtonIcon>
                 </View>
               </View>
             </SheetDragHandle>
@@ -1030,10 +1047,12 @@ const TabsRow = memo(function TabsRow(props: ITabsRowProps): JSX.Element {
             className="items-center border-b border-border-neutral"
             style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}
           >
-            <Pressable
+            <FeedbackPressable
+              kind="dim"
+              accessibilityRole="tab"
+              isSelected={isSelected}
               className="px-2 pt-2 pb-1"
               style={isSelected ? { borderBottomWidth: 2, borderBottomColor: activeColor } : undefined}
-              data-testid={nameClass}
               testID={nameClass}
               onPress={() => onTabChange(tab.index)}
             >
@@ -1044,7 +1063,7 @@ const TabsRow = memo(function TabsRow(props: ITabsRowProps): JSX.Element {
               >
                 {tab.label}
               </Text>
-            </Pressable>
+            </FeedbackPressable>
           </View>
         );
       })}
@@ -1379,9 +1398,15 @@ const ProgramExerciseRow = memo(function ProgramExerciseRow(props: IProgramExerc
         <Pressable className="flex-row" disabled={isItemDisabled} onPress={choose}>
           {dayContent}
         </Pressable>
-        <Pressable className="items-center justify-center p-2" disabled={isItemDisabled} onPress={choose}>
+        <ButtonIcon
+          name="exercise-picker-main-check-circle"
+          accessibilityLabel="Select"
+          className="items-center justify-center p-2"
+          disabled={isItemDisabled}
+          onPress={choose}
+        >
           <IconCheckCircle isChecked={isSelected} />
-        </Pressable>
+        </ButtonIcon>
       </View>
     );
   }

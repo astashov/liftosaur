@@ -2,7 +2,7 @@ import { JSX, MutableRefObject, useCallback, useContext, useEffect, useMemo, use
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { Gesture } from "react-native-gesture-handler";
-import ReactNativeHapticFeedback from "react-native-haptic-feedback";
+import { Haptics_play } from "../utils/haptics";
 import { PlannerCodeBlock } from "../pages/planner/components/plannerCodeBlock";
 import { NavScreenScrollContext } from "../navigation/NavScreenScrollContext";
 import { Tailwind_semantic } from "../utils/tailwindConfig";
@@ -17,7 +17,6 @@ import {
   LiftoEditorParseCache,
 } from "./primitives/liftoEditorBrain";
 
-const HAPTIC_OPTIONS = { enableVibrateFallback: false, ignoreAndroidSystemSettings: false };
 // Long enough that a scroll flick or a token tap never lifts an exercise by accident, short
 // enough that a deliberate press-and-hold doesn't feel unresponsive.
 const dragActivationMs = 280;
@@ -172,7 +171,7 @@ export function useLiftoEditorReorder(options: ILiftoEditorReorderOptions): ILif
     if (target !== state.targetIndex) {
       dragRef.current = { ...state, targetIndex: target };
       setDrag(dragRef.current);
-      ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
+      Haptics_play("light");
     }
   }, [ghostTop, scrollY]);
 
@@ -245,7 +244,7 @@ export function useLiftoEditorReorder(options: ILiftoEditorReorderOptions): ILif
         };
       });
       startAutoScroll();
-      ReactNativeHapticFeedback.trigger("impactMedium", HAPTIC_OPTIONS);
+      Haptics_play("medium");
     },
     [ghostTop, scrollCtx, scrollY, startAutoScroll]
   );
@@ -269,7 +268,7 @@ export function useLiftoEditorReorder(options: ILiftoEditorReorderOptions): ILif
       }
       onBeforeReorderRef.current();
       handleRef?.current?.replaceRange(edit.start, edit.end, edit.text);
-      ReactNativeHapticFeedback.trigger("impactMedium", HAPTIC_OPTIONS);
+      Haptics_play("medium");
     },
     [handleRef, stopAutoScroll]
   );

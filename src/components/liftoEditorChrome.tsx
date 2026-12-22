@@ -1,4 +1,5 @@
 import { JSX, useEffect, useRef, useState } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { lb } from "lens-shmens";
@@ -155,8 +156,10 @@ export function LiftoEditorPillRail(props: {
           right-edge affordances share a vertical axis despite differing icon widths. */}
       <View className="flex-row items-center border-l border-border-neutral">
         {props.onPreview != null ? (
-          <Pressable
+          <ButtonIcon
+            name="editor-preview-toggle"
             testID="editor-preview-toggle"
+            accessibilityLabel="Preview"
             className="items-center w-scaled-10 py-2"
             hitSlop={{ top: 8, right: 4, bottom: 8, left: 4 }}
             onPress={props.onPreview}
@@ -165,7 +168,7 @@ export function LiftoEditorPillRail(props: {
               size={18 * iconScale}
               color={props.isPreviewing ? Tailwind_semantic().text.purple : undefined}
             />
-          </Pressable>
+          </ButtonIcon>
         ) : null}
         {controller.canRemove && (props.canRemove ?? true) && (controller.context?.levels ?? []).length > 0 ? (
           <Pressable
@@ -265,14 +268,16 @@ export function LiftoEditorSuggestBar(props: {
           second bar between this one and the keyboard. Full-height divider, so it reads as part
           of the card's edge rather than a floating tick next to the last chip. */}
       <View className="flex-row items-center self-stretch border-l border-border-neutral">
-        <Pressable
+        <ButtonIcon
+          name="editor-suggestions-hide-keyboard"
           testID="editor-suggestions-hide-keyboard"
+          accessibilityLabel="Hide keyboard"
           className="items-center justify-center w-scaled-10 self-stretch"
           hitSlop={{ top: 8, right: 8, bottom: 8, left: 4 }}
           onPress={controller.hideKeyboard}
         >
           <IconArrowDown2 width={13 * iconScale} height={8 * iconScale} />
-        </Pressable>
+        </ButtonIcon>
       </View>
     </View>
   );
@@ -344,14 +349,16 @@ export function LiftoEditorHintBar(props: { hint: ILiftoEditorHint; onDismiss: (
           </Text>
         </Animated.View>
       </Animated.View>
-      <Pressable
+      <ButtonIcon
+        name="lifto-editor-close"
+        accessibilityLabel="Close"
         className="items-center w-scaled-10 py-2"
         style={{ position: "absolute", top: 0, right: 0 }}
         hitSlop={{ top: 8, right: 8, bottom: 8, left: 4 }}
         onPress={props.onDismiss}
       >
         <IconCloseCircleOutline size={20 * iconScale} />
-      </Pressable>
+      </ButtonIcon>
     </Pressable>
   );
 }

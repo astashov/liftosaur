@@ -1,6 +1,7 @@
 import type { JSX } from "react";
-import { View, Pressable } from "react-native";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 
 interface IProps {
   title: string;
@@ -14,9 +15,10 @@ interface IProps {
 
 export function BottomSheetItem(props: IProps): JSX.Element {
   return (
-    <Pressable
-      data-testid={`bottom-sheet-${props.name}`}
+    <FeedbackPressable
+      kind="dim"
       testID={`bottom-sheet-${props.name}`}
+      accessibilityLabel={props.title}
       className={`${!props.isFirst ? "mt-4 border-t border-border-neutral" : ""} ${props.className ?? ""}`}
       onPress={props.onClick}
     >
@@ -31,6 +33,6 @@ export function BottomSheetItem(props: IProps): JSX.Element {
           <View className="pt-2">{props.description}</View>
         )
       ) : null}
-    </Pressable>
+    </FeedbackPressable>
   );
 }

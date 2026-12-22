@@ -1,4 +1,5 @@
 import { JSX, useEffect } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable, Platform, Image, AppState } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./primitives/text";
@@ -310,15 +311,16 @@ function SubscriptionHero(): JSX.Element {
   const insets = useSafeAreaInsets();
   return (
     <View className="bg-background-cardpurple w-full" style={{ paddingTop: insets.top, height: 280 }}>
-      <Pressable
+      <ButtonIcon
+        name="subscription-close"
+        testID="subscription-close"
+        accessibilityLabel="Close"
         className="absolute z-10 p-2"
         style={{ top: insets.top + 4, right: 8 }}
-        data-testid="subscription-close"
-        testID="subscription-close"
         onPress={() => goBack()}
       >
         <IconClose size={20} color={Tailwind_semantic().icon.neutral} />
-      </Pressable>
+      </ButtonIcon>
       <Image
         className="absolute bottom-4 left-4"
         source={{ uri: ImagePreloader_uri("/images/subscriptionhero.png") }}

@@ -22,6 +22,7 @@ import {
 import { IconArrowRight } from "./icons/iconArrowRight";
 import { ActionSheet_show } from "../utils/actionSheet";
 import { LinkButton } from "./linkButton";
+import { ButtonIcon } from "./buttonIcon";
 import { ProgramExercise_doesUse1RM } from "../models/programExercise";
 import { Weight_print } from "../models/weight";
 import { Markdown } from "./markdown";
@@ -347,7 +348,6 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
   }, [dispatch, subscription, currentEquipmentName, trackClick, helps]);
 
   const onKebabPress = useCallback((): void => {
-    trackClick("workout-exercise-kebab");
     if (Platform.OS === "web") {
       setIsKebabMenuOpen(true);
       return;
@@ -365,7 +365,7 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
         }
       }
     );
-  }, [kebabActions, runKebabAction, trackClick]);
+  }, [kebabActions, runKebabAction]);
 
   const titleRef = useRef<View>(null);
   const { onTitleLayout: onTitleLayoutProp } = props;
@@ -470,16 +470,17 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
             )}
           </View>
           <View className="relative">
-            <Pressable
-              data-testid="exercise-options"
+            <ButtonIcon
+              name="workout-exercise-kebab"
               testID="exercise-options"
+              accessibilityLabel="Exercise options"
               className="p-4"
               style={{ marginRight: -12 }}
               onPress={onKebabPress}
               hitSlop={16}
             >
               <IconCog2 />
-            </Pressable>
+            </ButtonIcon>
             {Platform.OS === "web" && isKebabMenuOpen && (
               <DropdownMenu rightOffset="2rem" onClose={onCloseKebabMenu} maxWidth="20rem">
                 {programExercise && programExerciseId && (

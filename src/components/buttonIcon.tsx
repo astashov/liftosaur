@@ -1,31 +1,40 @@
 import { JSX, ReactNode } from "react";
-import { GestureResponderEvent, Pressable } from "react-native";
+import { Insets, StyleProp, ViewStyle } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { useTrackClick } from "../utils/clickTracking";
 
 interface IButtonIconProps {
   name: string;
-  onClick?: (e: GestureResponderEvent) => void;
-  onPress?: (e: GestureResponderEvent) => void;
+  onPress?: () => void;
   className?: string;
-  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
   testID?: string;
+  hitSlop?: number | Insets;
+  accessibilityLabel?: string;
+  disabled?: boolean;
+  isSticky?: boolean;
+  children?: ReactNode;
 }
 
 export function ButtonIcon(props: IButtonIconProps): JSX.Element {
   const trackClick = useTrackClick();
-  const userOnPress = props.onPress ?? props.onClick;
-  const onPress = (e: GestureResponderEvent): void => {
+  const onPress = (): void => {
     trackClick(props.name, props.className);
-    userOnPress?.(e);
+    props.onPress?.();
   };
   return (
-    <Pressable
+    <FeedbackPressable
+      kind="icon"
       testID={props.testID ?? `nm-${props.name}`}
-      data-testid={props.testID}
-      className={`${props.className || ""} nm-${props.name} min-h-scaled-8 w-scaled-8 h-scaled-8 items-center justify-center bg-background-cardpurple border-border-cardpurple border rounded-lg`}
+      className={`nm-${props.name} items-center justify-center ${props.className ?? ""}`}
+      style={props.style}
       onPress={onPress}
+      hitSlop={props.hitSlop}
+      accessibilityLabel={props.accessibilityLabel ?? props.name}
+      disabled={props.disabled}
+      isSticky={props.isSticky}
     >
       {props.children}
-    </Pressable>
+    </FeedbackPressable>
   );
 }

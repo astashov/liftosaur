@@ -1,5 +1,6 @@
 import { JSX, useRef, useState } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { Switch } from "./primitives/switch";
 import { BottomSheet } from "./bottomSheet";
@@ -225,7 +226,9 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                   }}
                 />
               </View>
-              <Pressable
+              <ButtonIcon
+                name="bottom-sheet-edit-target-trash"
+                accessibilityLabel="Delete"
                 className="p-2"
                 style={{ marginRight: -8 }}
                 onPress={() => {
@@ -238,7 +241,7 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                 }}
               >
                 <IconTrash width={15} height={20} />
-              </Pressable>
+              </ButtonIcon>
             </View>
           </View>
         </MenuItemWrapper>
@@ -308,7 +311,9 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                 />
                 <Text className="ml-1 text-xs text-text-secondary">s</Text>
               </View>
-              <Pressable
+              <ButtonIcon
+                name="bottom-sheet-edit-target-trash-2"
+                accessibilityLabel="Delete"
                 className="p-2"
                 style={{ marginRight: -8 }}
                 onPress={() => {
@@ -321,7 +326,7 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                 }}
               >
                 <IconTrash width={15} height={20} />
-              </Pressable>
+              </ButtonIcon>
             </View>
           </View>
         </MenuItemWrapper>
@@ -370,7 +375,9 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                 />
                 <Text className="ml-1 text-xs text-text-secondary">s</Text>
               </View>
-              <Pressable
+              <ButtonIcon
+                name="bottom-sheet-edit-target-trash-3"
+                accessibilityLabel="Delete"
                 className="p-2"
                 style={{ marginRight: -8 }}
                 onPress={() => {
@@ -379,7 +386,7 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                 }}
               >
                 <IconTrash width={15} height={20} />
-              </Pressable>
+              </ButtonIcon>
             </View>
           </View>
         </MenuItemWrapper>

@@ -1,5 +1,6 @@
 import { JSX, memo } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View } from "react-native";
 import { Text } from "../primitives/text";
 import { IPlannerState } from "../../pages/planner/models/types";
 import { ILensDispatch } from "../../utils/useLensReducer";
@@ -73,9 +74,10 @@ export const EditProgramUiWeekView = memo(function EditProgramUiWeekView(props: 
         </View>
         <View className="flex-row items-center">
           <View>
-            <Pressable
-              data-testid="editor-v2-week-muscles"
+            <ButtonIcon
+              name="editor-v2-week-muscles"
               testID="editor-v2-week-muscles"
+              accessibilityLabel="Muscles"
               className="px-2"
               onPress={() => {
                 props.plannerDispatch(
@@ -86,7 +88,7 @@ export const EditProgramUiWeekView = memo(function EditProgramUiWeekView(props: 
               }}
             >
               <IconMusclesW size={20} />
-            </Pressable>
+            </ButtonIcon>
           </View>
         </View>
       </View>

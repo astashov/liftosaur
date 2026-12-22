@@ -3,12 +3,11 @@ import { useContext } from "react";
 import { View, Pressable } from "react-native";
 import { WorkoutTabStopContext } from "./workoutTabStopContext";
 import { Text } from "./primitives/text";
-import { IconCheckCircle } from "./icons/iconCheckCircle";
-import { IconPlayCircle } from "./icons/iconPlayCircle";
+import { WorkoutSetCheckButton } from "./workoutSetCheckButton";
 import { Tailwind_semantic } from "../utils/tailwindConfig";
 import { InputNumber2 } from "./inputNumber2";
 import { InputWeight2 } from "./inputWeight2";
-import { WorkoutExerciseUtils_getBgColor50, WorkoutExerciseUtils_getIconColor } from "../utils/workoutExerciseUtils";
+import { WorkoutExerciseUtils_getBgColor50 } from "../utils/workoutExerciseUtils";
 import type { IWorkoutExerciseSetBodyProps } from "./workoutExerciseSet";
 import {
   RpeWeightHint,
@@ -157,33 +156,14 @@ export function WorkoutExerciseSetCompact(props: IWorkoutExerciseSetBodyProps): 
           ) : null}
 
           <View className="items-end justify-center" style={{ width: columnWidths.check }}>
-            {props.type === "workout" && set.setTimer != null && !set.isCompleted ? (
-              <Pressable
-                tabIndex={tabIndex}
-                dataSet={{ tabStop: "1" }}
-                className={columnWidths.rpe > 0 ? "pl-1 pr-4 py-3" : "px-4 py-3"}
-                data-testid="start-set-timer"
-                testID="start-set-timer"
-                onPress={props.onCompleteSet}
-              >
-                <IconPlayCircle size={24} color={WorkoutExerciseUtils_getIconColor([set], false)} />
-              </Pressable>
-            ) : (
-              <Pressable
-                tabIndex={tabIndex}
-                dataSet={{ tabStop: "1" }}
-                className={columnWidths.rpe > 0 ? "pl-1 pr-4 py-3" : "px-4 py-3"}
-                data-testid="complete-set"
-                testID="complete-set"
-                onPress={props.onCompleteSet}
-              >
-                <IconCheckCircle
-                  size={24}
-                  isChecked={true}
-                  color={WorkoutExerciseUtils_getIconColor([set], props.type === "warmup")}
-                />
-              </Pressable>
-            )}
+            <WorkoutSetCheckButton
+              set={set}
+              type={props.type}
+              size={24}
+              className={columnWidths.rpe > 0 ? "pl-1 pr-4 py-3" : "px-4 py-3"}
+              checkPulse={props.checkPulse}
+              onCompleteSet={props.onCompleteSet}
+            />
           </View>
         </View>
         {props.footer != null && <View style={{ paddingLeft: columnWidths.set }}>{props.footer}</View>}

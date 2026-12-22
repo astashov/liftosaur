@@ -1,5 +1,8 @@
 import { JSX, useEffect, useState } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, Platform } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
+import { Haptics_play } from "../utils/haptics";
 import { TextInput } from "./primitives/textInput";
 import { Text } from "./primitives/text";
 import { Weight_buildPct, Weight_build, Weight_decrement, Weight_increment } from "../models/weight";
@@ -65,11 +68,13 @@ export function InputWeight(props: IInputWeightProps): JSX.Element {
         <Text className={`mb-1 ${isLarge ? "text-sm" : "text-xs"} text-text-secondary`}>{props.label}</Text>
       )}
       <View className="flex-row items-center gap-2">
-        <Pressable
+        <FeedbackPressable
+          kind="scale"
           className={buttonCn}
-          data-testid="edit-weight-minus"
           testID="edit-weight-minus"
+          accessibilityLabel="Decrease weight"
           onPress={() => {
+            Haptics_play("light");
             const value = getValue();
             if (value) {
               if (value.unit === "%") {
@@ -85,7 +90,7 @@ export function InputWeight(props: IInputWeightProps): JSX.Element {
           }}
         >
           <Text className={signCn}>-</Text>
-        </Pressable>
+        </FeedbackPressable>
         <View className="flex-row items-center flex-1 gap-2">
           <View className="flex-1">
             <TextInput
@@ -123,20 +128,23 @@ export function InputWeight(props: IInputWeightProps): JSX.Element {
           />
         </View>
         {unit !== "%" && (
-          <Pressable
-            className={buttonCn}
-            data-testid="edit-weight-calculator"
+          <ButtonIcon
+            name="edit-weight-calculator"
             testID="edit-weight-calculator"
+            accessibilityLabel="Calculator"
+            className={buttonCn}
             onPress={() => openCalculator({ unit: unit as IUnit })}
           >
             <IconCalculator size={isLarge ? 22 : 16} />
-          </Pressable>
+          </ButtonIcon>
         )}
-        <Pressable
+        <FeedbackPressable
+          kind="scale"
           className={buttonCn}
-          data-testid="edit-weight-plus"
           testID="edit-weight-plus"
+          accessibilityLabel="Increase weight"
           onPress={() => {
+            Haptics_play("light");
             const value = getValue();
             if (value) {
               if (value.unit === "%") {
@@ -152,7 +160,7 @@ export function InputWeight(props: IInputWeightProps): JSX.Element {
           }}
         >
           <Text className={signCn}>+</Text>
-        </Pressable>
+        </FeedbackPressable>
       </View>
     </View>
   );

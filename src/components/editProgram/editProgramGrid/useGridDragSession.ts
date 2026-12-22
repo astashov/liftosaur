@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import { IGridDragAutoScroll } from "./gridDragAutoScroll";
+import { Haptics_play } from "../../../utils/haptics";
+import { DragFeedback_isNewSlot, DragFeedback_targetKey } from "../../../utils/dragFeedback";
 
 // One drag, in the shape all three of the grid's drags share: a pointer position resolves to a drop
 // target, the target is shown, and on release it is committed. Days, exercises and weeks differ only
@@ -50,16 +52,25 @@ export function useGridDragSession<TTarget>(options: IGridDragSessionOptions<TTa
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
+  const targetKeyRef = useRef<string | undefined>(undefined);
+
   const apply = useCallback((translation: number) => {
     const target = optionsRef.current.resolve(translation);
     targetRef.current = target;
+    const key = DragFeedback_targetKey(target);
+    if (DragFeedback_isNewSlot(targetKeyRef.current, key)) {
+      Haptics_play("light");
+    }
+    targetKeyRef.current = key;
     optionsRef.current.show(target, translation);
   }, []);
 
   const onDragStart = useCallback(
     (absolute: number) => {
       optionsRef.current.onActive?.(true);
+      targetKeyRef.current = DragFeedback_targetKey(optionsRef.current.resolve(0));
       apply(0);
+      Haptics_play("medium");
       autoScroll.begin(axis, absolute, apply);
     },
     [apply, autoScroll, axis]
@@ -77,10 +88,12 @@ export function useGridDragSession<TTarget>(options: IGridDragSessionOptions<TTa
       autoScroll.end();
       const target = targetRef.current;
       targetRef.current = undefined;
+      targetKeyRef.current = undefined;
       optionsRef.current.show(undefined, 0);
       optionsRef.current.onActive?.(false);
       if (commit && target !== undefined) {
         optionsRef.current.commit(target);
+        Haptics_play("medium");
       }
     },
     [autoScroll]

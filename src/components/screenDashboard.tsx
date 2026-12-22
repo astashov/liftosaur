@@ -1,4 +1,5 @@
 import { JSX, useMemo } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { Pressable, View } from "react-native";
 import { Text } from "./primitives/text";
 import { useTrackedState, useTrackedDispatch, untrack } from "../navigation/TrackedStateContext";
@@ -47,9 +48,16 @@ function openEdit(): void {
 }
 
 const navRightButtons = [
-  <Pressable key="edit" testID="dashboard-edit" data-testid="dashboard-edit" className="p-2" onPress={openEdit}>
+  <ButtonIcon
+    key="edit"
+    name="dashboard-edit"
+    testID="dashboard-edit"
+    accessibilityLabel="Edit"
+    className="p-2"
+    onPress={openEdit}
+  >
     <IconEdit2 />
-  </Pressable>,
+  </ButtonIcon>,
 ];
 
 export function ScreenDashboard(): JSX.Element {

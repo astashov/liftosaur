@@ -1,5 +1,7 @@
 import { JSX, useEffect, useState } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { View, Platform } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
+import { Haptics_play } from "../utils/haptics";
 import { TextInput } from "./primitives/textInput";
 import { Text } from "./primitives/text";
 import { MathUtils_clamp, MathUtils_normalizeNumStr } from "../utils/math";
@@ -44,11 +46,13 @@ export function InputNumber(props: IInputNumberProps): JSX.Element {
     <View className="w-full">
       {label && <Text className={`mb-1 ${isLarge ? "text-sm" : "text-xs"} text-text-secondary`}>{label}</Text>}
       <View className="flex-row items-center gap-2">
-        <Pressable
+        <FeedbackPressable
+          kind="scale"
           className={buttonCn}
-          data-testid={`${testId}-minus`}
           testID={`${testId}-minus`}
+          accessibilityLabel="Decrease"
           onPress={() => {
+            Haptics_play("light");
             const v = getNumericValue(text);
             const newValue = MathUtils_clamp(v - step, min, max);
             setText(String(newValue));
@@ -56,7 +60,7 @@ export function InputNumber(props: IInputNumberProps): JSX.Element {
           }}
         >
           <Text className={signCn}>-</Text>
-        </Pressable>
+        </FeedbackPressable>
         <View className="flex-row items-center flex-1">
           <TextInput
             className={`w-full ${isLarge ? "h-scaled-14 text-2xl" : "h-scaled-10 text-base"} px-4 border rounded-lg bg-background-default border-border-prominent text-text-primary`}
@@ -80,11 +84,13 @@ export function InputNumber(props: IInputNumberProps): JSX.Element {
             selectTextOnFocus={Platform.OS === "ios"}
           />
         </View>
-        <Pressable
+        <FeedbackPressable
+          kind="scale"
           className={buttonCn}
-          data-testid={`${testId}-plus`}
           testID={`${testId}-plus`}
+          accessibilityLabel="Increase"
           onPress={() => {
+            Haptics_play("light");
             const v = getNumericValue(text);
             const newValue = MathUtils_clamp(v + step, min, max);
             setText(String(newValue));
@@ -92,7 +98,7 @@ export function InputNumber(props: IInputNumberProps): JSX.Element {
           }}
         >
           <Text className={signCn}>+</Text>
-        </Pressable>
+        </FeedbackPressable>
       </View>
     </View>
   );

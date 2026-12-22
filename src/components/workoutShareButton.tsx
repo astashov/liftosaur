@@ -1,5 +1,6 @@
 import { JSX, useRef, useState } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { IHistoryRecord, ISettings } from "../types";
 import { WorkoutShareOutput } from "./workoutShareOutput";
 import { IconSpinner } from "./icons/iconSpinner";
@@ -11,7 +12,7 @@ interface IWorkoutShareButtonProps {
   history: IHistoryRecord[];
   icon: JSX.Element;
   settings: ISettings;
-  onPress?: () => void;
+  name?: string;
 }
 
 export function WorkoutShareButton(props: IWorkoutShareButtonProps): JSX.Element {
@@ -19,10 +20,11 @@ export function WorkoutShareButton(props: IWorkoutShareButtonProps): JSX.Element
   const [isLoading, setIsLoading] = useState<boolean>(false);
   return (
     <View className="relative overflow-hidden">
-      <Pressable
-        className="w-scaled-10 h-scaled-10 rounded-full bg-background-subtle items-center justify-center nm-workout-share-image"
+      <ButtonIcon
+        name={props.name ?? "workout-share-image"}
+        accessibilityLabel="Share workout image"
+        className="w-scaled-10 h-scaled-10 rounded-full bg-background-subtle items-center justify-center"
         onPress={async () => {
-          props.onPress?.();
           setIsLoading(true);
           try {
             const dataUrl = await ImageShareUtils.generateImageDataUrl(workoutShareRef.current!);
@@ -37,7 +39,7 @@ export function WorkoutShareButton(props: IWorkoutShareButtonProps): JSX.Element
         }}
       >
         {isLoading ? <IconSpinner width={20} height={20} /> : props.icon}
-      </Pressable>
+      </ButtonIcon>
       <View collapsable={false} className="absolute" style={{ left: -9999, top: -9999 }}>
         <View ref={workoutShareRef} collapsable={false} style={{ width: 420 }}>
           <WorkoutShareOutput record={props.record} history={props.history} settings={props.settings} />

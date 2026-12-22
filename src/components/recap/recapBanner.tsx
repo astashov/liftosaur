@@ -1,4 +1,5 @@
 import { JSX } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { Image, Pressable, View } from "react-native";
 import { Text } from "../primitives/text";
 import { IconClose } from "../icons/iconClose";
@@ -39,14 +40,16 @@ export function RecapBanner(props: IRecapBannerProps): JSX.Element {
         style={{ height: 88, aspectRatio: 2 / 3 }}
         resizeMode="cover"
       />
-      <Pressable
+      <ButtonIcon
+        name="recap-banner-dismiss"
         testID="recap-banner-dismiss"
+        accessibilityLabel="Close"
         className="absolute p-2"
         style={{ top: 0, right: 0 }}
         onPress={props.onDismiss}
       >
         <IconClose size={16} color={c.white} />
-      </Pressable>
+      </ButtonIcon>
     </Pressable>
   );
 }

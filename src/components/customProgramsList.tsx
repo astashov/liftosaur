@@ -1,4 +1,5 @@
 import { JSX, memo, useCallback, useMemo } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable } from "react-native";
 import { LegendList } from "@legendapp/list";
 import { Text } from "./primitives/text";
@@ -145,10 +146,11 @@ const CustomProgram = memo(function CustomProgram(props: ICustomProgramProps): J
         className="absolute z-10 flex-row items-center gap-1 px-2 py-1 border rounded-full bg-background-subtle border-border-neutral"
         style={{ right: -12, top: 8 }}
       >
-        <Pressable
-          className="px-2 py-1"
-          data-testid="custom-program-edit"
+        <ButtonIcon
+          name="custom-program-edit"
           testID="custom-program-edit"
+          accessibilityLabel="Edit"
+          className="px-2 py-1"
           onPress={() => {
             if (props.editProgramId == null || props.editProgramId !== props.program.id) {
               Program_editAction(props.dispatch, props.program);
@@ -158,11 +160,12 @@ const CustomProgram = memo(function CustomProgram(props: ICustomProgramProps): J
           }}
         >
           <IconEditSquare />
-        </Pressable>
-        <Pressable
-          className="px-2 py-1"
-          data-testid="custom-program-delete"
+        </ButtonIcon>
+        <ButtonIcon
+          name="custom-program-delete"
           testID="custom-program-delete"
+          accessibilityLabel="Delete"
+          className="px-2 py-1"
           onPress={async () => {
             if (props.progress == null || props.progress.programId !== props.program.id) {
               if (await Dialog_confirm("Are you sure you want to delete this program?")) {
@@ -174,7 +177,7 @@ const CustomProgram = memo(function CustomProgram(props: ICustomProgramProps): J
           }}
         >
           <IconTrash />
-        </Pressable>
+        </ButtonIcon>
       </View>
       <Pressable
         className="flex-row items-center w-full p-3 mt-8 mb-4 border rounded-lg bg-background-cardyellow border-border-cardyellow"

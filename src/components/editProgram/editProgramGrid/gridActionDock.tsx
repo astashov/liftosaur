@@ -1,4 +1,5 @@
 import { JSX, memo, useEffect, useRef, useState } from "react";
+import { ButtonIcon } from "../../buttonIcon";
 import { Animated, Platform, View } from "react-native";
 import { Text } from "../../primitives/text";
 import { Pressable } from "../../primitives/pressable";
@@ -91,9 +92,16 @@ export const GridActionDock = memo(function GridActionDock(): JSX.Element | null
           isTextLarge ? "pb-scaled-4" : "pb-2"
         }`}
       >
-        <Pressable className="p-1 nm-grid-clear-selection" testID="grid-clear-selection" onPress={props.onClear}>
+        <ButtonIcon
+          name="grid-clear-selection"
+          isSticky={true}
+          testID="grid-clear-selection"
+          accessibilityLabel="Close"
+          className="p-1"
+          onPress={props.onClear}
+        >
           <IconCloseCircleOutline size={20} color={Tailwind_semantic().icon.neutral} />
-        </Pressable>
+        </ButtonIcon>
         {/* Keyed by what is selected, so picking another week or day starts collapsed again rather
           than inheriting however far the last one was opened. */}
         <DockDetails

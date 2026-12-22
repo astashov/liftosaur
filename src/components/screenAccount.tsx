@@ -1,4 +1,5 @@
 import { JSX, useEffect, useState } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable, Platform, AppState } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
@@ -33,7 +34,8 @@ import { IconSpinner } from "./icons/iconSpinner";
 import { Dialog_confirm, Dialog_prompt, Dialog_alert } from "../utils/dialog";
 import { EmailAuthButton } from "./account";
 import { navigateToModal } from "../navigation/navigationService";
-import { Tailwind_colors, Tailwind_semantic } from "../utils/tailwindConfig";
+import { Tailwind_isDark } from "../utils/tailwindConfig";
+import { Elevation_shadow } from "../utils/elevation";
 import { IIapActiveSubscription } from "../utils/iapAdapter";
 import { SubscriptionPlan_derive, ISubscriptionPlanKind, IDerivedSubscriptionPlan } from "../utils/subscriptionPlan";
 import { DateUtils_format } from "../utils/date";
@@ -120,18 +122,7 @@ export function ScreenAccount(props: IProps): JSX.Element {
 
   const premiumCard = buildPremiumCard(plan);
 
-  const semantic = Tailwind_semantic();
-  const colors = Tailwind_colors();
-  const googleShadow = Platform.select({
-    ios: {
-      shadowColor: semantic.background.default === colors.black ? colors.white : colors.black,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-    },
-    android: { elevation: 2 },
-    default: { boxShadow: "0 1px 4px 0 rgba(0,0,0,0.1)" },
-  });
+  const googleShadow = { boxShadow: Elevation_shadow(1, "down", Tailwind_isDark()) };
 
   return (
     <View className="px-gutter">
@@ -284,8 +275,10 @@ export function ScreenAccount(props: IProps): JSX.Element {
           }}
           value={
             isOtherAccountsEditMode ? (
-              <Pressable
-                className="p-2 nm-account-delete-account"
+              <ButtonIcon
+                name="account-delete-account"
+                accessibilityLabel="Delete"
+                className="p-2"
                 onPress={async () => {
                   const answer = await Dialog_prompt(
                     "Are you sure? All the local data for this account will be lost, and you won't be able to restore it unless you have a cloud account. Type 'delete' to confirm."
@@ -296,7 +289,7 @@ export function ScreenAccount(props: IProps): JSX.Element {
                 }}
               >
                 <IconTrash />
-              </Pressable>
+              </ButtonIcon>
             ) : (
               <View className="flex-row items-center">
                 <Text className="pr-2 text-text-primary">{account.numberOfPrograms}</Text>

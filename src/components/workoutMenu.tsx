@@ -1,5 +1,5 @@
 import { JSX, memo, useMemo } from "react";
-import { Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
 import { lb } from "lens-shmens";
 import { IDispatch } from "../ducks/types";
 import { Thunk_pushScreen, Thunk_pushToEditProgramDay } from "../ducks/thunks";
@@ -120,18 +120,16 @@ function WorkoutMenuInner(props: IWorkoutMenuProps): JSX.Element {
   return (
     <ActionMenu
       renderTrigger={(open) => (
-        <Pressable
-          data-testid="workout-menu"
+        <ButtonIcon
+          name="workout-menu"
           testID="workout-menu"
+          accessibilityLabel="Workout menu"
           className="p-2"
           hitSlop={8}
-          onPress={() => {
-            trackClick("workout-menu");
-            open();
-          }}
+          onPress={open}
         >
           <IconKebab />
-        </Pressable>
+        </ButtonIcon>
       )}
       actions={actions}
       onOpenChange={props.onOpenChange}

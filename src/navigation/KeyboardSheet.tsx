@@ -1,5 +1,6 @@
 import { JSX, ReactNode } from "react";
-import { Animated, Platform, Pressable, useWindowDimensions, View } from "react-native";
+import { ButtonIcon } from "../components/buttonIcon";
+import { Animated, Platform, useWindowDimensions, View } from "react-native";
 import { SheetScreenContainer } from "./SheetScreenContainer";
 import { TransparentModal } from "./TransparentModal";
 import { CustomKeyboardProvider } from "./CustomKeyboardContext";
@@ -45,15 +46,16 @@ export function KeyboardSheet(props: IProps): JSX.Element {
               <View className="items-center py-4">
                 <Text className="text-base font-semibold">{props.header}</Text>
                 {props.showCloseButton && Platform.OS !== "web" && (
-                  <Pressable
-                    className="absolute top-0 bottom-0 right-0 justify-center px-4"
+                  <ButtonIcon
+                    name="keyboard-sheet-close"
                     testID="keyboard-sheet-close"
-                    data-testid="keyboard-sheet-close"
+                    accessibilityLabel="Close"
+                    className="absolute top-0 bottom-0 right-0 justify-center px-4"
                     hitSlop={8}
                     onPress={props.onClose}
                   >
                     <IconCloseCircleOutline size={28} />
-                  </Pressable>
+                  </ButtonIcon>
                 )}
               </View>
             )}

@@ -8,6 +8,9 @@
   "src/components/actionMenu.tsx": {
     "decision-in-view:useCallback#1": "predates the rule"
   },
+  "src/components/primitives/feedbackPressable.native.tsx": {
+    "decision-in-view:useMemo#1": "gesture wiring: the press animation runs as worklets on the UI thread, which have to be built next to the shared values they drive"
+  },
   "src/components/actionSheetHost.native.tsx": {
     "decision-in-view:useMemo#1": "predates the rule"
   },

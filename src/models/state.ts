@@ -155,6 +155,11 @@ export interface ILastSynced {
   serverVersionsFetchedAt: number;
 }
 
+export interface IToast {
+  id: string;
+  message: string;
+}
+
 export interface IState {
   user?: IUser;
   storage: IStorage;
@@ -192,7 +197,7 @@ export interface IState {
   showWhatsNew?: boolean;
   showSignupRequest?: boolean;
   showHearAboutUs?: boolean;
-  toast?: string;
+  toast?: IToast;
   tour?: IStateTour;
   scrollToHistoryRecordId?: number;
   freshMigrations: boolean;

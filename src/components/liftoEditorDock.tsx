@@ -1,5 +1,6 @@
 import { JSX, useContext, useMemo } from "react";
 import { Animated, Pressable, View } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
 import { Text } from "./primitives/text";
 import { BottomTabBarHeightContext } from "@react-navigation/bottom-tabs";
 import { useCustomKeyboardAnimatedHeight, useCustomKeyboardHeight } from "../navigation/CustomKeyboardContext";
@@ -98,9 +99,15 @@ export function LiftoEditorDock(): JSX.Element | null {
           <LiftoEditorCrumbs controller={entry.controller} />
         </View>
         {hint != null && hintDismissed ? (
-          <Pressable testID="editor-dock-show-hint" className="py-2 pl-2 pr-1" onPress={() => setHintDismissed(false)}>
+          <ButtonIcon
+            name="editor-dock-show-hint"
+            testID="editor-dock-show-hint"
+            accessibilityLabel="Show hint"
+            className="py-2 pl-2 pr-1"
+            onPress={() => setHintDismissed(false)}
+          >
             <IconHelp size={20 * iconScale} color={Tailwind_semantic().icon.neutral} />
-          </Pressable>
+          </ButtonIcon>
         ) : null}
         {/* A chevron, not an ✕: this dismisses the dock, and an ✕ next to a breadcrumb reads
             as deleting whatever the breadcrumb points at. */}

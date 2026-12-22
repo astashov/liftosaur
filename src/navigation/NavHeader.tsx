@@ -1,11 +1,13 @@
 import { JSX, ReactNode } from "react";
-import { View, Platform } from "react-native";
+import { Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NavbarView } from "../components/navbar";
 import { useTrackedState, useTrackedDispatch, untrack } from "./TrackedStateContext";
 import { buildNavCommon } from "./utils";
 import type { ITourId } from "../models/state";
 import type { IHelpKey } from "../components/help/helpRegistry";
+import { Elevation_shadow } from "../utils/elevation";
+import { Tailwind_isDark } from "../utils/tailwindConfig";
 
 export interface INavHeaderOptions {
   navTitle?: ReactNode;
@@ -17,11 +19,25 @@ export interface INavHeaderOptions {
   navHelpKey?: IHelpKey;
   navHidden?: boolean;
   navIsScrolled?: boolean;
+  navScrollY?: Animated.Value;
 }
 
 interface IHeaderProps {
   options: object;
   back?: { title: string | undefined } | undefined;
+}
+
+const SHADOW_FULL_AT_SCROLL_Y = 12;
+
+function shadowOpacity(options: INavHeaderOptions): Animated.AnimatedInterpolation<number> | number {
+  if (options.navScrollY != null) {
+    return options.navScrollY.interpolate({
+      inputRange: [0, SHADOW_FULL_AT_SCROLL_Y],
+      outputRange: [0, 1],
+      extrapolate: "clamp",
+    });
+  }
+  return options.navIsScrolled ? 1 : 0;
 }
 
 export function NavHeader(props: IHeaderProps): JSX.Element | null {
@@ -36,28 +52,28 @@ export function NavHeader(props: IHeaderProps): JSX.Element | null {
   if (options.navHidden) {
     return null;
   }
-  const shadowStyle = options.navIsScrolled
-    ? Platform.select({
-        ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 4 },
-        android: { elevation: 4 },
-        default: { boxShadow: "0 4px 4px -2px rgba(0,0,0,0.08)" },
-      })
-    : undefined;
   return (
-    <View className="bg-background-default" style={[{ paddingTop: insets.top }, shadowStyle]}>
-      <NavbarView
-        isStatic
-        showBack={!!props.back}
-        dispatch={dispatch}
-        navCommon={navCommon}
-        title={options.navTitle ?? ""}
-        subtitle={options.navSubtitle}
-        rightButtons={options.navRightButtons}
-        onBack={options.navOnBack}
-        onTitleClick={options.navOnTitleClick}
-        helpTourId={options.navHelpTourId}
-        helpKey={options.navHelpKey}
+    <View style={{ zIndex: 1 }}>
+      <Animated.View
+        pointerEvents="none"
+        className="absolute inset-0 bg-background-default"
+        style={{ opacity: shadowOpacity(options), boxShadow: Elevation_shadow(1, "down", Tailwind_isDark()) }}
       />
+      <View className="bg-background-default" style={{ paddingTop: insets.top }}>
+        <NavbarView
+          isStatic
+          showBack={!!props.back}
+          dispatch={dispatch}
+          navCommon={navCommon}
+          title={options.navTitle ?? ""}
+          subtitle={options.navSubtitle}
+          rightButtons={options.navRightButtons}
+          onBack={options.navOnBack}
+          onTitleClick={options.navOnTitleClick}
+          helpTourId={options.navHelpTourId}
+          helpKey={options.navHelpKey}
+        />
+      </View>
     </View>
   );
 }

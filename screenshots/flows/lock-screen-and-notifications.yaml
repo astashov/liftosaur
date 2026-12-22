@@ -5,7 +5,7 @@ appId: ${APP_ID}
     id: footer-me
 - scrollUntilVisible:
     element:
-      text: "Vibration"
+      text: "Timer vibration"
     direction: DOWN
     centerElement: true
 - takeScreenshot: lock-screen-and-notifications-sound

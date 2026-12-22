@@ -1,7 +1,7 @@
 import { JSX, memo, MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
-import { WorkoutLayoutTransition } from "./workoutLayoutTransition";
+import { MotionPresets_layout } from "../utils/motionPresets";
 import { useWorkoutImpression } from "../utils/useWorkoutImpression";
 import { useTrackClick } from "../utils/clickTracking";
 import { ActiveGraphContext, IActiveGraphContext } from "./activeGraphContext";
@@ -192,7 +192,7 @@ function WorkoutExerciseInner(props: IWorkoutExerciseProps): JSX.Element {
           onUpdateProgramWeight={props.onUpdateProgramWeight}
         />
       </PerfProbeSubtree>
-      <Animated.View layout={WorkoutLayoutTransition}>
+      <Animated.View layout={MotionPresets_layout}>
         {((props.prevData?.count ?? 0) > 1 || showPrs) && (
           <View className="items-center mt-2">
             <LinkButton className="text-sm" name="toggle-workout-graphs" onClick={onToggleGraphs}>

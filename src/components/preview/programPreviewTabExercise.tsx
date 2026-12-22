@@ -1,4 +1,5 @@
 import { JSX, memo, useMemo } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { View, Pressable } from "react-native";
 import { Text } from "../primitives/text";
 import {
@@ -218,10 +219,10 @@ function ProgramPreviewTabExerciseTopBar(props: IProgramPreviewTabExerciseTopBar
       style={{ right: -12 + (props.xOffset ?? 0), top: -18 }}
     >
       <View className="flex-row items-center gap-2">
-        <Pressable
-          className="nm-program-details-playground-edit"
-          data-testid="program-preview-edit-exercise"
+        <ButtonIcon
+          name="program-details-playground-edit"
           testID="program-preview-edit-exercise"
+          accessibilityLabel="Edit"
           onPress={() => {
             props.plannerDispatch(
               lb<IPlannerState>()
@@ -234,7 +235,7 @@ function ProgramPreviewTabExerciseTopBar(props: IProgramPreviewTabExerciseTopBar
           }}
         >
           <IconEditSquare color={Tailwind_semantic().icon.neutralsubtle} />
-        </Pressable>
+        </ButtonIcon>
       </View>
     </View>
   );

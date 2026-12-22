@@ -1,5 +1,6 @@
 import { JSX, ReactNode } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { lb } from "lens-shmens";
 import { IDispatch } from "../ducks/types";
 import { IState, updateState } from "../models/state";
@@ -32,8 +33,10 @@ export function Nux(props: IProps): JSX.Element | null {
       </View>
       {dispatch && (
         <View>
-          <Pressable
-            className="px-2 nm-nux-close"
+          <ButtonIcon
+            name="nux-close"
+            accessibilityLabel="Close"
+            className="px-2"
             hitSlop={12}
             onPress={() => {
               updateState(
@@ -49,7 +52,7 @@ export function Nux(props: IProps): JSX.Element | null {
             }}
           >
             <IconClose2 size={12} />
-          </Pressable>
+          </ButtonIcon>
         </View>
       )}
     </View>

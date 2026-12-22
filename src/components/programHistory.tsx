@@ -1,7 +1,8 @@
 import { JSX, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { useTimedMemo } from "../utils/useTimedMemo";
 import { usePerfScrollMarkers } from "../utils/usePerfScrollMarkers";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, View } from "react-native";
 import { ISocialState, SocialState_homePage } from "../models/socialState";
 import {
   FeedMerge_dateHeaderKeys,
@@ -26,6 +27,7 @@ import { History_getHistoryRecordsForTimerange, History_getHomeAggregates } from
 import { Rm1Formula_fromSettings } from "../models/rm1Formula";
 import { WeekInsights } from "./weekInsights";
 import { lb } from "lens-shmens";
+import { Toast_show } from "../models/toast";
 import { WeekCalendar } from "./weekCalendar";
 import { HistoryRecordsNullState } from "./historyRecordsNullState";
 import { Progress_isCurrent } from "../models/progress";
@@ -296,15 +298,16 @@ export function ProgramHistoryView(props: IProps): JSX.Element {
           />
         </View>
         {hasFollowing && (
-          <Pressable
+          <ButtonIcon
+            name="feed-filter-button"
             testID="feed-filter-button"
-            data-testid="feed-filter-button"
+            accessibilityLabel="Filter"
             className="items-center justify-center mr-3 rounded-lg bg-background-cardpurple"
             style={{ width: 36, height: 36 }}
             onPress={() => dispatch(Thunk_pushScreen("feedFilter"))}
           >
             <IconFilter size={18} />
-          </Pressable>
+          </ButtonIcon>
         )}
       </View>
       <WeekInsights
@@ -358,7 +361,7 @@ export function ProgramHistoryView(props: IProps): JSX.Element {
                       .p("storage")
                       .p("helps")
                       .recordModify((helps) => YearRecapPromo_dismiss(helps, RecapDefinition_2026)),
-                    lb<IState>().p("toast").record(YearRecapPromo_dismissToast),
+                    Toast_show(YearRecapPromo_dismissToast),
                   ],
                   "Dismiss year recap banner"
                 )

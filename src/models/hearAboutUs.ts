@@ -1,6 +1,7 @@
 import { lb } from "lens-shmens";
 import { IDispatch } from "../ducks/types";
 import { IState, updateState } from "./state";
+import { Toast_show } from "./toast";
 import { IHearAboutUs } from "../types";
 import { Thunk_log } from "../ducks/thunks";
 import type { IHearAboutUsSource } from "../components/hearAboutUs/hearAboutUsConfig";
@@ -77,7 +78,7 @@ export function HearAboutUs_finalize(
         .p("storage")
         .p("hearAboutUs")
         .recordModify((h) => ({ ...ensure(h), result: buildResult(payload.source, payload.detail, payload.freeform) })),
-      lb<IState>().p("toast").record("Thanks, that really helps! 🙏"),
+      Toast_show("Thanks, that really helps! 🙏"),
     ],
     "Finalize hear-about-us"
   );

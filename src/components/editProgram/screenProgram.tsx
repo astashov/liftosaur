@@ -1,6 +1,8 @@
 import { JSX, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { View, ScrollView, Platform } from "react-native";
 import { Pressable } from "../primitives/pressable";
+import { FeedbackPressable } from "../primitives/feedbackPressable";
 import { Text } from "../primitives/text";
 import { IDispatch } from "../../ducks/types";
 import { INavCommon, IState, updateState } from "../../models/state";
@@ -203,15 +205,16 @@ export const ScreenProgram = memo(function ScreenProgram(props: IProps): JSX.Ele
 
   const navRightButtons = useMemo(
     () => [
-      <Pressable
+      <ButtonIcon
         key="kebab"
-        data-testid="navbar-3-dot"
+        name="edit-program-v2-navbar-kebab"
         testID="navbar-3-dot"
-        className="p-2 nm-edit-program-v2-navbar-kebab"
+        accessibilityLabel="More options"
+        className="p-2"
         onPress={() => navigateToModal("editProgramMenuModal", { programId })}
       >
         <IconKebab />
-      </Pressable>,
+      </ButtonIcon>,
     ],
     [programId]
   );
@@ -509,10 +512,13 @@ const WeekTabBar = memo(function WeekTabBar(props: IWeekTabBarProps): JSX.Elemen
           const isSelected = props.activeIndex === index;
           const isInvalid = props.invalidIndices?.[index] ?? false;
           return (
-            <Pressable
+            <FeedbackPressable
+              kind="scale"
+              accessibilityRole="tab"
+              isSticky={true}
+              isSelected={isSelected}
               key={`${label}-${index}`}
               testID={`tab-${StringUtils_dashcase(label.toLowerCase())}`}
-              data-testid={`tab-${StringUtils_dashcase(label.toLowerCase())}`}
               className={`px-3 py-2 rounded mr-2 ${
                 isSelected
                   ? "bg-background-default border border-button-primarybackground"
@@ -524,7 +530,7 @@ const WeekTabBar = memo(function WeekTabBar(props: IWeekTabBarProps): JSX.Elemen
                 {isInvalid ? "⚠️ " : ""}
                 {label}
               </Text>
-            </Pressable>
+            </FeedbackPressable>
           );
         })}
       </View>
@@ -551,26 +557,26 @@ const OuterTabBar = memo(function OuterTabBar(props: IOuterTabBarProps): JSX.Ele
         const isDisabled = props.pinnedIndex != null && !isPinned;
         const nameClass = `tab-${StringUtils_dashcase(label.toLowerCase())}`;
         return (
-          <Pressable
+          <FeedbackPressable
+            kind="dim"
+            accessibilityRole="tab"
+            isSticky={true}
+            isSelected={isSelected}
             key={label}
             className="px-2 pb-1"
-            data-testid={nameClass}
             testID={nameClass}
-            style={{
-              opacity: isDisabled ? 0.4 : 1,
-              ...(isSelected ? { borderBottomWidth: 2, borderBottomColor: activeColor } : {}),
-            }}
-            onPress={() => {
-              if (!isDisabled) {
-                props.onChange(index);
-              }
-            }}
+            disabled={isDisabled}
+            style={isSelected ? { borderBottomWidth: 2, borderBottomColor: activeColor } : undefined}
+            onPress={() => props.onChange(index)}
           >
-            <Text className={`text-base ${isSelected ? "text-text-purple" : ""}`}>
+            <Text
+              className={`text-base ${isSelected ? "text-text-purple" : ""}`}
+              style={{ opacity: isDisabled ? 0.4 : 1 }}
+            >
               {isPinned ? "⚠️ " : ""}
               {label}
             </Text>
-          </Pressable>
+          </FeedbackPressable>
         );
       })}
     </View>
@@ -607,10 +613,12 @@ const EditProgramHeader = memo(function EditProgramHeader(props: IEditProgramHea
           />
         </View>
         <View className="flex-row items-center">
-          <Pressable
-            className="px-2"
+          <ButtonIcon
+            name="change-program"
+            isSticky={true}
             testID="change-program"
-            data-testid="change-program"
+            accessibilityLabel="Swap"
+            className="px-2"
             onPress={() => {
               props.onChangeProgram();
             }}
@@ -622,7 +630,7 @@ const EditProgramHeader = memo(function EditProgramHeader(props: IEditProgramHea
                 className="absolute top-0 w-2 h-2 rounded-full right-1 bg-background-error"
               />
             )}
-          </Pressable>
+          </ButtonIcon>
         </View>
       </View>
       <View>

@@ -1,5 +1,6 @@
 import { JSX, memo } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View } from "react-native";
 import { PerfTracker_recordEvent, PerfTracker_getSessionId } from "../../utils/perfTracker";
 import { PerfEnabled_tier2 } from "../../utils/perfEnabled";
 import { PerfProfiler } from "../../utils/perfProfiler";
@@ -130,10 +131,11 @@ export const EditProgramUiExerciseView = memo(function EditProgramUiExerciseView
                 <Text className="text-xs font-bold text-text-alwayswhite">UNUSED</Text>
               </View>
             )}
-            <Pressable
-              className="p-2"
-              data-testid="edit-exercise-swap"
+            <ButtonIcon
+              name="edit-exercise-swap"
               testID="edit-exercise-swap"
+              accessibilityLabel="Swap"
+              className="p-2"
               onPress={() => {
                 const numberOfExerciseInstances = Program_getNumberOfExerciseInstances(
                   props.evaluatedProgram,
@@ -167,13 +169,14 @@ export const EditProgramUiExerciseView = memo(function EditProgramUiExerciseView
               }}
             >
               <IconSwap size={12} />
-            </Pressable>
+            </ButtonIcon>
           </View>
           <View>
-            <Pressable
-              className="p-2"
-              data-testid="show-exercise-stats"
+            <ButtonIcon
+              name="show-exercise-stats"
               testID="show-exercise-stats"
+              accessibilityLabel="Graphs"
+              className="p-2"
               onPress={() => {
                 props.plannerDispatch(
                   [
@@ -190,11 +193,13 @@ export const EditProgramUiExerciseView = memo(function EditProgramUiExerciseView
               }}
             >
               <IconGraphsE width={16} height={19} />
-            </Pressable>
+            </ButtonIcon>
           </View>
           <View className="py-4 border-l bg-background-default border-border-cardpurple">
-            <Pressable
-              className="items-center w-scaled-10 px-2 nm-edit-exercise-expand-collapse"
+            <ButtonIcon
+              name="edit-exercise-expand-collapse"
+              accessibilityLabel="Expand or collapse"
+              className="items-center w-scaled-10 px-2"
               onPress={() => {
                 props.plannerDispatch(
                   lb<IPlannerState>()
@@ -216,7 +221,7 @@ export const EditProgramUiExerciseView = memo(function EditProgramUiExerciseView
               }}
             >
               {isCollapsed ? <IconArrowRight /> : <IconArrowDown2 />}
-            </Pressable>
+            </ButtonIcon>
           </View>
         </View>
         {!isCollapsed && (
@@ -341,10 +346,11 @@ export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerc
         </View>
         <View className="border-l bg-background-default border-border-cardpurple">
           <View className="items-center">
-            <Pressable
-              className="p-2"
-              data-testid="edit-exercise"
+            <ButtonIcon
+              name="edit-exercise"
               testID="edit-exercise"
+              accessibilityLabel="Edit"
+              className="p-2"
               onPress={() => {
                 props.dispatch(
                   Thunk_pushToEditProgramExercise(props.plannerExercise.key, props.plannerExercise.dayData)
@@ -352,10 +358,12 @@ export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerc
               }}
             >
               <IconEdit2 />
-            </Pressable>
+            </ButtonIcon>
           </View>
           <View className="items-center">
-            <Pressable
+            <ButtonIcon
+              name="edit-program-ui-exercise-duplicate2"
+              accessibilityLabel="Duplicate"
               className="p-2"
               onPress={() => {
                 props.plannerDispatch(
@@ -373,10 +381,12 @@ export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerc
               }}
             >
               <IconDuplicate2 />
-            </Pressable>
+            </ButtonIcon>
           </View>
           <View className="items-center">
-            <Pressable
+            <ButtonIcon
+              name="edit-program-ui-exercise-trash"
+              accessibilityLabel="Delete"
               className="p-2"
               onPress={() => {
                 props.plannerDispatch(
@@ -395,7 +405,7 @@ export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerc
               }}
             >
               <IconTrash />
-            </Pressable>
+            </ButtonIcon>
           </View>
         </View>
       </View>

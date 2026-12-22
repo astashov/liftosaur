@@ -1,5 +1,6 @@
 import { JSX, useState } from "react";
-import { View, Pressable, ScrollView } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, ScrollView } from "react-native";
 import { TextInput } from "./primitives/textInput";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
@@ -124,15 +125,16 @@ export function BottomSheetMusclesOverrideContent(props: IBottomSheetMusclesOver
     <View className="flex-1" style={{ marginTop: -12 }}>
       <SheetDragHandle>
         <View className="flex-row items-center pt-0 pb-4 mt-2">
-          <Pressable
+          <ButtonIcon
+            name="muscle-overrides-close"
+            testID="muscle-overrides-close"
+            accessibilityLabel="Close"
             className="px-gutter py-2"
             hitSlop={12}
-            data-testid="muscle-overrides-close"
-            testID="muscle-overrides-close"
             onPress={props.onClose}
           >
             <IconClose2 size={22} />
-          </Pressable>
+          </ButtonIcon>
           <View className="flex-1" />
           <View className="px-gutter">
             <Button
@@ -258,15 +260,16 @@ export function MusclesOverrideList(props: {
                   />
                 </View>
                 <View className="ml-4">
-                  <Pressable
-                    data-testid={`remove-muscle-override-${StringUtils_dashcase(mm.muscle)}`}
+                  <ButtonIcon
+                    name="bottom-sheet-muscles-override-trash"
                     testID={`remove-muscle-override-${StringUtils_dashcase(mm.muscle)}`}
+                    accessibilityLabel="Delete"
                     onPress={() => {
                       setMusclesAndMultipliers((mms) => mms.filter((x) => x.muscle !== mm.muscle));
                     }}
                   >
                     <IconTrash />
-                  </Pressable>
+                  </ButtonIcon>
                 </View>
               </View>
             </View>

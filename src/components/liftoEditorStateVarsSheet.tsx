@@ -1,5 +1,6 @@
 import { JSX, useState } from "react";
-import { Pressable, View } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { Button } from "./button";
 import { LinkButton } from "./linkButton";
@@ -191,9 +192,11 @@ function StateVarRow(props: IStateVarRowProps): JSX.Element {
               Reset
             </LinkButton>
           ) : isInherited ? null : (
-            <Pressable
-              className="py-1 pl-1 pr-2"
+            <ButtonIcon
+              name="lifto-editor-state-vars-sheet-trash"
               testID={`state-var-delete-${row.name}`}
+              accessibilityLabel="Delete"
+              className="py-1 pl-1 pr-2"
               onPress={() => {
                 if (props.isUsedInScript) {
                   Dialog_alert("You cannot delete it, because this state variable is used in the script.");
@@ -207,7 +210,7 @@ function StateVarRow(props: IStateVarRowProps): JSX.Element {
                 width={14}
                 height={18}
               />
-            </Pressable>
+            </ButtonIcon>
           )}
         </View>
       </View>

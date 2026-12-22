@@ -1,4 +1,5 @@
 import { JSX, ReactNode, useRef, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { View, Pressable, Image, ScrollView, Platform } from "react-native";
 import { TextInput } from "../primitives/textInput";
 import { Text } from "../primitives/text";
@@ -51,9 +52,15 @@ interface IProps {
 // screen uses the real navbar instead (see useNavOptions below).
 function BackButton({ onPress }: { onPress: () => void }): JSX.Element {
   return (
-    <Pressable className="p-2" data-testid="hear-about-us-back" testID="hear-about-us-back" onPress={onPress}>
+    <ButtonIcon
+      name="hear-about-us-back"
+      testID="hear-about-us-back"
+      accessibilityLabel="Back"
+      className="p-2"
+      onPress={onPress}
+    >
       <IconBack color={Tailwind_semantic().icon.neutral} />
-    </Pressable>
+    </ButtonIcon>
   );
 }
 

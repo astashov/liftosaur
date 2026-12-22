@@ -1,5 +1,6 @@
 import { JSX, ReactNode, useState } from "react";
-import { View, Pressable } from "react-native";
+import { View } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { Text } from "./primitives/text";
 import { StringUtils_dashcase } from "../utils/string";
 import { Tailwind_semantic } from "../utils/tailwindConfig";
@@ -21,14 +22,16 @@ export function Tabs2(props: IProps): JSX.Element {
 
           return (
             <View key={name} className="flex-1 items-center border-b border-border-neutral">
-              <Pressable
+              <FeedbackPressable
+                kind="dim"
+                accessibilityRole="tab"
+                isSelected={selectedIndex === index}
                 className="px-4 pb-1"
                 style={
                   selectedIndex === index
                     ? { borderBottomWidth: 2, borderBottomColor: Tailwind_semantic().icon.yellow }
                     : undefined
                 }
-                data-testid={nameClass}
                 testID={nameClass}
                 onPress={() => {
                   if (onChange) {
@@ -38,7 +41,7 @@ export function Tabs2(props: IProps): JSX.Element {
                 }}
               >
                 <Text className={`text-base ${selectedIndex === index ? "text-icon-yellow" : ""}`}>{name}</Text>
-              </Pressable>
+              </FeedbackPressable>
             </View>
           );
         })}

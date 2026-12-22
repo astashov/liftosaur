@@ -7,8 +7,11 @@ import Reanimated, {
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { Motion_ms } from "../utils/motion";
+import { Elevation_shadow } from "../utils/elevation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCustomKeyboardActiveId } from "../navigation/CustomKeyboardContext";
 import { useActiveSheet } from "../navigation/ActiveSheetHeightContext";
@@ -20,6 +23,7 @@ import { StringUtils_pad } from "../utils/string";
 import { IDispatch } from "../ducks/types";
 import { Thunk_playAudioNotification, Thunk_updateTimer, Thunk_checkSetTimer } from "../ducks/thunks";
 import { IconTrash } from "./icons/iconTrash";
+import { ButtonIcon } from "./buttonIcon";
 import { IconBack } from "./icons/iconBack";
 import { IHistoryRecord, ISettings, ISubscription } from "../types";
 import { Reps_findNextEntryAndSetIndex } from "../models/set";
@@ -28,7 +32,7 @@ import { useTrackClick } from "../utils/clickTracking";
 import { useRem, useRemScale } from "../utils/useRem";
 import { TEXT_SIZE_MAX } from "../models/settings";
 import { RestTimerProgress_at } from "../models/restTimerProgress";
-import { Tailwind_colors } from "../utils/tailwindConfig";
+import { Tailwind_colors, Tailwind_isDark } from "../utils/tailwindConfig";
 import { RestTimerWidth_em } from "../models/restTimerWidth";
 
 const TEXT_2XL_PX = 24;
@@ -82,12 +86,7 @@ interface IProps {
   settings: ISettings;
 }
 
-const shadowStyle = Platform.select({
-  ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.25, shadowRadius: 8 },
-  android: { elevation: 8 },
-  default: { boxShadow: "0px 0px 8px rgb(0 0 0 / 25%)" },
-});
-
+const PULSE_PEAK = 1.06;
 export function RestTimer(props: IProps): JSX.Element | null {
   const prevProps = useRef<IProps>(props);
   const sentNotification = useRef<boolean>(false);
@@ -137,6 +136,8 @@ export function RestTimer(props: IProps): JSX.Element | null {
 
   useRestTimerTick(timerSince != null);
   const progressStyle = useRestTimerProgressStyle(timerSince, timer);
+  const pulse = useSharedValue(1);
+  const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   useEffect(() => {
     if (timerSince != null) {
@@ -153,6 +154,10 @@ export function RestTimer(props: IProps): JSX.Element | null {
         if (!progress.ui?.nativeNotificationScheduled) {
           props.dispatch(Thunk_playAudioNotification());
         }
+        pulse.value = withSequence(
+          withTiming(PULSE_PEAK, { duration: Motion_ms.micro }),
+          withTiming(1, { duration: Motion_ms.micro })
+        );
         sentNotification.current = true;
       } else if (timer != null && timeDifference > timerMs + maxNotificationWindowMs) {
         sentNotification.current = true;
@@ -192,12 +197,12 @@ export function RestTimer(props: IProps): JSX.Element | null {
       : undefined;
   const expanded = (
     <View className="flex-row items-center" style={{ gap: expandedSpacing, padding: expandedSpacing }}>
-      <Pressable
-        data-testid="rest-timer-minus"
+      <ButtonIcon
+        name="rest-timer-minus"
         testID="rest-timer-minus"
+        accessibilityLabel="Minus 15 seconds"
         className="relative items-center justify-center px-1 min-w-scaled-10 min-h-scaled-10"
         onPress={() => {
-          trackClick("rest-timer-minus");
           props.dispatch(
             Thunk_updateTimer(timer - 15, nextEntryAndSetIndex?.entryIndex, nextEntryAndSetIndex?.setIndex, false)
           );
@@ -207,19 +212,19 @@ export function RestTimer(props: IProps): JSX.Element | null {
         <Text numberOfLines={1} className="font-bold text-text-alwayswhite" style={{ userSelect: "none" }}>
           -15s
         </Text>
-      </Pressable>
-      <Pressable
-        data-testid="rest-timer-cancel"
+      </ButtonIcon>
+      <ButtonIcon
+        name="rest-timer-cancel"
         testID="rest-timer-cancel"
+        accessibilityLabel="Stop rest timer"
         className="relative items-center justify-center min-w-scaled-10 min-h-scaled-10"
         onPress={() => {
-          trackClick("rest-timer-cancel");
           props.dispatch({ type: "StopTimer" });
         }}
       >
         <View className="absolute inset-0 rounded-lg bg-background-default" style={{ opacity: 0.2 }} />
         <IconTrash color="white" />
-      </Pressable>
+      </ButtonIcon>
       <Pressable
         data-testid="rest-timer-expanded"
         testID="rest-timer-expanded"
@@ -243,9 +248,10 @@ export function RestTimer(props: IProps): JSX.Element | null {
           {TimeUtils_formatMMSS(timer * 1000)}
         </Text>
       </Pressable>
-      <Pressable
-        data-testid="rest-timer-back"
+      <ButtonIcon
+        name="rest-timer-collapse"
         testID="rest-timer-back"
+        accessibilityLabel="Collapse rest timer"
         className="relative items-center justify-center min-w-scaled-10 min-h-scaled-10"
         onPress={() => setIsExpanded(false)}
       >
@@ -253,13 +259,13 @@ export function RestTimer(props: IProps): JSX.Element | null {
         <View style={{ transform: [{ rotate: "180deg" }] }}>
           <IconBack color="white" />
         </View>
-      </Pressable>
-      <Pressable
-        data-testid="rest-timer-plus"
+      </ButtonIcon>
+      <ButtonIcon
+        name="rest-timer-plus"
         testID="rest-timer-plus"
+        accessibilityLabel="Plus 15 seconds"
         className="relative items-center justify-center px-1 min-w-scaled-10 min-h-scaled-10"
         onPress={() => {
-          trackClick("rest-timer-plus");
           props.dispatch(
             Thunk_updateTimer(timer + 15, nextEntryAndSetIndex?.entryIndex, nextEntryAndSetIndex?.setIndex, false)
           );
@@ -269,7 +275,7 @@ export function RestTimer(props: IProps): JSX.Element | null {
         <Text numberOfLines={1} className="font-bold text-text-alwayswhite" style={{ userSelect: "none" }}>
           +15s
         </Text>
-      </Pressable>
+      </ButtonIcon>
     </View>
   );
 
@@ -313,7 +319,8 @@ export function RestTimer(props: IProps): JSX.Element | null {
         layout={RestTimerLayoutTransition}
         className={bgClass}
         style={[
-          shadowStyle,
+          { boxShadow: Elevation_shadow(3, "around", Tailwind_isDark()) },
+          pulseStyle,
           { borderRadius: 8 },
           isExpanded ? { marginHorizontal: expandedSpacing * 2 } : { alignSelf: "flex-end", marginRight: 16 },
         ]}

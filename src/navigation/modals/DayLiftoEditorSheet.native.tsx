@@ -1,5 +1,6 @@
 import { JSX, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Platform, Pressable, View } from "react-native";
+import { Animated, Platform, View } from "react-native";
+import { ButtonIcon } from "../../components/buttonIcon";
 import { Directions, Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../components/button";
@@ -233,9 +234,15 @@ export function DayLiftoEditorSheet(props: IDayLiftoEditorSheetProps): JSX.Eleme
               )}
             </View>
             {!isFreeform && hint != null && hintDismissed ? (
-              <Pressable testID="day-liftoeditor-show-hint" className="p-1" onPress={() => setHintDismissed(false)}>
+              <ButtonIcon
+                name="day-liftoeditor-show-hint"
+                testID="day-liftoeditor-show-hint"
+                accessibilityLabel="Show hint"
+                className="p-1"
+                onPress={() => setHintDismissed(false)}
+              >
                 <IconHelp size={20 * iconScale} color={Tailwind_semantic().icon.neutral} />
-              </Pressable>
+              </ButtonIcon>
             ) : null}
             {/* Freeform "Apply" folds the text edits back into structured mode (the sheet stays
                 open); structured "Save" commits to the program and closes. */}

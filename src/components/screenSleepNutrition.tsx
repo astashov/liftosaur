@@ -1,4 +1,5 @@
 import { JSX, useCallback, useState } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
@@ -185,14 +186,15 @@ function HealthMetricRow(props: IHealthMetricRowProps): JSX.Element {
       <Text className={`font-semibold ${isHidden ? "text-text-secondary" : "text-text-primary"}`}>
         {formatHealthValue(statsKey, value.value)}
       </Text>
-      <Pressable
-        className={isHidden ? "p-3 nm-unhide-health-stat" : "p-3 nm-hide-health-stat"}
-        data-testid={isHidden ? "unhide-health-stat" : "hide-health-stat"}
+      <ButtonIcon
+        name="screen-sleep-nutrition-undo"
         testID={isHidden ? "unhide-health-stat" : "hide-health-stat"}
+        accessibilityLabel="Undo"
+        className={isHidden ? "p-3 nm-unhide-health-stat" : "p-3 nm-hide-health-stat"}
         onPress={onToggle}
       >
         {isHidden ? <IconUndo /> : <IconTrash />}
-      </Pressable>
+      </ButtonIcon>
     </View>
   );
 

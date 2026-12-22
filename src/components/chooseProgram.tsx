@@ -1,6 +1,7 @@
 import { JSX, useState } from "react";
 import { View, Pressable } from "react-native";
 import { TextInput } from "./primitives/textInput";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
@@ -72,11 +73,13 @@ export function ChooseProgramView(props: IProps): JSX.Element {
         <>
           <View className="flex-row border-b border-border-neutral">
             {["Yours", "Built-in"].map((label, index) => (
-              <Pressable
+              <FeedbackPressable
+                kind="dim"
+                accessibilityRole="tab"
+                isSelected={selectedTab === index}
                 key={label}
                 className="items-center flex-1 pb-2"
                 onPress={() => setSelectedTab(index)}
-                data-testid={`tab-${label.toLowerCase()}`}
                 testID={`tab-${label.toLowerCase()}`}
               >
                 <Text
@@ -89,7 +92,7 @@ export function ChooseProgramView(props: IProps): JSX.Element {
                 >
                   {label}
                 </Text>
-              </Pressable>
+              </FeedbackPressable>
             ))}
           </View>
           {selectedTab === 0 ? (

@@ -1,5 +1,6 @@
 import { JSX, useEffect, useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
+import { ButtonIcon } from "../../components/buttonIcon";
+import { View } from "react-native";
 import { IconUndo } from "../../components/icons/iconUndo";
 import { Tailwind_semantic } from "../../utils/tailwindConfig";
 import { IAccount } from "../../models/account";
@@ -122,19 +123,19 @@ export function DashboardEditorContent(props: IDashboardEditorContentProps): JSX
             />
           </h1>
         </div>
-        <Pressable
+        <ButtonIcon
+          name="dashboard-undo"
           testID="dashboard-undo"
-          data-testid="dashboard-undo"
           accessibilityLabel="Undo"
           className="p-2"
           disabled={!textDraft.canUndo}
           onPress={textDraft.undo}
         >
           <IconUndo width={22} height={22} color={undoColor(textDraft.canUndo)} />
-        </Pressable>
-        <Pressable
+        </ButtonIcon>
+        <ButtonIcon
+          name="dashboard-redo"
           testID="dashboard-redo"
-          data-testid="dashboard-redo"
           accessibilityLabel="Redo"
           className="p-2"
           disabled={!textDraft.canRedo}
@@ -143,7 +144,7 @@ export function DashboardEditorContent(props: IDashboardEditorContentProps): JSX
           <View style={{ transform: [{ scaleX: -1 }] }}>
             <IconUndo width={22} height={22} color={undoColor(textDraft.canRedo)} />
           </View>
-        </Pressable>
+        </ButtonIcon>
         <Button name="dashboard-save" kind="purple" disabled={!isDirty || isSaving} onClick={onSave}>
           {isSaving ? "Saving…" : isDirty ? "Save" : "Saved"}
         </Button>

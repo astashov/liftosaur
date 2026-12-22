@@ -1,6 +1,7 @@
 import { lb } from "lens-shmens";
 import { IDispatch, IThunk } from "./types";
 import { IState, updateState } from "../models/state";
+import { Toast_show } from "../models/toast";
 import {
   ISocialState,
   SocialState_applyFeedPage,
@@ -81,7 +82,7 @@ function applyFollowsResult(
   invalidate: boolean
 ): boolean {
   if (!result.success) {
-    updateState(dispatch, [lb<IState>().p("toast").record("Something went wrong. Try again.")], "Social error");
+    updateState(dispatch, [Toast_show("Something went wrong. Try again.")], "Social error");
     return false;
   }
   modifySocial(dispatch, accountId, "Apply follows", (social) => {
@@ -217,7 +218,7 @@ export function Thunk_react(ownerId: string, recordId: number, reaction: IReacti
       SocialState_settleReactionWrite(s, key, seq, result.success, Date.now())
     );
     if (!result.success) {
-      updateState(dispatch, [lb<IState>().p("toast").record("Couldn't save your reaction")], "Reaction error");
+      updateState(dispatch, [Toast_show("Couldn't save your reaction")], "Reaction error");
     }
   };
 }

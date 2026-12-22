@@ -1,5 +1,6 @@
 import { JSX, useEffect, useRef, useState } from "react";
-import { View, Pressable, Animated, Platform } from "react-native";
+import { View, Animated, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
 import { Text } from "./primitives/text";
 import { TimeUtils_formatHH, TimeUtils_formatMM } from "../utils/time";
 import { IconPlay } from "./icons/iconPlay";
@@ -57,9 +58,14 @@ export function Timer(props: IProps): JSX.Element {
 
   return (
     <View className="flex-row items-center" style={{ marginLeft: -8 }}>
-      <Pressable className="px-1" onPress={props.onPauseResume}>
+      <ButtonIcon
+        name={isPaused ? "workout-timer-resume" : "workout-timer-pause"}
+        accessibilityLabel={isPaused ? "Resume workout" : "Pause workout"}
+        className="px-1"
+        onPress={props.onPauseResume}
+      >
         {isPaused ? <IconPlay color="#607284" size={16} /> : <IconPause color="#607284" size={16} />}
-      </Pressable>
+      </ButtonIcon>
       <Text className={`text-sm font-semibold ${isPaused ? "text-text-error" : "text-text-success"}`}>
         {TimeUtils_formatHH(workoutTime)}
         <Animated.Text style={{ opacity: blinkOpacity }}>:</Animated.Text>

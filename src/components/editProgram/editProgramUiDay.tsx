@@ -1,5 +1,6 @@
 import { JSX, memo } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View } from "react-native";
 import { Text } from "../primitives/text";
 import { IPlannerState, IPlannerUi } from "../../pages/planner/models/types";
 import { ILensDispatch } from "../../utils/useLensReducer";
@@ -69,10 +70,11 @@ export const EditProgramUiDayView = memo(function EditProgramUiDayView(props: IE
         </View>
         <View className="flex-row items-center">
           <View>
-            <Pressable
-              data-testid="edit-day-muscles-d"
+            <ButtonIcon
+              name="day-muscles-d"
               testID="edit-day-muscles-d"
-              className="px-2 nm-day-muscles-d"
+              accessibilityLabel="Muscles"
+              className="px-2"
               onPress={() => {
                 props.plannerDispatch(
                   lb<IPlannerState>().p("ui").p("showDayStats").record(props.dayInWeekIndex),
@@ -82,11 +84,13 @@ export const EditProgramUiDayView = memo(function EditProgramUiDayView(props: IE
               }}
             >
               <IconMusclesD size={20} />
-            </Pressable>
+            </ButtonIcon>
           </View>
           <View>
-            <Pressable
-              className="w-scaled-8 pl-1 pr-2 items-center nm-edit-day-expand-collapse-day"
+            <ButtonIcon
+              name="edit-day-expand-collapse-day"
+              accessibilityLabel="Expand or collapse"
+              className="w-scaled-8 pl-1 pr-2 items-center"
               onPress={() => {
                 props.plannerDispatch(
                   lb<IPlannerState>()
@@ -108,7 +112,7 @@ export const EditProgramUiDayView = memo(function EditProgramUiDayView(props: IE
               }}
             >
               {isCollapsed ? <IconArrowRight /> : <IconArrowDown2 />}
-            </Pressable>
+            </ButtonIcon>
           </View>
         </View>
       </View>

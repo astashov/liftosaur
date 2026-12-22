@@ -1,5 +1,6 @@
 import { JSX, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, LayoutChangeEvent, Platform, Pressable, ScrollView, View } from "react-native";
+import { ButtonIcon } from "../../components/buttonIcon";
 import { Directions, Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CollectionUtils_compact } from "../../utils/collection";
@@ -475,9 +476,15 @@ export function ExerciseLiftoEditorSheet(props: IExerciseLiftoEditorSheetProps):
             )}
           </View>
           {!isFreeform && hint != null && hintDismissed ? (
-            <Pressable testID="exercise-liftoeditor-show-hint" className="p-1" onPress={() => setHintDismissed(false)}>
+            <ButtonIcon
+              name="exercise-liftoeditor-show-hint"
+              testID="exercise-liftoeditor-show-hint"
+              accessibilityLabel="Show hint"
+              className="p-1"
+              onPress={() => setHintDismissed(false)}
+            >
               <IconHelp size={20 * iconScale} color={Tailwind_semantic().icon.neutral} />
-            </Pressable>
+            </ButtonIcon>
           ) : null}
           {/* Freeform "Apply" folds the text edits back into structured mode (the sheet stays
               open); structured "Save" commits to the program and closes. */}

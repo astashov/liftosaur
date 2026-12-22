@@ -41,15 +41,19 @@ const uniwindRnRewrite = new NormalModuleReplacementPlugin(/^react-native$/, (re
   }
 });
 
-const uniwindStyleSheetRewrite = new NormalModuleReplacementPlugin(
-  /createOrderedCSSStyleSheet$/,
-  (resource) => {
-    const issuer = (resource.contextInfo && resource.contextInfo.issuer) || resource.context || "";
-    if (issuer.includes(`${require("path").sep}react-native-web${require("path").sep}dist${require("path").sep}exports${require("path").sep}StyleSheet${require("path").sep}`)) {
-      resource.request = require("path").resolve(__dirname, "node_modules/uniwind/dist/module/components/web/createOrderedCSSStyleSheet.js");
-    }
+const uniwindStyleSheetRewrite = new NormalModuleReplacementPlugin(/createOrderedCSSStyleSheet$/, (resource) => {
+  const issuer = (resource.contextInfo && resource.contextInfo.issuer) || resource.context || "";
+  if (
+    issuer.includes(
+      `${require("path").sep}react-native-web${require("path").sep}dist${require("path").sep}exports${require("path").sep}StyleSheet${require("path").sep}`
+    )
+  ) {
+    resource.request = require("path").resolve(
+      __dirname,
+      "node_modules/uniwind/dist/module/components/web/createOrderedCSSStyleSheet.js"
+    );
   }
-);
+});
 
 const lftMarkerPlugin = {
   apply(compiler) {
@@ -59,10 +63,7 @@ const lftMarkerPlugin = {
         (assets) => {
           for (const [name, source] of Object.entries(assets)) {
             if (/\.(js|css)$/.test(name) && !name.includes(".map")) {
-              compilation.updateAsset(
-                name,
-                new sources.ConcatSource("/* LFTSTART */\n", source, "\n/* LFTEND */")
-              );
+              compilation.updateAsset(name, new sources.ConcatSource("/* LFTSTART */\n", source, "\n/* LFTEND */"));
             }
           }
         }
@@ -113,6 +114,7 @@ const watchConfig = {
     extensions: [".ts", ".tsx", ".js"],
     alias: {
       "uniwind/components$": path.resolve(__dirname, "node_modules/uniwind/dist/module/components/web/index.js"),
+      "react-native-haptic-feedback$": false,
     },
   },
   plugins: [

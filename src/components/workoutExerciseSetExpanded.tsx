@@ -3,17 +3,17 @@ import { useCallback, useContext, useMemo, useState } from "react";
 import { View, Pressable, Platform } from "react-native";
 import { WorkoutTabStopContext } from "./workoutTabStopContext";
 import { Text } from "./primitives/text";
-import { IconCheckCircle } from "./icons/iconCheckCircle";
-import { IconPlayCircle } from "./icons/iconPlayCircle";
+import { WorkoutSetCheckButton } from "./workoutSetCheckButton";
 import { IconEdit2 } from "./icons/iconEdit2";
 import { IconBarbellPlates } from "./icons/iconBarbellPlates";
 import { EquipmentLoadPicture } from "./equipmentLoadPicture";
 import { Tailwind_semantic } from "../utils/tailwindConfig";
 import { Subscriptions_hasSubscription } from "../utils/subscriptions";
 import { LinkButton } from "./linkButton";
+import { ButtonIcon } from "./buttonIcon";
 import { InputNumber2 } from "./inputNumber2";
 import { InputWeight2 } from "./inputWeight2";
-import { WorkoutExerciseUtils_getBgColor100, WorkoutExerciseUtils_getIconColor } from "../utils/workoutExerciseUtils";
+import { WorkoutExerciseUtils_getBgColor100 } from "../utils/workoutExerciseUtils";
 import { DateUtils_formatDayMonth } from "../utils/date";
 import { ActionMenu, IActionMenuAction } from "./actionMenu";
 import type { IWorkoutExerciseSetBodyProps } from "./workoutExerciseSet";
@@ -109,15 +109,16 @@ export function WorkoutExerciseSetExpanded(props: IWorkoutExerciseSetBodyProps):
               </Pressable>
               <ActionMenu
                 renderTrigger={(open) => (
-                  <Pressable
-                    data-testid="set-options"
+                  <ButtonIcon
+                    name="set-options"
                     testID="set-options"
+                    accessibilityLabel="Set options"
                     className="px-4 py-2"
                     hitSlop={12}
                     onPress={open}
                   >
                     <IconEdit2 />
-                  </Pressable>
+                  </ButtonIcon>
                 )}
                 actions={actions}
                 onOpenChange={onOpenChange}
@@ -225,33 +226,14 @@ export function WorkoutExerciseSetExpanded(props: IWorkoutExerciseSetBodyProps):
                   onEditSetTimer={props.onEditSetTimer}
                 />
               ) : null}
-              {props.type === "workout" && set.setTimer != null && !set.isCompleted ? (
-                <Pressable
-                  tabIndex={tabIndex}
-                  dataSet={{ tabStop: "1" }}
-                  className="py-1 pl-2"
-                  data-testid="start-set-timer"
-                  testID="start-set-timer"
-                  onPress={props.onCompleteSet}
-                >
-                  <IconPlayCircle size={COMPLETE_ICON_SIZE} color={WorkoutExerciseUtils_getIconColor([set], false)} />
-                </Pressable>
-              ) : (
-                <Pressable
-                  tabIndex={tabIndex}
-                  dataSet={{ tabStop: "1" }}
-                  className="py-1 pl-2"
-                  data-testid="complete-set"
-                  testID="complete-set"
-                  onPress={props.onCompleteSet}
-                >
-                  <IconCheckCircle
-                    size={COMPLETE_ICON_SIZE}
-                    isChecked={true}
-                    color={WorkoutExerciseUtils_getIconColor([set], props.type === "warmup")}
-                  />
-                </Pressable>
-              )}
+              <WorkoutSetCheckButton
+                set={set}
+                type={props.type}
+                size={COMPLETE_ICON_SIZE}
+                className="py-1 pl-2"
+                checkPulse={props.checkPulse}
+                onCompleteSet={props.onCompleteSet}
+              />
             </View>
 
             {props.platesLine && (

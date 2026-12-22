@@ -1,4 +1,5 @@
 import { JSX } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { Pressable, View } from "react-native";
 import { Text } from "./primitives/text";
 import { FadeScrollView } from "./fadeScrollView";
@@ -40,14 +41,16 @@ export function LiftographPillBar(props: {
         ))}
       </FadeScrollView>
       <View className="flex-row items-center self-stretch border-l border-border-neutral">
-        <Pressable
+        <ButtonIcon
+          name="liftograph-hide-keyboard"
           testID="liftograph-hide-keyboard"
+          accessibilityLabel="Hide keyboard"
           className="items-center self-stretch justify-center w-scaled-10"
           hitSlop={{ top: 8, right: 8, bottom: 8, left: 4 }}
           onPress={props.onHideKeyboard}
         >
           <IconArrowDown2 width={13 * iconScale} height={8 * iconScale} />
-        </Pressable>
+        </ButtonIcon>
       </View>
     </View>
   );

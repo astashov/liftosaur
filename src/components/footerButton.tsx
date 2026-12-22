@@ -1,5 +1,6 @@
 import type { JSX } from "react";
-import { View, Pressable } from "react-native";
+import { View } from "react-native";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { Text } from "./primitives/text";
 import { ITab } from "../models/screen";
 import { StringUtils_dashcase } from "../utils/string";
@@ -18,10 +19,13 @@ export function FooterButton(props: IProps): JSX.Element {
   const isActive = props.name === props.currentTab;
   const dataCy = `footer-${StringUtils_dashcase(props.text)}`;
   return (
-    <Pressable
+    <FeedbackPressable
+      kind="icon"
       className="items-center flex-1 px-0.5"
-      data-testid={dataCy}
       testID={dataCy}
+      accessibilityRole="tab"
+      isSelected={isActive}
+      accessibilityLabel={props.text}
       onPress={isActive ? undefined : props.onClick}
     >
       <View className="relative flex-row items-center justify-center w-scaled-6 h-scaled-6">
@@ -33,6 +37,6 @@ export function FooterButton(props: IProps): JSX.Element {
       <Text numberOfLines={1} className={`pt-1 text-2xs ${isActive ? "text-text-purple" : "text-text-secondary"}`}>
         {props.text}
       </Text>
-    </Pressable>
+    </FeedbackPressable>
   );
 }

@@ -1,5 +1,6 @@
 import { JSX, memo as reactMemo, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { View, Pressable, Image, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, Image, Platform } from "react-native";
 import { TextInput } from "./primitives/textInput";
 import { NavScreenScrollContext } from "../navigation/NavScreenContent";
 import { useScrollProgressiveList } from "../utils/useScrollProgressiveList";
@@ -292,9 +293,15 @@ const MeasurementRow = reactMemo(function MeasurementRow(props: IMeasurementRowP
             {units}
           </Text>
         </View>
-        <Pressable className="p-3 nm-delete-stat" data-testid="delete-stat" testID="delete-stat" onPress={onDelete}>
+        <ButtonIcon
+          name="delete-stat"
+          testID="delete-stat"
+          accessibilityLabel="Delete"
+          className="p-3"
+          onPress={onDelete}
+        >
           <IconTrash />
-        </Pressable>
+        </ButtonIcon>
       </View>
     </MenuItemWrapper>
   );

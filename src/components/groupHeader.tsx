@@ -1,5 +1,6 @@
 import { JSX, Fragment, ReactNode, useState } from "react";
 import { View, Pressable, LayoutAnimation, Platform, UIManager } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
 import { Text } from "./primitives/text";
 import { StringUtils_dashcase } from "../utils/string";
 import { IconArrowDown2 } from "./icons/iconArrowDown2";
@@ -71,9 +72,15 @@ export function GroupHeader(props: IProps): JSX.Element {
       <View className="flex-row items-center justify-center">
         {props.rightAddOn}
         {props.help && (
-          <Pressable style={{ marginRight: -8 }} className="px-2" onPress={() => setIsHelpShown(!isHelpShown)}>
+          <ButtonIcon
+            name="group-header-help"
+            accessibilityLabel="Help"
+            style={{ marginRight: -8 }}
+            className="px-2"
+            onPress={() => setIsHelpShown(!isHelpShown)}
+          >
             <IconHelp size={20} color="#607284" />
-          </Pressable>
+          </ButtonIcon>
         )}
         {hasToggle && !props.leftExpandIcon ? isExpanded ? <IconArrowUp /> : <IconArrowDown2 /> : null}
       </View>

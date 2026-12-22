@@ -1,6 +1,6 @@
 import { JSX, ReactNode, useState } from "react";
 import { View, ScrollView, Platform, LayoutChangeEvent } from "react-native";
-import { Pressable } from "./primitives/pressable";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { Text } from "./primitives/text";
 import { StringUtils_dashcase } from "../utils/string";
 import { Scroller } from "./scroller";
@@ -53,14 +53,17 @@ export function ScrollableTabs(props: IScrollableTabsProps): JSX.Element {
           if (props.type === "squares") {
             const isSelected = selectedIndex === index;
             return (
-              <Pressable
+              <FeedbackPressable
+                kind="scale"
+                accessibilityRole="tab"
+                isSticky={true}
+                isSelected={isSelected}
                 key={label}
                 className={`px-3 py-2 rounded mr-2 ${
                   isSelected
                     ? "bg-background-default border border-button-primarybackground"
                     : "bg-background-subtle border border-background-default"
                 }`}
-                data-testid={nameClass}
                 testID={nameClass}
                 onPress={() => {
                   props.onChange?.(index);
@@ -68,7 +71,7 @@ export function ScrollableTabs(props: IScrollableTabsProps): JSX.Element {
                 }}
               >
                 <Text className={`text-sm ${isSelected ? "text-text-purple" : "text-text-secondary"}`}>{label}</Text>
-              </Pressable>
+              </FeedbackPressable>
             );
           }
 
@@ -83,10 +86,13 @@ export function ScrollableTabs(props: IScrollableTabsProps): JSX.Element {
               className="items-center border-b border-border-neutral"
               style={{ flexGrow: 1, flexShrink: 0, flexBasis: "auto" }}
             >
-              <Pressable
+              <FeedbackPressable
+                kind="dim"
+                accessibilityRole="tab"
+                isSticky={true}
+                isSelected={isSelected}
                 className="px-4 pb-1"
                 style={isSelected ? { borderBottomWidth: 2, borderBottomColor: activeColor } : undefined}
-                data-testid={nameClass}
                 testID={nameClass}
                 onPress={() => {
                   props.onChange?.(index);
@@ -100,7 +106,7 @@ export function ScrollableTabs(props: IScrollableTabsProps): JSX.Element {
                   {isInvalid ? "⚠️" : ""}
                   {label}
                 </Text>
-              </Pressable>
+              </FeedbackPressable>
             </View>
           );
         })}

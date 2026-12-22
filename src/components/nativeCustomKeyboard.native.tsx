@@ -1,6 +1,6 @@
 import { JSX, memo, ReactNode, useCallback, useMemo, useRef } from "react";
 import { View, Pressable, Platform, LayoutChangeEvent, StyleSheet } from "react-native";
-import ReactNativeHapticFeedback from "react-native-haptic-feedback";
+import { Haptics_play } from "../utils/haptics";
 import { Text } from "./primitives/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconKeyboardClose } from "./icons/iconKeyboardClose";
@@ -45,8 +45,6 @@ const keyboardShadowStyle = Platform.select({
   android: { elevation: 4 },
   default: {},
 });
-
-const HAPTIC_OPTIONS = { enableVibrateFallback: false, ignoreAndroidSystemSettings: false };
 
 export const NativeCustomKeyboard = memo(function NativeCustomKeyboard(props: INativeCustomKeyboardProps): JSX.Element {
   const insets = useSafeAreaInsets();
@@ -220,7 +218,7 @@ interface IUnitButtonProps {
 
 const UnitButton = memo(function UnitButton(props: IUnitButtonProps): JSX.Element {
   const onPress = useCallback(() => {
-    ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
+    Haptics_play("selection");
     props.onPress?.(props.unit);
   }, [props.onPress, props.unit]);
   const colors = Tailwind_semantic();

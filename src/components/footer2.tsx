@@ -1,5 +1,7 @@
 import { JSX } from "react";
-import { View, Pressable, Platform, Image } from "react-native";
+import { View, Platform, Image, ViewStyle } from "react-native";
+import { Elevation_shadow } from "../utils/elevation";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { ImagePreloader_uri } from "../utils/imagePreloader";
 import { Text } from "./primitives/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,13 +35,9 @@ function getHasErrorsInProgram(navCommon: INavCommon): boolean {
   return evaluatedProgram.errors.length > 0;
 }
 
-function getNativeShadowStyle(semantic: ReturnType<typeof Tailwind_semantic>): Record<string, unknown> {
-  const colors = Tailwind_colors();
-  const isDark = semantic.background.default === colors.black;
-  const shadowColor = isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.2)";
-  return {
-    boxShadow: [{ offsetX: 0, offsetY: -2, blurRadius: 6, spreadDistance: 0, color: shadowColor }],
-  };
+function getNativeShadowStyle(semantic: ReturnType<typeof Tailwind_semantic>): ViewStyle {
+  const isDark = semantic.background.default === Tailwind_colors().black;
+  return { boxShadow: Elevation_shadow(2, "up", isDark) };
 }
 
 export function Footer2View(props: IFooterProps): JSX.Element {
@@ -75,9 +73,10 @@ export function Footer2View(props: IFooterProps): JSX.Element {
           onClick={() => props.dispatch(Thunk_pushToEditProgram())}
         />
         <View className="items-center flex-1">
-          <Pressable
-            data-testid="footer-workout"
+          <FeedbackPressable
+            kind="scale"
             testID="footer-workout"
+            accessibilityLabel="Workout"
             className="-mt-scaled-6"
             onPress={() => {
               if (props.navCommon.isOngoingProgress) {
@@ -88,7 +87,7 @@ export function Footer2View(props: IFooterProps): JSX.Element {
             }}
           >
             <CreateButton isActive={currentTab === "workout"} />
-          </Pressable>
+          </FeedbackPressable>
           <Text
             numberOfLines={1}
             className={`text-2xs pt-0.5 ${currentTab === "workout" ? "text-text-purple" : "text-text-secondary"}`}

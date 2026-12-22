@@ -1,5 +1,6 @@
 import { JSX, ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View } from "react-native";
 import { IconCloseCircle } from "./icons/iconCloseCircle";
 import { useActiveGraph } from "./activeGraphContext";
 import { ILineChartHandle } from "./lineChart";
@@ -20,9 +21,14 @@ export function GraphLegendOverlay(props: IGraphLegendOverlayProps): JSX.Element
       dataSet={{ graphLegend: "true" }}
       style={{ top: -60, zIndex: 10, padding: 8 }}
     >
-      <Pressable onPress={props.onClose} style={{ position: "absolute", top: 4, right: 4, zIndex: 20 }}>
+      <ButtonIcon
+        name="graph-legend-overlay-close-circle"
+        accessibilityLabel="Close"
+        style={{ position: "absolute", top: 4, right: 4, zIndex: 20 }}
+        onPress={props.onClose}
+      >
         <IconCloseCircle size={18} />
-      </Pressable>
+      </ButtonIcon>
       {props.children}
     </View>
   );

@@ -1,5 +1,6 @@
 import { JSX, useEffect, useRef, useState } from "react";
-import { View, Pressable, Image } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View, Image } from "react-native";
 import { TextRaw as Text } from "../primitives/text";
 import { SvgUri } from "react-native-svg";
 import { Svg, Path, SvgXml } from "../primitives/svg";
@@ -128,14 +129,16 @@ export function TourModalContent(props: ITourModalProps): JSX.Element | null {
           <View className="h-10" />
         )}
 
-        <Pressable
-          className="absolute z-10 p-1 nm-tour-close"
+        <ButtonIcon
+          name="tour-close"
           testID="tour-close"
+          accessibilityLabel="Close"
+          className="absolute z-10 p-1"
           style={{ top: 8, right: 8 }}
           onPress={handleClose}
         >
           <IconCloseCircleOutline size={24} />
-        </Pressable>
+        </ButtonIcon>
 
         <View className="flex-row items-center justify-center px-8" style={{ height: 120 }}>
           <DinoImage filename={currentStep.dino} height={120} />

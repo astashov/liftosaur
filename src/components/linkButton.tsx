@@ -1,12 +1,14 @@
 import { JSX, ReactNode } from "react";
-import { GestureResponderEvent, Pressable } from "react-native";
 import { Text } from "./primitives/text";
+import { FeedbackPressable } from "./primitives/feedbackPressable";
 import { useTrackClick } from "../utils/clickTracking";
+
+const LINK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 interface IProps {
   name: string;
-  onPress?: (e: GestureResponderEvent) => void;
-  onClick?: (e: GestureResponderEvent) => void;
+  onPress?: () => void;
+  onClick?: () => void;
   className?: string;
   children?: ReactNode;
   testID?: string;
@@ -32,21 +34,20 @@ export function LinkButton(props: IProps): JSX.Element {
   const accessibilityLabel = typeof children === "string" ? children : undefined;
   const trackClick = useTrackClick();
   const userOnPress = props.onPress || props.onClick;
-  const onPress = (e: GestureResponderEvent): void => {
+  const onPress = (): void => {
     trackClick(props.name, props.className);
-    userOnPress?.(e);
+    userOnPress?.();
   };
   return (
-    <Pressable
-      accessibilityRole="button"
+    <FeedbackPressable
+      kind="dim"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       testID={testID}
-      data-testid={testID}
       disabled={props.disabled}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      hitSlop={LINK_HIT_SLOP}
     >
       {containsString(children) ? <Text className={textCn}>{children}</Text> : children}
-    </Pressable>
+    </FeedbackPressable>
   );
 }

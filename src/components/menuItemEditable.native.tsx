@@ -1,4 +1,5 @@
 import { JSX, Dispatch, ReactNode, SetStateAction, useRef, useEffect, RefObject } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { View, Pressable, Platform } from "react-native";
 import { TextInput, ITextInput } from "./primitives/textInput";
 import { Text } from "./primitives/text";
@@ -79,14 +80,15 @@ export function MenuItemEditable(props: IMenuItemEditableProps): JSX.Element {
           <Text className="ml-1 text-text-secondary">{props.valueUnits}</Text>
         )}
         {props.value != null && props.hasClear && (
-          <Pressable
-            className="p-2"
+          <ButtonIcon
+            name="menu-item-editable-trash"
             testID={`menu-item-delete-${StringUtils_dashcase(props.name)}`}
-            data-testid={`menu-item-delete-${StringUtils_dashcase(props.name)}`}
+            accessibilityLabel="Delete"
+            className="p-2"
             onPress={() => props.onChange?.(undefined)}
           >
             <IconTrash />
-          </Pressable>
+          </ButtonIcon>
         )}
         {props.after}
       </Pressable>

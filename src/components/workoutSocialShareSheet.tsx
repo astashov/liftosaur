@@ -7,7 +7,6 @@ import { Button } from "./button";
 import { Dialog_alert } from "../utils/dialog";
 import { WorkoutShareOutput } from "./workoutShareOutput";
 import { IconCamera } from "./icons/iconCamera";
-import { IconSpinner } from "./icons/iconSpinner";
 import { WorkoutShareOutputWithBg } from "./workoutShareOutputWithBg";
 import { ImageShareUtils } from "../utils/imageshare";
 import { LinkButton } from "./linkButton";
@@ -120,7 +119,7 @@ export function WorkoutSocialShareSheet(props: IWorkoutShareSheetProps): JSX.Ele
           <Button
             name="share-workout"
             kind="purple"
-            disabled={isLoading}
+            isLoading={isLoading}
             className="w-32"
             onClick={async () => {
               setIsLoading(true);
@@ -137,7 +136,7 @@ export function WorkoutSocialShareSheet(props: IWorkoutShareSheetProps): JSX.Ele
               }
             }}
           >
-            {isLoading ? <IconSpinner color="white" width={16} height={16} /> : "Share"}
+            Share
           </Button>
         </View>
       </View>

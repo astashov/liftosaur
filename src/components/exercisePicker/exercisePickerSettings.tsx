@@ -1,5 +1,6 @@
 import type { JSX } from "react";
-import { View, Pressable } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View } from "react-native";
 import { Text } from "../primitives/text";
 import { IExercisePickerState, ISettings } from "../../types";
 import { ILensDispatch } from "../../utils/useLensReducer";
@@ -22,11 +23,12 @@ export function ExercisePickerSettings(props: IProps): JSX.Element {
   return (
     <View className="flex-1 pb-4">
       <View className="flex-row items-center py-4 mt-2">
-        <Pressable
+        <ButtonIcon
+          name="navbar-back"
+          testID="navbar-back"
+          accessibilityLabel="Back"
           className="px-4 py-2"
           hitSlop={12}
-          data-testid="navbar-back"
-          testID="navbar-back"
           onPress={() => {
             props.dispatch(
               lb<IExercisePickerState>()
@@ -37,7 +39,7 @@ export function ExercisePickerSettings(props: IProps): JSX.Element {
           }}
         >
           <IconBack />
-        </Pressable>
+        </ButtonIcon>
         <Text className="flex-1 pr-12 font-bold text-center">Settings</Text>
       </View>
       <View className="px-4">

@@ -1,4 +1,5 @@
 import { JSX } from "react";
+import { ButtonIcon } from "./buttonIcon";
 import { Pressable, View } from "react-native";
 import { Text } from "./primitives/text";
 import { LinkButton } from "./linkButton";
@@ -76,10 +77,11 @@ export function EquipmentList(props: IEquipmentListProps): JSX.Element {
                 {summary}
               </Text>
             </View>
-            <Pressable
-              className="p-2"
+            <ButtonIcon
+              name="equipment-list-duplicate2"
               testID={`copy-equipment-${StringUtils_dashcase(name)}`}
-              data-testid={`copy-equipment-${StringUtils_dashcase(name)}`}
+              accessibilityLabel="Duplicate"
+              className="p-2"
               onPress={async () => {
                 if (!(await Dialog_confirm(EditEquipment_copyListConfirmText(props.allEquipment, key)))) {
                   return;
@@ -91,11 +93,12 @@ export function EquipmentList(props: IEquipmentListProps): JSX.Element {
               }}
             >
               <IconDuplicate2 />
-            </Pressable>
-            <Pressable
-              className="p-2"
+            </ButtonIcon>
+            <ButtonIcon
+              name="equipment-list-eye-closed"
               testID={`delete-equipment-${StringUtils_dashcase(name)}`}
-              data-testid={`delete-equipment-${StringUtils_dashcase(name)}`}
+              accessibilityLabel={isBuiltIn ? "Hide" : "Delete"}
+              className="p-2"
               onPress={async () => {
                 if (isBuiltIn || (await Dialog_confirm("Are you sure?"))) {
                   EditEquipment_setDeleted(props.dispatch, props.gymId, key, true);
@@ -103,7 +106,7 @@ export function EquipmentList(props: IEquipmentListProps): JSX.Element {
               }}
             >
               {isBuiltIn ? <IconEyeClosed /> : <IconTrash />}
-            </Pressable>
+            </ButtonIcon>
             <Text className="text-text-secondary">›</Text>
           </Pressable>
         );

@@ -1,5 +1,6 @@
 import { JSX, useCallback, useState } from "react";
 import { View, Pressable } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { MenuItemWrapper } from "./menuItem";
@@ -33,9 +34,14 @@ export function ImporterLiftosaurCsv(props: IImporterLiftosaurCsvProps): JSX.Ele
             </Pressable>
           </View>
           <View className="items-center justify-center ml-2">
-            <Pressable className="p-2" onPress={() => setShowHelp(!showHelp)}>
+            <ButtonIcon
+              name="importer-csv-help"
+              accessibilityLabel="Help"
+              className="p-2"
+              onPress={() => setShowHelp(!showHelp)}
+            >
               <IconHelp />
-            </Pressable>
+            </ButtonIcon>
           </View>
         </View>
         {showHelp && (

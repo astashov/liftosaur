@@ -1,4 +1,5 @@
 import { JSX, ReactNode, useState } from "react";
+import { ButtonIcon } from "../buttonIcon";
 import { Platform, Pressable, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { Text } from "../primitives/text";
@@ -72,17 +73,29 @@ export function EquipmentEditorActions(props: { actions: IEquipmentEditorAction[
 
 export function EquipmentEditorRemove(props: { onPress: () => void; testID: string }): JSX.Element {
   return (
-    <Pressable className="p-2" testID={props.testID} data-testid={props.testID} onPress={props.onPress}>
+    <ButtonIcon
+      name="equipment-editor-parts-trash"
+      testID={props.testID}
+      accessibilityLabel="Delete"
+      className="p-2"
+      onPress={props.onPress}
+    >
       <IconTrash width={14} height={18} />
-    </Pressable>
+    </ButtonIcon>
   );
 }
 
 export function EquipmentEditorClose(props: { onPress: () => void; testID: string }): JSX.Element {
   return (
-    <Pressable className="p-2" testID={props.testID} data-testid={props.testID} onPress={props.onPress}>
+    <ButtonIcon
+      name="equipment-editor-parts-close2"
+      testID={props.testID}
+      accessibilityLabel="Close"
+      className="p-2"
+      onPress={props.onPress}
+    >
       <IconClose2 size={14} />
-    </Pressable>
+    </ButtonIcon>
   );
 }
 

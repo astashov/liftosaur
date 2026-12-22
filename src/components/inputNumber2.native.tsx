@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { View, Pressable, Animated, ScrollView, Dimensions, LayoutChangeEvent } from "react-native";
-import ReactNativeHapticFeedback from "react-native-haptic-feedback";
+import { Haptics_play } from "../utils/haptics";
 import { Text } from "./primitives/text";
 import { StringUtils_dashcase } from "../utils/string";
 import { n, MathUtils_clamp } from "../utils/math";
@@ -37,7 +37,6 @@ import { lg } from "../utils/posthog";
 
 export type IInputCommitMode = "live" | "debounced" | "blur";
 
-const HAPTIC_OPTIONS = { enableVibrateFallback: false, ignoreAndroidSystemSettings: false };
 // A line height of 1.0 clips the glyph top on iOS. 0.23 measured to within one screen pixel of
 // centered digits, with the flex parent centering the margin box.
 const LARGE_LINE_HEIGHT = 1.2;
@@ -388,7 +387,7 @@ function InputNumber2Inner(props: IInputNumber2Props): JSX.Element {
   }, []);
 
   const handleInput = useCallback((key: string) => {
-    ReactNativeHapticFeedback.trigger("impactLight", HAPTIC_OPTIONS);
+    Haptics_play("light");
     let newValue = valueRef.current;
     if (!isTypingRef.current) {
       newValue = "";
@@ -447,7 +446,7 @@ function InputNumber2Inner(props: IInputNumber2Props): JSX.Element {
   }, []);
 
   const handlePlus = useCallback(() => {
-    ReactNativeHapticFeedback.trigger("impactMedium", HAPTIC_OPTIONS);
+    Haptics_play("light");
     if (debounceTimerRef.current != null) {
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
@@ -466,7 +465,7 @@ function InputNumber2Inner(props: IInputNumber2Props): JSX.Element {
   }, []);
 
   const handleMinus = useCallback(() => {
-    ReactNativeHapticFeedback.trigger("impactMedium", HAPTIC_OPTIONS);
+    Haptics_play("light");
     if (debounceTimerRef.current != null) {
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;

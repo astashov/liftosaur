@@ -1,11 +1,8 @@
 import { JSX, memo, MutableRefObject, useState } from "react";
-import { View } from "react-native";
 import type RB from "rollbar";
 import { IDispatch } from "../ducks/types";
 import { IHistoryRecord, ISettings } from "../types";
 import { Button } from "./button";
-import { IconSpinner } from "./icons/iconSpinner";
-import { Tailwind_colors } from "../utils/tailwindConfig";
 import { Dialog_alert } from "../utils/dialog";
 import { WorkoutFinish_run } from "../utils/workoutFinish";
 
@@ -26,7 +23,7 @@ function WorkoutFinishButtonInner(props: IWorkoutFinishButtonProps): JSX.Element
       name={isCurrent ? "finish-workout" : "save-history-record"}
       kind="purple"
       buttonSize="md"
-      disabled={isFinishing}
+      isLoading={isFinishing}
       data-testid="finish-workout"
       testID="finish-workout"
       className={isCurrent ? "ls-finish-workout" : "ls-save-history-record"}
@@ -48,15 +45,7 @@ function WorkoutFinishButtonInner(props: IWorkoutFinishButtonProps): JSX.Element
         });
       }}
     >
-      {isFinishing ? (
-        <View className="px-2">
-          <IconSpinner width={20} height={20} color={Tailwind_colors().white} />
-        </View>
-      ) : isCurrent ? (
-        "Finish"
-      ) : (
-        "Save"
-      )}
+      {isCurrent ? "Finish" : "Save"}
     </Button>
   );
 }

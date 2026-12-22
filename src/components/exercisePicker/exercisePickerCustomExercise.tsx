@@ -1,5 +1,6 @@
 import { JSX, useRef, useState } from "react";
-import { View, Pressable, ScrollView, Platform } from "react-native";
+import { ButtonIcon } from "../buttonIcon";
+import { View, ScrollView, Platform } from "react-native";
 import { Text } from "../primitives/text";
 import { ISettings, ICustomExercise, IExercisePickerScreen } from "../../types";
 import { Button } from "../button";
@@ -38,17 +39,18 @@ export function ExercisePickerCustomExercise(props: IExercisePickerCustomExercis
     <View className="flex-1" style={{ marginTop: -12 }}>
       <SheetDragHandle>
         <View className="flex-row items-center pt-0 pb-4 mt-2">
-          <Pressable
+          <ButtonIcon
+            name="navbar-back"
+            testID="navbar-back"
+            accessibilityLabel="Back"
             className="px-4 py-2"
             hitSlop={12}
-            data-testid="navbar-back"
-            testID="navbar-back"
             onPress={() => {
               props.onGoBack("Pop screen in exercise picker screen stack");
             }}
           >
             {props.screenStack.length > 1 ? <IconBack /> : <IconClose2 size={22} />}
-          </Pressable>
+          </ButtonIcon>
           <View className="flex-1" />
           <View className="px-4">
             <Button

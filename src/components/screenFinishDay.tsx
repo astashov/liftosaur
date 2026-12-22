@@ -1,5 +1,6 @@
 import { JSX, useState } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, Platform } from "react-native";
 import { SvgUri, SvgXml } from "react-native-svg";
 import { BundledImages_svgXml } from "../utils/bundledImages";
 import { Text } from "./primitives/text";
@@ -45,7 +46,6 @@ import { Muscle_getMuscleGroupName } from "../models/muscle";
 import { IconDoc } from "./icons/iconDoc";
 import { LiftohistorySerializer_serialize } from "../liftohistory/liftohistorySerializer";
 import { navigateToModal } from "../navigation/navigationService";
-import { useTrackClick } from "../utils/clickTracking";
 
 interface IProps {
   history: IHistoryRecord[];
@@ -231,63 +231,63 @@ interface IMobileShareProps {
 
 function MobileShare(props: IMobileShareProps): JSX.Element {
   const historyRecordId = props.record.id;
-  const trackClick = useTrackClick();
   return (
     <View className="px-gutter py-4">
       <GroupHeader name="Share it!" />
       <View className="flex-row justify-between gap-4">
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="finishday-share-igstory"
             testID="finish-day-share-igstory"
-            className="nm-finishday-share-igstory"
+            accessibilityLabel="Share to Instagram"
             onPress={() => {
-              trackClick("finishday-share-igstory");
               navigateToModal("socialShareModal", { type: "igstory", historyRecordId });
             }}
           >
             <IconInstagram />
-          </Pressable>
+          </ButtonIcon>
           <Text className="text-xs text-text-secondary">IG Story</Text>
         </View>
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="finishday-share-igfeed"
             testID="finish-day-share-igfeed"
-            className="nm-finishday-share-igfeed"
+            accessibilityLabel="Share to Instagram"
             onPress={() => {
-              trackClick("finishday-share-igfeed");
               navigateToModal("socialShareModal", { type: "igfeed", historyRecordId });
             }}
           >
             <IconInstagram />
-          </Pressable>
+          </ButtonIcon>
           <Text className="text-xs text-text-secondary">IG Feed</Text>
         </View>
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="finishday-share-tiktok"
             testID="finish-day-share-tiktok"
-            className="nm-finishday-share-tiktok"
+            accessibilityLabel="Share to TikTok"
             onPress={() => {
-              trackClick("finishday-share-tiktok");
               navigateToModal("socialShareModal", { type: "tiktok", historyRecordId });
             }}
           >
             <IconTiktok />
-          </Pressable>
+          </ButtonIcon>
           <Text className="text-xs text-text-secondary">Tiktok</Text>
         </View>
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="finishday-share-text"
             testID="finish-day-share-text"
-            className="items-center justify-center w-scaled-10 h-scaled-10 rounded-full nm-finishday-share-text bg-background-subtle"
+            accessibilityLabel="Copy"
+            className="items-center justify-center w-scaled-10 h-scaled-10 rounded-full bg-background-subtle"
             onPress={() => {
-              trackClick("finishday-share-text");
               const text = LiftohistorySerializer_serialize(props.record, props.settings);
               ClipboardUtils_copy(text);
               Dialog_alert("Copied!");
             }}
           >
             <IconDoc />
-          </Pressable>
+          </ButtonIcon>
           <Text className="text-xs text-text-secondary">Text</Text>
         </View>
         <View className="items-center">
@@ -296,7 +296,7 @@ function MobileShare(props: IMobileShareProps): JSX.Element {
             record={props.record}
             settings={props.settings}
             icon={<IconKebab />}
-            onPress={() => trackClick("finishday-share-more")}
+            name="finishday-share-more"
           />
           <Text className="text-xs text-text-secondary">More</Text>
         </View>
@@ -346,8 +346,10 @@ function WebappShare(props: IWebappShareProps): JSX.Element {
           <Text className="text-xs text-text-secondary">Image</Text>
         </View>
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="finishday-share-text"
             testID="finishday-share-text"
+            accessibilityLabel="Copy"
             className="items-center justify-center w-scaled-10 h-scaled-10 rounded-full bg-background-subtle"
             onPress={() => {
               const text = LiftohistorySerializer_serialize(props.record, props.settings);
@@ -356,11 +358,13 @@ function WebappShare(props: IWebappShareProps): JSX.Element {
             }}
           >
             <IconDoc />
-          </Pressable>
+          </ButtonIcon>
           <Text className="text-xs text-text-secondary">Text</Text>
         </View>
         <View className="items-center">
-          <Pressable
+          <ButtonIcon
+            name="screen-finish-day-link"
+            accessibilityLabel="Copy link"
             className="items-center justify-center w-scaled-10 h-scaled-10 rounded-full bg-background-subtle"
             onPress={() => {
               if (userId) {
@@ -373,7 +377,7 @@ function WebappShare(props: IWebappShareProps): JSX.Element {
             }}
           >
             <IconLink />
-          </Pressable>
+          </ButtonIcon>
           {copiedLink ? (
             <View className="flex-row">
               <Text className="text-xs text-text-secondary">Copied: </Text>

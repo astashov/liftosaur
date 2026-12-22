@@ -15,7 +15,7 @@ appId: ${APP_ID}
     id: navbar-back
 - scrollUntilVisible:
     element:
-      text: "Vibration"
+      text: "Timer vibration"
     direction: DOWN
     centerElement: true
 - takeScreenshot: rest-timer-sound

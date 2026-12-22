@@ -1,13 +1,13 @@
 import { JSX, useCallback, useEffect, useRef } from "react";
 import { Animated, Pressable, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { lb } from "lens-shmens";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
-import { IState, updateState } from "../models/state";
+import { IToast, updateState } from "../models/state";
+import { Toast_clearIfCurrent } from "../models/toast";
 
 interface IProps {
-  toast?: string;
+  toast?: IToast;
   dispatch: IDispatch;
 }
 
@@ -20,18 +20,24 @@ export function Toast(props: IProps): JSX.Element | null {
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const useNativeDriver = Platform.OS !== "web";
 
+  const toastId = toast?.id;
   const dismiss = useCallback(() => {
     if (timerRef.current != null) {
       clearTimeout(timerRef.current);
       timerRef.current = undefined;
     }
-    Animated.timing(opacity, { toValue: 0, duration: 250, useNativeDriver }).start(() => {
-      updateState(dispatch, [lb<IState>().p("toast").record(undefined)], "Dismiss toast");
+    if (toastId == null) {
+      return;
+    }
+    Animated.timing(opacity, { toValue: 0, duration: 250, useNativeDriver }).start(({ finished }) => {
+      if (finished) {
+        updateState(dispatch, [Toast_clearIfCurrent(toastId)], "Dismiss toast");
+      }
     });
-  }, [opacity, dispatch, useNativeDriver]);
+  }, [opacity, dispatch, useNativeDriver, toastId]);
 
   useEffect(() => {
-    if (toast == null) {
+    if (toastId == null) {
       return;
     }
     opacity.setValue(0);
@@ -42,7 +48,7 @@ export function Toast(props: IProps): JSX.Element | null {
         clearTimeout(timerRef.current);
       }
     };
-  }, [toast, opacity, useNativeDriver, dismiss]);
+  }, [toastId, opacity, useNativeDriver, dismiss]);
 
   if (toast == null) {
     return null;
@@ -70,7 +76,7 @@ export function Toast(props: IProps): JSX.Element | null {
         onPress={dismiss}
       >
         <Text className="text-sm font-semibold text-center text-text-alwayswhite" numberOfLines={2}>
-          {toast}
+          {toast.message}
         </Text>
       </Pressable>
     </Animated.View>

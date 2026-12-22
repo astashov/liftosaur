@@ -1,4 +1,5 @@
 import { JSX, useRef } from "react";
+import { ButtonIcon } from "../../components/buttonIcon";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { lb } from "lens-shmens";
@@ -115,15 +116,19 @@ export function NavModalDashboards(): JSX.Element {
                     {dashboard.name}
                   </Text>
                 </Pressable>
-                <Pressable
+                <ButtonIcon
+                  name="nav-modal-dashboards-edit2"
                   testID={`dashboards-rename-${dashboard.id}`}
+                  accessibilityLabel="Edit"
                   className="p-2"
                   onPress={() => onRename(dashboard)}
                 >
                   <IconEdit2 size={20} />
-                </Pressable>
-                <Pressable
+                </ButtonIcon>
+                <ButtonIcon
+                  name="nav-modal-dashboards-duplicate2"
                   testID={`dashboards-duplicate-${dashboard.id}`}
+                  accessibilityLabel="Duplicate"
                   className="p-2"
                   onPress={() =>
                     apply(
@@ -135,14 +140,16 @@ export function NavModalDashboards(): JSX.Element {
                   }
                 >
                   <IconDuplicate2 />
-                </Pressable>
-                <Pressable
+                </ButtonIcon>
+                <ButtonIcon
+                  name="nav-modal-dashboards-trash"
                   testID={`dashboards-delete-${dashboard.id}`}
+                  accessibilityLabel="Delete"
                   className="p-2"
                   onPress={() => onDelete(dashboard)}
                 >
                   <IconTrash />
-                </Pressable>
+                </ButtonIcon>
               </View>
             ))}
           </ScrollView>

@@ -43,6 +43,10 @@ export function NavScreenContent(props: {
     onLayout: onScrollViewLayout,
     onContentSizeChange,
   } = useNavScreenScroll({ footerHeight, stickyHeaderHeight, onScrolledChange });
+  const scrollAnimatedY = contextValue.scrollAnimatedY;
+  useEffect(() => {
+    navigation.setOptions({ navScrollY: scrollAnimatedY });
+  }, [navigation, scrollAnimatedY]);
 
   const onFooterLayout = useCallback((e: LayoutChangeEvent) => {
     setFooterHeight(e.nativeEvent.layout.height);

@@ -1,5 +1,6 @@
 import { JSX, ReactNode, useMemo, useState } from "react";
-import { View, Pressable, Platform } from "react-native";
+import { ButtonIcon } from "./buttonIcon";
+import { View, Platform } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { IProgram, ISettings, ISubscription, IStats } from "../types";
@@ -78,9 +79,10 @@ export function ProgramPreview(props: IProps): JSX.Element {
               )}
             </View>
             {!hideMuscles && (
-              <Pressable
-                data-testid="program-show-muscles"
+              <ButtonIcon
+                name="program-show-muscles"
                 testID="program-show-muscles"
+                accessibilityLabel="Muscles"
                 className="p-2"
                 onPress={() => {
                   if (isWeb) {
@@ -91,7 +93,7 @@ export function ProgramPreview(props: IProps): JSX.Element {
                 }}
               >
                 <IconMuscles2 />
-              </Pressable>
+              </ButtonIcon>
             )}
           </View>
           <View>
