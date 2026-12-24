@@ -10,6 +10,10 @@ frequency: 3
 age: "3_to_12_months"
 duration: "60-90"
 goal: "hypertrophy"
+videoId: "Uj6n1D7P52w"
+videoTitle: "Arnold's beginner program fits on a napkin"
+videoDate: "2026-12-17T15:14:12Z"
+videoDuration: "PT36S"
 ---
 
 Very simple hypertrophy program - just 6 exercises repeated each day, with progression if you hit 13+ reps on last set.

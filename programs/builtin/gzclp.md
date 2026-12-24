@@ -10,6 +10,10 @@ frequency: 3
 age: "3_to_12_months"
 duration: "45-60"
 goal: "strength"
+videoId: "ILT4fHA02Fg"
+videoTitle: "GZCLP: what to do when you stall (5x3, 6x2, 10x1)"
+videoDate: "2026-12-12T22:05:08Z"
+videoDuration: "PT43S"
 ---
 
 Popular linear progression workout routine, based on the [GZCL method](http://swoleateveryheight.blogspot.com/2016/02/gzcl-applications-adaptations.html), featuring well-balanced exercise selection, and proven progression scheme. It's great for beginners, you could choose it right after 3-6 month course of [Basic Beginner](/programs/basicBeginner) program.

@@ -116,6 +116,7 @@ import { EditProgram_initPlannerState } from "./editProgram";
 import { ProgramSet_getEvaluatedWeight } from "./programSet";
 import { Stats_getCurrentMovingAverageBodyweight } from "./stats";
 import { LiftoscriptRandom_init, LiftoscriptRandom_seed } from "../liftoscriptRandom";
+import type { IProgramVideo } from "./programVideo";
 
 declare let __HOST__: string;
 
@@ -141,6 +142,7 @@ export interface IProgramIndexEntry {
   weeksCount?: number;
   datePublished?: string;
   dateModified?: string;
+  video?: IProgramVideo;
 }
 
 export interface IExportedProgram {

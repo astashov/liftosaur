@@ -75,6 +75,7 @@ export interface IJsonLdVideoObject {
   description: string;
   thumbnailUrl: string;
   uploadDate?: string;
+  duration?: string;
   contentUrl?: string;
   embedUrl: string;
 }
@@ -171,6 +172,7 @@ function jsonLdToSchema(ld: IJsonLd): object {
         description: ld.description,
         thumbnailUrl: ld.thumbnailUrl,
         ...(ld.uploadDate ? { uploadDate: ld.uploadDate } : {}),
+        ...(ld.duration ? { duration: ld.duration } : {}),
         ...(ld.contentUrl ? { contentUrl: ld.contentUrl } : {}),
         embedUrl: ld.embedUrl,
       };

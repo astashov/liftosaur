@@ -10,6 +10,10 @@ frequency: 5
 age: "3_to_12_months"
 duration: "30-45"
 goal: "strength"
+videoId: "E_85mzcBaeM"
+videoTitle: "Easy Strength: never train to failure, never even get tired"
+videoDate: "2026-12-23T22:12:51Z"
+videoDuration: "PT45S"
 ---
 
 Dan John and Pavel Tsatsouline's minimalist strength program. Pick a press, a hinge, a squat, a loaded carry, and ab work - then do them every session for 40 workouts. Most days you do 2 sets of 5 at a weight that feels like a warmup. The magic is in the accumulated volume: show up, punch the clock, and strength sneaks up on you. A repeating 2-week cycle varies the rep scheme - 2x5 most days, 5-3-2 on test days, 6 ascending singles, and one light recovery session. This implementation adds a barbell row for dedicated pulling volume.

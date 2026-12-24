@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { IJsonLd, IJsonLdFAQEntry, Page } from "../../components/page";
 import { FaqMarkdown_parse } from "../../utils/faqMarkdown";
 import { IProgramIndexEntry } from "../../models/program";
+import { ProgramVideo_jsonLd } from "../../models/programVideo";
 import { IProgram } from "../../types";
 import { ProgramDetailsContent } from "./programDetailsContent";
 
@@ -107,6 +108,9 @@ function buildJsonLd(
   const result: IJsonLd[] = [article, breadcrumbs, app];
   if (faqEntries.length > 0) {
     result.push({ type: "FAQPage", questions: faqEntries });
+  }
+  if (indexEntry?.video) {
+    result.push(ProgramVideo_jsonLd(program.id, indexEntry.video, description));
   }
   return result;
 }

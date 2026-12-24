@@ -4,6 +4,7 @@ import { IProgram, IUnit } from "../../types";
 import { ProgramDetailsWorkoutPlayground } from "./programDetails/programDetailsWorkoutPlayground";
 import { ProgramDetailsUpsell } from "./programDetails/programDetailsUpsell";
 import { ProgramDetailsAddButton } from "./programDetails/programDetailsAddButton";
+import { ProgramDetailsVideo } from "./programDetails/programDetailsVideo";
 import {
   IProgramIndexEntry,
   Program_fullProgram,
@@ -83,6 +84,7 @@ export function ProgramDetailsContent(props: IProgramDetailsContentProps): JSX.E
               )}
             </div>
           )}
+          {indexEntry?.video && <ProgramDetailsVideo programId={program.id} video={indexEntry.video} />}
           <Markdown
             className="program-details-description"
             value={descriptionText}

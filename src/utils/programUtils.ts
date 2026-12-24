@@ -2,6 +2,7 @@ import { IExerciseType, IPlannerProgramWeek } from "../types";
 import { PlannerProgram_evaluateFull, PlannerProgram_evaluateText } from "../pages/planner/models/plannerProgram";
 import { Settings_build } from "../models/settings";
 import { IProgramIndexEntry } from "../models/program";
+import { ProgramVideo_fromFrontmatter } from "../models/programVideo";
 import { IProgramDetail } from "../api/service";
 
 export function extractLiftoscriptBlock(content: string): { markdown: string; liftoscript: string } {
@@ -206,6 +207,10 @@ export function parseProgramMarkdownContent(
   }
   if (frontmatter.goal != null) {
     entry.goal = frontmatter.goal as string;
+  }
+  const video = ProgramVideo_fromFrontmatter(frontmatter);
+  if (video) {
+    entry.video = video;
   }
 
   const detail: IProgramDetail = {

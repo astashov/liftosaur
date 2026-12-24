@@ -10,6 +10,10 @@ frequency: 3
 age: "more_than_year"
 duration: "30-45"
 goal: "hypertrophy"
+videoId: "kGRRRW7C6Ys"
+videoTitle: "One set per exercise. That's the whole workout?"
+videoDate: "2026-12-19T16:53:33Z"
+videoDuration: "PT45S"
 ---
 
 Mike Mentzer's Heavy Duty is a minimalist Push/Pull/Legs program built on High Intensity Training (HIT) principles. Each exercise is performed for just 1 working set taken to absolute muscular failure, with signature pre-exhaustion supersets pairing isolation exercises with compound movements. This is the 1993 "Ideal Routine" — the most widely practiced version and the one Mentzer prescribed to his personal training clients.

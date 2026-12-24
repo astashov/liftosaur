@@ -10,6 +10,10 @@ frequency: 3
 age: "less_than_3_months"
 duration: "60-90"
 goal: "hypertrophy"
+videoId: "BKTY8COf6t4"
+videoTitle: "30 lb of muscle in 6 weeks? A 100-year-old squat program"
+videoDate: "2026-12-14T14:45:13Z"
+videoDuration: "PT44S"
 ---
 
 Super Squats is the 20-rep "breathing squat" program from Randall Strossen's 1989 book. You take the weight you can squat for 10 reps and do 20 reps with it, in one set, taking deep breaths between reps. Then you add 5lb to the bar every single workout, three times a week, for six weeks. A light pullover follows right after the squat. The rest of the session is a short list of basic barbell lifts - behind the neck press, bench press, bent over row, barbell curl and stiff leg deadlift. Eat a lot and drink milk - the program only works in a big calorie surplus.
