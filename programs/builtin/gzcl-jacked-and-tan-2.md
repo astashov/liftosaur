@@ -216,7 +216,7 @@ Incline Curl[4,1-6] / ...t3
 ## Day 1
 // **T1**. Warmup up to **8 RM** for the first set, then try a 8RM, tap the first
 // set and enter the 8RM weight you get. Then, do the drop sets (based on 1RM)
-t1 / 1x8 80%+ (8RM), 2x6 70% (TM 75%), 1x6+ 70% (TM 75%)
+t1 / 1x8 80%+ (8RM), 2x5 70% (TM 75%), 1x5+ 70% (TM 75%)
 t2a / 4x8 60% (TM 60%)
 // **T2b.** Same as in T1 - work up to 12RM, then record the weight.
 // Then, do MRS (Max Rep Sets) - i.e. AMRAP, as many reps as possible
@@ -259,9 +259,9 @@ t3 / 1x16 55%+ (16RM), 3x8+ 55% (MRS)
 # Week 4
 ## Day 1
 // **T1**.
-t1 / 1x4 90%+ (4RM), 2x4 75% (TM 80%), 1x4+ 75% (TM 80%)
+t1 / 1x4 90%+ (4RM), 2x3 77.5% (TM 82.5%), 1x3+ 77.5% (TM 82.5%)
 // **T2a.**
-t2a / 5x4 70% (TM 70%)
+t2a / 5x4 75% (TM 75%)
 // **T2b.**
 t2b / 1x8 73%+ (8RM), 3x5+ 73% (MRS)
 // **T3.** Same as **T2b**, just 14RM
@@ -317,22 +317,22 @@ t3 / 1x10 75%+ (10RM), 3x5+ 75% (MRS)
 // **T1**. It's start of the next cycle, where drop sets are based on your first set.
 // Work up to your 6RM, after that, do the drop sets, that are 85% of your new 6RM.
 t1 / 1x6 85%+ (6RM), 4x3 72.5% (6RM 85%), 1x3+ 72.5% (6RM 85%)
-t2a/ 6x5 70% (TM 70%)
+t2a / 5x6 70% (TM 70%)
 t2b / 1x12 68%+ (12RM), 3x8+ 68% (MRS)
 
-Deficit Deadlift[2,7-10] / ...t2a
+Deficit Deadlift[2,7-11] / ...t2a
 Incline Row[3,7-10] / ...t2b
 
 ## Day 2
-Bench Press Close Grip[2,7-10] / ...t2a
+Bench Press Close Grip[2,7-11] / ...t2a
 Shoulder Press[3,7-10] / ...t2b
 
 ## Day 3
-Front Squat[2,7-10] / ...t2a
+Front Squat[2,7-11] / ...t2a
 Lat Pulldown[3,7-10] / ...t2b
 
 ## Day 4
-Incline Bench Press[2,7-10] / ...t2a
+Incline Bench Press[2,7-11] / ...t2a
 Push Press[3,7-10] / ...t2b
 
 
@@ -348,35 +348,35 @@ t2b / 1x10 73%+ (10RM), 3x6+ 73% (MRS)
 t3 / 1x18 50%+ (18RM), 3x10+ 50% (MRS)
 
 // ...t3
-Triceps Pushdown[4,8-10] / ...t3
+Triceps Pushdown[4,8-11] / ...t3
 // ...t3
-Bent Over Row, Cable[4,8-10] / ...t3
+Bent Over Row, Cable[4,8-11] / ...t3
 // ...t3
-Hammer Curl, Dumbbell[4,8-10] / ...t3
+Hammer Curl, Dumbbell[4,8-11] / ...t3
 
 ## Day 2
 // ...t3
-Shrug[4,8-10] / ...t3
+Shrug[4,8-11] / ...t3
 // ...t3
-Pec Deck[4,8-10] / ...t3
+Pec Deck[4,8-11] / ...t3
 // ...t3
-Face Pull, Cable[4,8-10] / ...t3
+Face Pull, Cable[4,8-11] / ...t3
 
 ## Day 3
 // ...t3
-Leg Extension[4,8-10] / ...t3
+Leg Extension[4,8-11] / ...t3
 // ...t3
-Bent Over One Arm Row[4,8-10] / ...t3
+Bent Over One Arm Row[4,8-11] / ...t3
 // ...t3
-Bicep Curl, EZ Bar[4,8-10] / ...t3
+Bicep Curl, EZ Bar[4,8-11] / ...t3
 
 ## Day 4
 // ...t3
-Triceps Pushdown[4,8-10] / ...t3
+Triceps Pushdown[4,8-11] / ...t3
 // ...t3
-Shrug[4,8-10] / ...t3
+Shrug[4,8-11] / ...t3
 // ...t3
-Incline Curl[4,8-10] / ...t3
+Incline Curl[4,8-11] / ...t3
 
 
 # Week 9
@@ -416,6 +416,8 @@ t3 / 1x14 65%+ (14RM), 3x8+ 65% (MRS)
 # Week 11
 ## Day 1
 t1 / 1x3 92%+ (3RM), 2x1 82% (3RM 90%), 1x1+ 82% (3RM 90%)
+t2a / 7x2 85% (TM 85%)
+t3 / 1x12 70%+ (12RM), 3x7+ 70% (MRS)
 
 ## Day 2
 
