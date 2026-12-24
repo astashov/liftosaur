@@ -938,6 +938,7 @@ But assigning new values is only allowed to the following:
 - `RPE`
 - `timers`
 - `numberOfSets`
+- `status`
 
 So, to change the 2nd set, you do `weights[2] = 60lb`, and to change all sets, you do `weights = 50lb`.
 You **cannot** change the sets that already completed, if you try that, it'd be ignored.
@@ -953,6 +954,20 @@ Bicep Curl / 3x5 30lb 180s / update: custom() {~
 ```
 
 Use `=` with the full value here, not `+=`. If you untap the set and tap it again, the script runs again, and `+=` would add the extra rest twice.
+
+You can also change the color of the set you just tapped, with `status`. Set it to `1` for green, `0` for yellow, or `-1` for red. For example, make the set red if it was harder than planned:
+
+```
+Squat / 3x5 200lb @8+ / update: custom() {~
+  if (setIndex > 0 && completedRPE[setIndex] > RPE[setIndex]) {
+    status = -1
+  }
+~}
+```
+
+`status` is one value, not an array, so you can't write `status[1]`. It only works in `update` scripts, and it only changes the color - `lp`, `dp` and `sum` ignore it. If you don't set it, the set gets its usual color. If you read it before setting it, it's `0`. In the initial run, when `setIndex` is 0, setting it does nothing.
+
+The color stays the same if you edit the reps or the weight after that. Untap the set and tap it again to run the script again.
 
 You cannot change other set variations, weeks or days, so syntax like `weights[1:2:3:4]` is not allowed, you can only do `weights` or `weights[1]`.
 

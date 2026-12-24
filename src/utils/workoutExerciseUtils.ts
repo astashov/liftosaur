@@ -1,25 +1,19 @@
-import { ISetsStatus, Reps_isFinished, Reps_isCompleted, Reps_isInRangeCompleted } from "../models/set";
+import { Reps_setWarmupStatus } from "../models/set";
+import { ISetsStatus, SetStatus_ofSets } from "../models/setStatus";
 import { ISet } from "../types";
 import { Tailwind_semantic, Tailwind_colors } from "./tailwindConfig";
 
 export function WorkoutExerciseUtils_getColor(sets: ISet[], isWarmup: boolean): string {
-  if (sets.length === 0) {
-    return "purple";
-  }
-  if (Reps_isFinished(sets)) {
-    if (isWarmup) {
+  const status = isWarmup ? Reps_setWarmupStatus(sets) : SetStatus_ofSets(sets);
+  switch (status) {
+    case "success":
       return "green";
-    } else {
-      if (Reps_isCompleted(sets)) {
-        return "green";
-      } else if (Reps_isInRangeCompleted(sets)) {
-        return "yellow";
-      } else {
-        return "red";
-      }
-    }
-  } else {
-    return "purple";
+    case "in-range":
+      return "yellow";
+    case "failed":
+      return "red";
+    case "not-finished":
+      return "purple";
   }
 }
 

@@ -480,6 +480,8 @@ void _VCustomExerciseMatches;
 export const VCustomExercise: v.GenericSchema<ICustomExercise> = _VCustomExercise;
 export type IAllCustomExercises = Partial<Record<string, ICustomExercise>>;
 
+export type ISetStatusValue = -1 | 0 | 1;
+
 export interface ISet {
   vtype: "set";
   index: number;
@@ -506,6 +508,7 @@ export interface ISet {
   completedRpe?: number;
   completedSetTimer?: number;
   completedSetTimerLeft?: number;
+  statusOverride?: ISetStatusValue;
   programSetIndex?: number;
 }
 const _VSet = v.object({
@@ -534,6 +537,7 @@ const _VSet = v.object({
   completedRpe: v.optional(v.number()),
   completedSetTimer: v.optional(v.number()),
   completedSetTimerLeft: v.optional(v.number()),
+  statusOverride: v.optional(v.picklist([-1, 0, 1])),
   programSetIndex: v.optional(v.number()),
 });
 const _VSetMatches: IEquals<v.InferOutput<typeof _VSet>, ISet> = true;

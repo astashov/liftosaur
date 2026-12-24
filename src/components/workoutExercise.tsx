@@ -28,7 +28,7 @@ import { Subscriptions_hasSubscription } from "../utils/subscriptions";
 import { GraphExercise } from "./graphExercise";
 import { ExerciseAllTimePRs } from "./exerciseAllTimePRs";
 import { ExerciseHistory } from "./exerciseHistory";
-import { Reps_setsStatus } from "../models/set";
+import { SetStatus_ofSets } from "../models/setStatus";
 import { Weight_build } from "../models/weight";
 import { WorkoutExerciseCard } from "./workoutExerciseCard";
 import { usePerfRenderCount } from "../utils/usePerfRenderCount";
@@ -140,7 +140,7 @@ function WorkoutExerciseInner(props: IWorkoutExerciseProps): JSX.Element {
       .run();
   }, [isHeavyContentReady, history, exerciseType, props.settings.units, formula]);
   const showPrs = maxWeight.value > 0 || max1RM.value > 0;
-  const status = Reps_setsStatus(props.entry.sets);
+  const status = SetStatus_ofSets(props.entry.sets);
 
   const [activeGraphId, setActiveGraphId] = useState<string | null>(null);
   const activeGraphValue = useMemo<IActiveGraphContext>(

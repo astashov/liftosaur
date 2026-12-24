@@ -1,4 +1,4 @@
-import { ISetsStatus } from "../models/set";
+import { ISetsStatus } from "../models/setStatus";
 import { ITimedSetSide } from "../types";
 
 export interface ILiveActivitySet {

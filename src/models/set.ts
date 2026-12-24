@@ -2,7 +2,6 @@ import { CollectionUtils_groupBy, CollectionUtils_inGroupsOf } from "../utils/co
 import {
   Weight_display,
   Weight_eqNull,
-  Weight_gte,
   Weight_print,
   Weight_printNull,
   Weight_multiply,
@@ -15,10 +14,9 @@ import { ISet, IHistoryRecord, IHistoryEntry, IWeight, IUnit } from "../types";
 import { ObjectUtils_clone } from "../utils/object";
 import { UidFactory_generateUid } from "../utils/generator";
 import { Progress_getNextEntry } from "./progress";
+import { ISetsStatus, SetStatus_of } from "./setStatus";
 
 export type IProgramReps = number;
-
-export type ISetsStatus = "success" | "in-range" | "failed" | "not-finished";
 
 export interface IDisplaySet {
   dimReps?: boolean;
@@ -30,9 +28,8 @@ export interface IDisplaySet {
   rpe?: string;
   askWeight?: boolean;
   unit?: string;
-  isCompleted?: boolean;
+  status?: ISetsStatus;
   isRpeFailed?: boolean;
-  isInRange?: boolean;
   timer?: number;
   setTimer?: number;
   setTimerLeft?: number;
@@ -84,9 +81,8 @@ export function Reps_setToDisplaySet(set: ISet, isNext: boolean, units: IUnit): 
         : undefined,
     unit: completedOrRequiredWeight?.unit ?? units,
     askWeight: set.askWeight,
-    isCompleted: Reps_isCompletedSet(set),
+    status: SetStatus_of(set),
     isRpeFailed: set.completedRpe != null && set.completedRpe > (set.rpe ?? 0),
-    isInRange: set.minReps != null ? set.completedReps != null && set.completedReps >= set.minReps : undefined,
     setTimer: isNext ? set.setTimer : set.completedSetTimer,
     setTimerLeft: isNext ? undefined : set.completedSetTimerLeft,
     isOverflowSetTimer: isNext ? set.isOverflowSetTimer : undefined,
@@ -142,7 +138,13 @@ export function Reps_addSet(
 
   return [
     ...sets,
-    { ...ObjectUtils_clone(lastSet), id: UidFactory_generateUid(6), isCompleted: false, index: maxIndex + 1 },
+    {
+      ...ObjectUtils_clone(lastSet),
+      id: UidFactory_generateUid(6),
+      isCompleted: false,
+      statusOverride: undefined,
+      index: maxIndex + 1,
+    },
   ];
 }
 
@@ -191,10 +193,6 @@ export function Reps_newSet(isUnilateral: boolean, index: number): ISet {
   };
 }
 
-export function Reps_isCompleted(sets: ISet[]): boolean {
-  return sets.length > 0 && sets.every((set) => Reps_isCompletedSet(set));
-}
-
 export function Reps_setWarmupStatus(sets: ISet[]): ISetsStatus {
   if (sets.length === 0) {
     return "not-finished";
@@ -203,41 +201,6 @@ export function Reps_setWarmupStatus(sets: ISet[]): ISetsStatus {
     return "success";
   } else {
     return "not-finished";
-  }
-}
-
-export function Reps_setsStatus(sets: ISet[]): ISetsStatus {
-  if (Reps_isCompleted(sets)) {
-    return "success";
-  } else if (Reps_isInRangeCompleted(sets)) {
-    return "in-range";
-  } else if (!Reps_isFinished(sets)) {
-    return "not-finished";
-  } else {
-    return "failed";
-  }
-}
-
-export function Reps_isCompletedSet(set: ISet): boolean {
-  if (set.completedReps != null && set.completedWeight != null) {
-    return (
-      !!set.isCompleted &&
-      (set.reps == null || set.completedReps >= set.reps) &&
-      (set.weight == null || Weight_gte(set.completedWeight, set.weight))
-    );
-  } else {
-    return false;
-  }
-}
-
-export function Reps_isInRangeCompletedSet(set: ISet): boolean {
-  if (set.completedReps != null && set.completedWeight != null) {
-    return (
-      (set.weight == null || Weight_gte(set.completedWeight, set.weight)) &&
-      (set.minReps != null ? set.completedReps >= set.minReps : set.reps == null || set.completedReps >= set.reps)
-    );
-  } else {
-    return false;
   }
 }
 
@@ -259,10 +222,6 @@ export function Reps_isFinishedSet(s: ISet): boolean {
 
 export function Reps_toKey(set: ISet): string {
   return `${Weight_printNull(set.weight)}-${Weight_printNull(set.completedWeight)}-${set.reps}-${set.minReps}-${set.isAmrap}-${set.rpe}-${set.askWeight}-${set.completedReps}-${set.completedRepsLeft}-${set.completedRpe}-${set.isCompleted}-${set.completedSetTimer}-${set.completedSetTimerLeft}`;
-}
-
-export function Reps_isInRangeCompleted(sets: ISet[]): boolean {
-  return sets.some((s) => s.minReps != null) && sets.every((s) => Reps_isInRangeCompletedSet(s));
 }
 
 export function Reps_enforceCompletedSet(set: ISet): ISet {
@@ -318,7 +277,8 @@ export function Reps_group(sets: ISet[], isNext?: boolean): ISet[][] {
           (isNext && last.isOverflowSetTimer !== set.isOverflowSetTimer) ||
           last.auto !== set.auto ||
           (!isNext && last.completedSetTimer !== set.completedSetTimer) ||
-          (!isNext && last.completedSetTimerLeft !== set.completedSetTimerLeft))
+          (!isNext && last.completedSetTimerLeft !== set.completedSetTimerLeft) ||
+          (!isNext && SetStatus_of(last) !== SetStatus_of(set)))
       ) {
         memo.push([]);
         lastGroup = memo[memo.length - 1];

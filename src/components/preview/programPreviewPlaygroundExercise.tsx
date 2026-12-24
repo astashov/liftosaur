@@ -14,7 +14,8 @@ import {
 import { IHistoryEntry, IHistoryRecord, IProgramState, ISettings, IStats } from "../../types";
 import { ComparerUtils_noFns } from "../../utils/comparer";
 import { IDispatch } from "../../ducks/types";
-import { Reps_isFinished, Reps_isCompleted } from "../../models/set";
+import { SetStatus_ofSets } from "../../models/setStatus";
+import { PreviewExerciseCompletion_complete } from "../../models/previewExerciseCompletion";
 import { IconCheckCircle } from "../icons/iconCheckCircle";
 import { IconEditSquare } from "../icons/iconEditSquare";
 import { lb } from "lens-shmens";
@@ -24,7 +25,7 @@ import { StringUtils_dashcase } from "../../utils/string";
 import { IPlannerProgramExercise } from "../../pages/planner/models/types";
 import { PlannerProgramExercise_currentDescription } from "../../pages/planner/models/plannerProgramExercise";
 import { WorkoutExerciseAllSets } from "../workoutExerciseAllSets";
-import { WorkoutExerciseUtils_getBgColor50 } from "../../utils/workoutExerciseUtils";
+import { WorkoutExerciseUtils_getBgColor50, WorkoutExerciseUtils_getColor } from "../../utils/workoutExerciseUtils";
 import { Tailwind_semantic } from "../../utils/tailwindConfig";
 import { Equipment_getEquipmentNameForExerciseType } from "../../models/equipment";
 import { GroupHeader } from "../groupHeader";
@@ -45,25 +46,12 @@ interface IProps {
   dispatch: IDispatch;
 }
 
-function getColor(entry: IHistoryEntry): string {
-  if (entry.sets.length === 0) {
-    return "purple";
-  }
-  if (Reps_isFinished(entry.sets)) {
-    if (Reps_isCompleted(entry.sets)) {
-      return "green";
-    } else {
-      return "red";
-    }
-  } else {
-    return "purple";
-  }
-}
-
 function getBgColor100(entry: IHistoryEntry): string {
-  const color = getColor(entry);
+  const color = WorkoutExerciseUtils_getColor(entry.sets, false);
   if (color === "green") {
     return "bg-greenv2-100";
+  } else if (color === "yellow") {
+    return "bg-color-yellow100";
   } else if (color === "red") {
     return "bg-redv2-100";
   } else {
@@ -308,36 +296,16 @@ function PlaygroundExerciseTopBar(props: IPlaygroundExerciseTopBarProps): JSX.El
               props.dispatch({
                 type: "UpdateProgress",
                 lensRecordings: [
-                  lb<IHistoryRecord>()
-                    .pi("entries")
-                    .i(props.index)
-                    .p("sets")
-                    .recordModify((sets) =>
-                      sets.map((s) => {
-                        const newSet = { ...s, completedReps: s.reps, completedWeight: s.weight };
-                        return newSet.completedReps != null && newSet.completedWeight != null
-                          ? { ...newSet, isCompleted: true }
-                          : s;
-                      })
-                    ),
-                  lb<IHistoryRecord>()
-                    .pi("entries")
-                    .i(props.index)
-                    .p("warmupSets")
-                    .recordModify((sets) =>
-                      sets.map((s) => {
-                        const newSet = { ...s, completedReps: s.reps, completedWeight: s.weight };
-                        return newSet.completedReps != null && newSet.completedWeight != null
-                          ? { ...newSet, isCompleted: true }
-                          : s;
-                      })
-                    ),
+                  lb<IHistoryRecord>().pi("entries").i(props.index).recordModify(PreviewExerciseCompletion_complete),
                 ],
                 desc: "complete-all-sets",
               });
             }}
           >
-            <IconCheckCircle isChecked={true} color={Reps_isCompleted(props.entry.sets) ? "#38A169" : "#BAC4CD"} />
+            <IconCheckCircle
+              isChecked={true}
+              color={SetStatus_ofSets(props.entry.sets) === "success" ? "#38A169" : "#BAC4CD"}
+            />
           </ButtonIcon>
         )}
       </View>

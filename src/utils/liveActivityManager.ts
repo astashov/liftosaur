@@ -3,7 +3,8 @@ import { ExerciseImageUtils_url } from "../models/exerciseImage";
 import { Program_evaluate, Program_getProgramExercise } from "../models/program";
 import { ProgramExercise_hasUserPromptedVars } from "../models/programExercise";
 import { Progress_shouldShowAmrapModal, Progress_getNextEntry, Progress_getActiveSetTimer } from "../models/progress";
-import { Reps_setsStatus, Reps_findNextSetIndex, Reps_displayWeight } from "../models/set";
+import { Reps_findNextSetIndex, Reps_displayWeight } from "../models/set";
+import { SetStatus_of } from "../models/setStatus";
 import { Weight_realizeLoad, Weight_print } from "../models/weight";
 import { EquipmentLoadText_line } from "../models/equipmentLoadText";
 import { IPlannerProgramExercise } from "../pages/planner/models/types";
@@ -84,7 +85,7 @@ export function LiveActivityManager_getLiveActivityEntry(
     entryIndex: progress.entries.indexOf(entry),
     setIndex,
     completedSets: allSets.map((s, i) => ({
-      status: Reps_setsStatus([s]),
+      status: SetStatus_of(s),
       isWarmup: i < entry.warmupSets.length,
     })),
     targetReps: set.reps

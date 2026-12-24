@@ -3,6 +3,7 @@ import { SyntaxNode } from "@lezer/common";
 import { ILiftoscriptErrorDetails } from "./syntaxErrorTypes";
 import { IScriptBindings, IScriptFnContext } from "./models/progress";
 import { LiftoscriptSetWrites_canWrite } from "./models/liftoscriptSetWrites";
+import { SetStatus_clampValue } from "./models/setStatus";
 import {
   IScriptFunctionTable,
   IScriptFnName,
@@ -600,13 +601,17 @@ export class LiftoscriptEvaluator {
                   "askweights",
                   "amraps",
                   "logrpes",
+                  "status",
                   ...LiftoscriptFns_writableWarmupBindings,
                 ].indexOf(name) === -1
               ) {
                 this.error(`Cannot assign to '${name}'`, variableNode, { type: "readonlyVariable", data: { name } });
               }
               const indexExprs = variableNode.getChildren(NodeName.VariableIndex);
-              if ((name === "numberOfSets" || name === "numberOfWarmupSets") && indexExprs.length > 0) {
+              if (
+                (name === "numberOfSets" || name === "numberOfWarmupSets" || name === "status") &&
+                indexExprs.length > 0
+              ) {
                 this.error(`${name} is not an array`, variableNode, { type: "notAnArray", data: { name } });
               } else if (indexExprs.length > 1) {
                 this.error(`Can't assign to set variations, weeks or days here`, variableNode, {
@@ -639,6 +644,12 @@ export class LiftoscriptEvaluator {
           assert(NodeName.VariableExpression);
         }
         const name = this.getValue(nameNode);
+        if (name === "status" && this.mode === "planner" && !this.isDashboard) {
+          this.error(`'status' can only be used in update scripts`, nameNode, {
+            type: "unknownVariable",
+            data: { name },
+          });
+        }
         if (indexExpr != null) {
           if (!this.environment.indexableBindings.has(name)) {
             this.error(`${name} is not an array variable`, nameNode, { type: "notAnArray", data: { name } });
@@ -772,6 +783,12 @@ export class LiftoscriptEvaluator {
         b[key][i] = key === "warmupReps" ? Math.round(value) : value;
       }
     }
+    return value;
+  }
+
+  private changeStatus(expression: SyntaxNode): number {
+    const value = SetStatus_clampValue(this.evaluateToNumber(expression));
+    this.bindings.status = value;
     return value;
   }
 
@@ -1294,6 +1311,8 @@ export class LiftoscriptEvaluator {
           return this.recordVariableUpdate(variable, expression, indexExprs, "=");
         } else if (this.mode === "update" && variable === "numberOfSets") {
           return this.changeNumberOfSets(expression, "=");
+        } else if (this.mode === "update" && variable === "status") {
+          return this.changeStatus(expression);
         } else if (this.mode === "update" && variable === "numberOfWarmupSets") {
           return this.changeNumberOfWarmupSets(expression, "=");
         } else if (

@@ -58,6 +58,7 @@ const bindings: IScriptBindings = {
   numberOfSets: 3,
   completedNumberOfSets: 3,
   setIndex: 1,
+  status: 0,
   ...Progress_emptyWarmupBindings(),
   setVariationIndex: 1,
   exerciseVariationIndex: 1,

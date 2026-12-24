@@ -17,6 +17,25 @@
 -->
 
 ---
+date: 2026-12-24
+title: Change completed set colors from update scripts
+---
+
+When you finish a set, it becomes green, yellow or red, based on the reps and weight you did. Now you can override that in your `update:` scripts. For that, set the `status` variable to `1` for green, `0` for yellow, and `-1` for red.
+
+For example, make the set red if it was harder than planned:
+
+```liftoscript
+Squat / 3x5 200lb @8+ / update: custom() {~
+  if (setIndex > 0 && completedRPE[setIndex] > RPE[setIndex]) {
+    status = -1
+  }
+~}
+```
+
+`status` changes the color of the set you just finished. The color stays if you edit the reps or weight later. To run the script again, uncheck the set and check it again.
+
+---
 date: 2026-11-23
 title: Big warmups rework
 ---

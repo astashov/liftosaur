@@ -43,6 +43,7 @@ export const VScriptBindings = v.object({
   bodyweight: VWeight,
   descriptionIndex: v.number(),
   setIndex: v.number(),
+  status: v.optional(v.number()),
   warmupWeights: optionalWeights,
   warmupReps: optionalNumbers,
   warmupTimers: optionalNumbers,

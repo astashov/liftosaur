@@ -147,9 +147,6 @@
   "src/components/preview/programPreviewPlayground.tsx": {
     "long-view": "predates the rule"
   },
-  "src/components/preview/programPreviewPlaygroundExercise.tsx": {
-    "decision-in-view:anonymous#1": "predates the rule"
-  },
   "src/components/preview/webWorkoutModals.tsx": {
     "decision-in-view:anonymous#1": "predates the rule"
   },

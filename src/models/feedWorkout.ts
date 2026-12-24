@@ -35,6 +35,7 @@ export type IFeedSet = Pick<
   | "completedRpe"
   | "completedSetTimer"
   | "completedSetTimerLeft"
+  | "statusOverride"
 >;
 
 export interface IFeedExercise {
@@ -115,6 +116,7 @@ export function FeedWorkout_projectSet(set: ISet): IFeedSet {
     completedRpe: set.completedRpe,
     completedSetTimer: set.completedSetTimer,
     completedSetTimerLeft: set.completedSetTimerLeft,
+    statusOverride: set.statusOverride,
   };
 }
 

@@ -419,6 +419,8 @@ Bench Press / 3x8 / update: custom() {~
 
 Extra read var: `setIndex` (0 = initial run before any sets). Writable: `weights[set]`, `reps[set]`, `minReps[set]`, `RPE[set]`, `timers[set]`, `setTime[set]`, `numberOfSets`, `amraps[set]`, `logrpes[set]`, `askweights[set]` (no week/day targeting). Cannot modify already-completed sets.
 
+`status = 1`, `0` or `-1` colors the set just completed green, yellow or red. It's one value, not an array (`status[1]` is an error), and works only in `update:`. It changes only the color, `lp`/`dp`/`sum` ignore it. The exercise gets the color of its worst set.
+
 You can specify both `update: custom()` and any `progress:` on the same exercise.
 
 ### Bodyweight and Assisted Exercises

@@ -112,9 +112,9 @@ export const HistoryRecordSet = memo(function HistoryRecordSet(props: IHistoryRe
   // warning yellow as the closest design-system color.
   const repsColor = isNext
     ? secondary
-    : set.isCompleted
+    : set.status === "success"
       ? sem.text.success
-      : set.isInRange
+      : set.status === "in-range"
         ? Tailwind_colors().yellow[600]
         : sem.text.error;
   const rpeColor = isNext ? secondary : set.isRpeFailed ? sem.text.error : sem.text.success;
@@ -122,9 +122,9 @@ export const HistoryRecordSet = memo(function HistoryRecordSet(props: IHistoryRe
   const autoColor = isNext ? secondary : sem.syntax.auto;
   const dataCy = isNext
     ? "history-entry-sets-next"
-    : set.isCompleted
+    : set.status === "success"
       ? "history-entry-sets-completed"
-      : set.isInRange
+      : set.status === "in-range"
         ? "history-entry-sets-in-range"
         : "history-entry-sets-incompleted";
 

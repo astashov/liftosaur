@@ -26,4 +26,10 @@ describe("Reps_addSet", () => {
     const added = Reps_addSet([current], false, undefined, false, "kg");
     expect(added[1].weight).to.deep.equal(Weight_build(45, "lb"));
   });
+
+  it("does not copy the color a script gave to the last set", () => {
+    const current = set({ statusOverride: -1 });
+    expect(Reps_addSet([current], false)[1].statusOverride).to.equal(undefined);
+    expect(Reps_addSet([current], false, undefined, true)[1].statusOverride).to.equal(undefined);
+  });
 });

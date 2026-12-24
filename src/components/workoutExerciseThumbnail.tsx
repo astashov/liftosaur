@@ -5,7 +5,7 @@ import { FastText } from "./primitives/fastText";
 import { StyledText, StyledText_cls } from "../utils/styledText";
 import { useRem } from "../utils/useRem";
 import { Exercise_get } from "../models/exercise";
-import { Reps_setsStatus } from "../models/set";
+import { SetStatus_ofSets } from "../models/setStatus";
 import { IHistoryEntry, ISettings } from "../types";
 import {
   WorkoutExerciseUtils_setsStatusToBorderColor,
@@ -36,7 +36,7 @@ function WorkoutExerciseThumbnailInner(props: IWorkoutExerciseThumbnailProps): J
     return entries && entries.some((e) => e.id === entry.id);
   });
   const supersetColor = colorAndSupersetGroup ? colorAndSupersetGroup[0] : undefined;
-  const setsStatus = Reps_setsStatus(entry.sets);
+  const setsStatus = SetStatus_ofSets(entry.sets);
   const isCurrentSuperset = currentSuperset != null && currentSuperset === entry.superset;
   const borderColor = WorkoutExerciseUtils_setsStatusToBorderColor(setsStatus);
   const cornerInset = isCurrent ? 0 : 1;

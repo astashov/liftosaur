@@ -6,13 +6,8 @@ import {
   Exercise_eq,
   Exercise_fullName,
 } from "./exercise";
-import {
-  Reps_findNextEntryAndSet,
-  Reps_isEmptyOrFinished,
-  Reps_isCompleted,
-  Reps_isEmpty,
-  Reps_displayWeight,
-} from "./set";
+import { Reps_findNextEntryAndSet, Reps_isEmptyOrFinished, Reps_isEmpty, Reps_displayWeight } from "./set";
+import { SetStatus_override } from "./setStatus";
 import {
   Weight_build,
   Weight_buildAny,
@@ -276,6 +271,7 @@ export function Progress_createEmptyScriptBindings(
     descriptionIndex: 1,
     bodyweight: Weight_build(0, settings.units),
     setIndex: 1,
+    status: undefined,
     rm1,
     ...Progress_emptyWarmupBindings(),
   };
@@ -779,14 +775,6 @@ export function Progress_findEntryByExercise(
   return progress.entries.find((entry) => entry.exercise === exerciseType);
 }
 
-export function Progress_isFullyCompletedSet(progress: IHistoryRecord): boolean {
-  return progress.entries.every((entry) => Progress_isCompletedSet(entry));
-}
-
-export function Progress_isCompletedSet(entry: IHistoryEntry): boolean {
-  return Reps_isCompleted(entry.sets);
-}
-
 export function Progress_isFullyEmptySet(progress: IHistoryRecord): boolean {
   return progress.entries.every((entry) => Reps_isEmpty(entry.sets));
 }
@@ -1033,8 +1021,13 @@ function runUpdateScript(
   runner.execute();
   const didWriteWarmups = runner.didWriteWarmups;
   const { updatePrints, ...newEntry } = Progress_applyBindings(entry, bindings, settings, didWriteWarmups);
+  const { status } = bindings;
+  const sets =
+    status != null
+      ? newEntry.sets.map((set, i) => (i === setIndex ? SetStatus_override(set, status) : set))
+      : newEntry.sets;
   return {
-    entry: { ...newEntry, state: { ...newEntry.state, ...state }, updatePrintLines: fnContext.prints },
+    entry: { ...newEntry, sets, state: { ...newEntry.state, ...state }, updatePrintLines: fnContext.prints },
     didWriteWarmups,
   };
 }
@@ -1260,6 +1253,7 @@ export function Progress_completeAmrapSet(
     .modify((progressSet) => {
       return {
         ...progressSet,
+        statusOverride: undefined,
         timestamp: !progressSet.isCompleted ? Date.now() : progressSet.timestamp,
         completedRepsLeft: isUnilateral ? (progressSet.completedRepsLeft ?? progressSet.reps) : undefined,
         completedReps: progressSet.completedReps ?? progressSet.reps,

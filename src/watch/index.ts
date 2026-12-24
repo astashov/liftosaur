@@ -34,7 +34,8 @@ import {
   History_getStartedEntries,
   History_collectMuscleGroups,
 } from "../models/history";
-import { Reps_setWarmupStatus, Reps_setsStatus, Reps_findNextEntryAndSetIndex, Reps_addSet } from "../models/set";
+import { Reps_setWarmupStatus, Reps_findNextEntryAndSetIndex, Reps_addSet } from "../models/set";
+import { SetStatus_of } from "../models/setStatus";
 import { IStorageUpdate2, Sync_getStorageUpdate2 } from "../utils/sync";
 import {
   IStorage,
@@ -281,7 +282,7 @@ function setToWatchSet(
     completedRpe: set.completedRpe,
     completedSetTimer: set.completedSetTimer,
     completedSetTimerLeft: isUnilateral ? set.completedSetTimerLeft : undefined,
-    status: isWarmup ? Reps_setWarmupStatus([set]) : Reps_setsStatus([set]),
+    status: isWarmup ? Reps_setWarmupStatus([set]) : SetStatus_of(set),
     plates,
     isWarmup,
     isUnilateral,

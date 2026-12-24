@@ -1044,6 +1044,7 @@ But assigning new values is only allowed to the following:
 - \`warmupReps\`
 - \`warmupTimers\`
 - \`numberOfWarmupSets\`
+- \`status\`
 
 Warmup changes only affect the current workout, and only \`update\` scripts can make them. A percentage assigned to \`warmupWeights\` is a percentage of \`rm1\`, the same as for \`weights\`. This is different from \`warmup:\` in the program text, where it's a percentage of the first working set. For example, a heavy single at 90% of 1RM and no warmups on a deload week:
 
@@ -1074,6 +1075,33 @@ Bicep Curl / 3x5 30lb 180s / update: custom() {~
 \`\`\`
 
 Use \`=\` with the full value here, not \`+=\`. If you untap the set and tap it again, the script runs again, and \`+=\` would add the extra rest twice.
+
+You can also change the color of the set you just tapped, with \`status\`. Set it to \`1\` for green, \`0\` for yellow, or \`-1\` for red. For example, make the set red if it was harder than planned:
+
+\`\`\`
+Squat / 3x5 200lb @8+ / update: custom() {~
+  if (setIndex > 0 && completedRPE[setIndex] > RPE[setIndex]) {
+    status = -1
+  }
+~}
+\`\`\`
+
+\`status\` is one value, not an array, so you can't write \`status[1]\`. It only works in \`update\` scripts, and it only changes the color - \`lp\`, \`dp\` and \`sum\` ignore it. If you don't set it, the set gets its usual color. If you read it before setting it, it's \`0\`. In the initial run, when \`setIndex\` is 0, setting it does nothing.
+
+The color stays the same if you edit the reps or the weight after that. Untap the set and tap it again to run the script again.
+
+The exercise gets the color of its worst set. So if you target the total number of reps, make the sets green, and let the last one decide:
+
+\`\`\`
+Pull Up / 3x10 0lb / update: custom() {~
+  if (setIndex > 0) {
+    status = 1
+    if (setIndex == numberOfSets && sum(completedReps) < 30) {
+      status = -1
+    }
+  }
+~}
+\`\`\`
 
 You cannot change other set variations, weeks or days, so syntax like \`weights[1:2:3:4]\` is not allowed, you can only do \`weights\` or \`weights[1]\`.
 

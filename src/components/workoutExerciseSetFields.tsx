@@ -9,7 +9,8 @@ import { FastText } from "./primitives/fastText";
 import { StyledText, StyledText_cls } from "../utils/styledText";
 import { useRem } from "../utils/useRem";
 import { WorkoutExerciseUtils_setsStatusToTextColorValue } from "../utils/workoutExerciseUtils";
-import { Reps_setsStatus, Reps_avgUnilateralCompletedReps, Reps_displayCompletedReps } from "../models/set";
+import { Reps_avgUnilateralCompletedReps, Reps_displayCompletedReps } from "../models/set";
+import { SetStatus_of } from "../models/setStatus";
 import {
   Weight_eq,
   Weight_rpeMultiplier,
@@ -136,7 +137,7 @@ export function WorkoutExerciseLastSet(props: IWorkoutExerciseLastSetProps): JSX
   if (set == null) {
     return <Text className="text-xs text-text-secondary">No last set</Text>;
   }
-  const statusColor = WorkoutExerciseUtils_setsStatusToTextColorValue(Reps_setsStatus([set]));
+  const statusColor = WorkoutExerciseUtils_setsStatusToTextColorValue(SetStatus_of(set));
   const semibold = { ...cls("font-semibold"), color: statusColor };
   const builder = new StyledText();
   builder.add(Reps_displayCompletedReps(set), semibold);
