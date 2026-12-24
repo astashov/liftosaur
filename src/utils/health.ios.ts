@@ -100,7 +100,7 @@ export class HealthAdapter implements IHealthAdapter {
   public async syncMeasurements(args: IHealthSyncArgs): Promise<IHealthSyncResult> {
     if (!this.askedReadThisSession) {
       this.askedReadThisSession = true;
-      await requestAuthorization({ toRead: MEASUREMENT_READ_TYPES, toShare: [] });
+      await this.requestMeasurementAuthorization();
     }
     const prior = HealthIosAnchors_decode(args.anchor);
     try {
@@ -204,22 +204,18 @@ export class HealthAdapter implements IHealthAdapter {
   public async saveMeasurements(args: IHealthMeasurementsPayload): Promise<void> {
     const date = new Date(args.timestamp);
     const taskFns: (() => Promise<unknown>)[] = [];
-    const neededTypes: SampleTypeIdentifierWriteable[] = [];
     if (args.bodyweight) {
       const bw = args.bodyweight;
-      neededTypes.push(BODY_MASS);
       taskFns.push(() =>
         saveQuantitySample(BODY_MASS, massUnitArg(bw.unit as IUnit), bw.value, date, date, metaFor<typeof BODY_MASS>())
       );
     }
     if (args.bodyfat) {
       const bf = args.bodyfat;
-      neededTypes.push(BODY_FAT);
       taskFns.push(() => saveQuantitySample(BODY_FAT, "%", bf.value / 100, date, date, metaFor<typeof BODY_FAT>()));
     }
     if (args.waist) {
       const w = args.waist;
-      neededTypes.push(WAIST);
       taskFns.push(() =>
         saveQuantitySample(WAIST, lengthUnitArg(w.unit as ILengthUnit), w.value, date, date, metaFor<typeof WAIST>())
       );
@@ -234,9 +230,15 @@ export class HealthAdapter implements IHealthAdapter {
       await first();
       await Promise.all(rest.map((fn) => fn()));
     } catch {
-      await requestAuthorization({ toRead: [], toShare: neededTypes });
+      await this.requestMeasurementAuthorization();
       await Promise.all(taskFns.map((fn) => fn()));
     }
+  }
+
+  // iOS 27 resets a type's read grant when its write is granted in a separate request, and vice versa,
+  // so the permission sheet returns on every launch. Reproduced on the iOS 27.3 simulator.
+  private requestMeasurementAuthorization(): Promise<boolean> {
+    return requestAuthorization({ toRead: MEASUREMENT_READ_TYPES, toShare: MEASUREMENT_WRITE_TYPES });
   }
 
   private async querySamples(args: IHealthSyncArgs, prior: IHealthIosAnchors): Promise<IHealthSyncResult> {
