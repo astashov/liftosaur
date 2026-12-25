@@ -96,6 +96,7 @@ interface ISharedChanges {
   warmups: boolean;
   progress: boolean;
   update: boolean;
+  tags: boolean;
   usedCleared: boolean;
 }
 
@@ -117,6 +118,7 @@ function sharedChanges(tapped: IPlannerProgramExercise, own: IPlannerProgramExer
     warmups: !sameValue(own.warmupSets, PlannerProgramExercise_warmups(tapped)),
     progress: !progressUnchanged,
     update: !updateUnchanged,
+    tags: !ObjectUtils_isEqual(own.tags, tapped.tags),
     usedCleared: tapped.notused === true && !own.notused,
   };
 }
@@ -132,6 +134,9 @@ function applySharedChanges(
   if (changes.update) {
     instance.update = own.update;
   }
+  if (changes.tags) {
+    instance.tags = own.tags;
+  }
   // `used: none` is hoisted onto every instance, so one left standing hides the exercise again.
   if (changes.usedCleared) {
     instance.notused = false;
@@ -143,7 +148,6 @@ function applyOwn(instance: IPlannerProgramExercise, own: IPlannerProgramExercis
   instance.globals = own.globals;
   instance.notused = own.notused;
   instance.superset = own.superset;
-  instance.tags = own.tags;
   PlannerEvaluator_fillEvaluatedSetVariations(instance);
 }
 

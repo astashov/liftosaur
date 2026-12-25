@@ -550,7 +550,7 @@ Squat / 3x5 110lb
       expect(shared[0].owners.map((o) => o.dayData.week)).to.eql([2]);
     });
 
-    it("does not treat id as inherited, because the evaluator never propagates tags", () => {
+    it("treats id as inherited from the week that declares it", () => {
       const { program } = PlannerTestUtils_get(`# Week 1
 ## Day 1
 Squat / 5x5 100lb / id: tags(5) / progress: lp(5lb)
@@ -561,11 +561,12 @@ Squat / 3x8 90lb
 `);
       const evaluated = Program_evaluate(program, settings);
       const week2 = declarationOf(program, "squat_barbell", 2);
-      // fillSingleProperties copies warmup/progress/update/notused onto every instance, but not
-      // tags — so Week 2 genuinely has none, and surfacing Week 1's id here would route an edit
-      // to the wrong line.
-      expect(Program_getAllProgramExercises(evaluated).find((e) => e.dayData.week === 2)?.tags).to.eql([]);
-      expect(sharedOf(program, week2).map((s) => s.property)).to.eql(["progress"]);
+      expect(Program_getAllProgramExercises(evaluated).find((e) => e.dayData.week === 2)?.tags).to.eql([5]);
+      expect(sharedOf(program, week2).map((s) => s.property)).to.eql(["progress", "id"]);
+      const result = applyComposed(program, week2, (composed) => composed.replace("tags(5)", "tags(6)"));
+      const planner = (result as { planner: IPlannerProgram }).planner;
+      expect(dayText(planner, 1, 1)).to.eql("Squat / 5x5 100lb / id: tags(6) / progress: lp(5lb)");
+      expect(dayText(planner, 2, 1)).to.eql("Squat / 3x8 90lb");
     });
 
     it("still reports an error in the local part, pointing inside the local text", () => {

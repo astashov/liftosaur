@@ -632,6 +632,78 @@ Bench Press / 2x10 / 100lb / id: tags(4) / progress: custom(foo: 5) {~
 `);
   });
 
+  describe("tags written on one instance", () => {
+    function tagsByDay(planner: IPlannerProgram, key: string): number[][] {
+      const evaluated = Program_evaluate({ ...PlannerTestUtils_get("").program, planner }, Settings_build());
+      return evaluated.weeks.flatMap((week) =>
+        week.days.flatMap((day) => day.exercises.filter((e) => e.key === key).map((e) => e.tags))
+      );
+    }
+
+    it("reach every day, week and repeat of the exercise", () => {
+      const { planner } = PlannerTestUtils_get(`# Week 1
+## Day 1
+Bench Press[1-2] / 3x8 / 100lb
+## Day 2
+Bench Press / 3x5 / 100lb / id: tags(4, 7)
+
+# Week 2
+## Day 1
+Squat / 3x8 / 100lb
+## Day 2
+Bench Press / 3x3 / 100lb
+`);
+      expect(tagsByDay(planner, "benchpress_barbell")).to.eql([
+        [4, 7],
+        [4, 7],
+        [4, 7],
+        [4, 7],
+      ]);
+      expect(tagsByDay(planner, "squat_barbell")).to.eql([[]]);
+    });
+
+    it("survive a reprint that drops the repeated declaration, along with the tag states", () => {
+      const settings = Settings_build();
+      const { program, planner } = PlannerTestUtils_get(`# Week 1
+## Day 1
+Squat / 3x8 / 100lb / id: tags(1) / progress: custom(x: 1) {~ ~}
+Bench Press / 3x8 / 100lb / id: tags(1) / progress: custom(x: 5) {~ ~}
+## Day 2
+Squat / 3x8 / 100lb / id: tags(1)
+`);
+      const result = ProgramRewrite_instances(planner, settings, () => undefined);
+      const rewritten = (result as { planner: IPlannerProgram }).planner;
+      expect(PlannerProgram_generateFullText(rewritten.weeks).match(/tags\(1\)/g)).to.have.length(2);
+      expect(tagsByDay(rewritten, "squat_barbell")).to.eql([[1], [1]]);
+      const statesBefore = Program_evaluate(program, settings).states;
+      expect(statesBefore).to.eql({ 1: { x: 1 } });
+      expect(Program_evaluate({ ...program, planner: rewritten }, settings).states).to.eql(statesBefore);
+    });
+
+    it("let a script update the state of an exercise that inherits its progress from a template", () => {
+      const { program } = PlannerTestUtils_finish(
+        `# Week 1
+## Day 1
+tmpl / used: none / 2x5 / 100lb / progress: custom(foo: 2) {~ ~}
+Squat / 2x5 / 100lb / progress: custom() {~ state[4].foo = 5 ~}
+Bench Press / ...tmpl
+## Day 2
+Bench Press / ...tmpl / id: tags(4)
+`,
+        {
+          completedReps: [
+            [5, 5],
+            [5, 5],
+          ],
+        }
+      );
+      const states = Program_evaluate(program, Settings_build()).weeks[0].days.map(
+        (day) => day.exercises.find((e) => e.key === "benchpress_barbell")?.progress?.state
+      );
+      expect(states).to.eql([{ foo: 5 }, { foo: 5 }]);
+    });
+  });
+
   it("finishes when a script writes a state var the tagged exercise does not have", () => {
     const programText = `# Week 1
 ## Day 1

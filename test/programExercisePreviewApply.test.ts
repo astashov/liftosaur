@@ -281,9 +281,8 @@ T1: Squat / ...t1 / progress: none
     );
   });
 
-  it("keeps an id declared on another week", () => {
-    const opened = open(
-      `# Week 1
+  describe("an id declared on another week", () => {
+    const programText = `# Week 1
 ## Day 1
 t1 / used: none / 5x3 / 150lb
 T1: Squat / ...t1
@@ -292,13 +291,31 @@ T1: Squat / ...t1
 ## Day 1
 t1 / used: none / 5x3 / 150lb
 T1: Squat / ...t1 / id: tags(7)
-`,
-      "T1: Squat"
-    );
-    expect(opened.panel).to.equal("T1: Squat / 5x3 / 150lb");
-    const result = apply(opened, "T1: Squat / 5x3 / 160lb");
-    expect(blurbOf(result)).to.equal("T1: Squat / ...t1 / 160lb");
-    expect(dayText(plannerOf(result), 2, 1)).to.equal("t1 / used: none / 5x3 / 150lb\nT1: Squat / ...t1 / id: tags(7)");
+`;
+
+    it("is shown, and stays where it was written", () => {
+      const opened = open(programText, "T1: Squat");
+      expect(opened.panel).to.equal("T1: Squat / 5x3 / 150lb / id: tags(7)");
+      const result = apply(opened, "T1: Squat / 5x3 / 160lb / id: tags(7)");
+      expect(blurbOf(result)).to.equal("T1: Squat / ...t1 / 160lb");
+      expect(dayText(plannerOf(result), 2, 1)).to.equal(
+        "t1 / used: none / 5x3 / 150lb\nT1: Squat / ...t1 / id: tags(7)"
+      );
+    });
+
+    it("changes on every week when the panel changes it", () => {
+      const result = apply(open(programText, "T1: Squat"), "T1: Squat / 5x3 / 150lb / id: tags(8)");
+      expect(blurbOf(result)).to.equal("T1: Squat / ...t1");
+      expect(dayText(plannerOf(result), 2, 1)).to.equal(
+        "t1 / used: none / 5x3 / 150lb\nT1: Squat / ...t1 / id: tags(8)"
+      );
+    });
+
+    it("is removed from every week when the panel removes it", () => {
+      const result = apply(open(programText, "T1: Squat"), "T1: Squat / 5x3 / 150lb");
+      expect(blurbOf(result)).to.equal("T1: Squat / ...t1");
+      expect(dayText(plannerOf(result), 2, 1)).to.equal("t1 / used: none / 5x3 / 150lb\nT1: Squat / ...t1");
+    });
   });
 
   it("clears used: none on every week, since one left standing hides the exercise again", () => {
