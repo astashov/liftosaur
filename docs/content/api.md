@@ -1235,7 +1235,8 @@ With no parameters it uses your current program and its next day. `week` and `da
             }
           ]
         }
-      ]
+      ],
+      "restTimer": null
     }
   }
 }
@@ -1256,6 +1257,8 @@ A couple of notes on those fields:
 - `loading` - how to load that weight on the equipment, or `null` when the exercise has no equipment. `instruction.type` is `plates` (plates per side, split by horn on multi-horn machines), `stack` (the pin, plus built-in or added weights; `stacks` is set when several stacks get the same pin, `pinNumber` when the user counts pins by position, and `addOnSides` when the added plates go on several sides, with `addOn` then listing the plates per side), `fixed` (one dumbbell or kettlebell), `electric` (the value to set), or `bands`. Numbers in `instruction` are in `unit`. `total` is the weight that loading gives, and `exact` is `false` when it differs from the set's weight, for example a hand-entered 137lb on plates that only reach 135lb.
 - `originalWeight` - the expression as written (e.g. `"80%"`), for display only.
 - `hasUpdateScript` - when `true`, completing a set may rewrite the *remaining* sets of that exercise. Take the set list from the response rather than updating optimistically.
+
+**Rest timer.** Completing a set starts the rest, wherever it was completed. `restTimer` is the rest running now, or `null`: `{ "setId": "qwertz", "duration": 180, "since": 1738274700000 }`, with `duration` in seconds and `since` in ms since the epoch. It can still be set after the rest is over, so compare `since + duration * 1000` with the current time. Show it to match the phone, rather than starting your own when you notice a completed set. A completed set also carries `completed.timestamp`, when it was completed (ms since the epoch).
 
 ### Start a Workout
 
@@ -1303,7 +1306,7 @@ Content-Type: application/json
 
 Sets are addressed by `setId`. `entryId` is optional and checked if you send it - a mismatch is a `400` rather than a write to the wrong exercise. The response is always the whole updated workout.
 
-Fields inside `completed`: `reps`, `repsLeft` (unilateral exercises), `weight`, `rpe`, `setTimer` (seconds held, for timed sets), `setTimerLeft` (the left side, for timed sets on unilateral exercises), `userVars` (see below). Send `"completed": null` to un-complete a set.
+Fields inside `completed`: `reps`, `repsLeft` (unilateral exercises), `weight`, `rpe`, `setTimer` (seconds held, for timed sets), `setTimerLeft` (the left side, for timed sets on unilateral exercises), `userVars` (see below). Responses also carry `completed.timestamp`, set by the server, so don't send it. Send `"completed": null` to un-complete a set.
 
 **Sets that ask for a value.** Some sets can't be completed from the target alone, and the payload tells you which:
 
