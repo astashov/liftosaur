@@ -2,7 +2,7 @@ import { JSX, memo } from "react";
 import { ButtonIcon } from "../buttonIcon";
 import { View } from "react-native";
 import { Text } from "../primitives/text";
-import { IPlannerState } from "../../pages/planner/models/types";
+import { IPlannerProgramExercise, IPlannerState } from "../../pages/planner/models/types";
 import { ILensDispatch } from "../../utils/useLensReducer";
 import { lb } from "lens-shmens";
 import { MarkdownEditorBorderless } from "../markdownEditorBorderless";
@@ -27,6 +27,7 @@ interface IEditProgramViewProps {
   programId: string;
   dispatch: IDispatch;
   plannerDispatch: ILensDispatch<IPlannerState>;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
 }
 
 export const EditProgramUiWeekView = memo(function EditProgramUiWeekView(props: IEditProgramViewProps): JSX.Element {
@@ -168,6 +169,7 @@ export const EditProgramUiWeekView = memo(function EditProgramUiWeekView(props: 
             weekIndex={currentWeekIndex}
             dayInWeekIndex={dayInWeekIndex}
             plannerDispatch={props.plannerDispatch}
+            onEditStateVars={props.onEditStateVars}
             state={props.state}
           />
         );

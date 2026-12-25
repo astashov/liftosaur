@@ -6,6 +6,7 @@ import { Pressable } from "../primitives/pressable";
 import { IconUndo } from "../icons/iconUndo";
 import { undo, canUndo, canRedo, redo } from "../../pages/builder/utils/undoredo";
 import { IPlannerState } from "../../pages/planner/models/types";
+import { useEditProgramStateVars } from "./useEditProgramStateVars";
 import { ILensDispatch } from "../../utils/useLensReducer";
 import { IconUiMode } from "../icons/iconUiMode";
 import { Tailwind_semantic } from "../../utils/tailwindConfig";
@@ -64,6 +65,8 @@ export const EditProgramView = memo(function EditProgramView(
     [plannerDispatch]
   );
 
+  const onEditStateVars = useEditProgramStateVars(props.programId, planner, props.settings, plannerDispatch);
+
   return (
     <View className="pb-6">
       {!props.hideNavbar && (
@@ -104,6 +107,7 @@ export const EditProgramView = memo(function EditProgramView(
             exerciseFullNames={exerciseFullNames}
             evaluatedWeeks={evaluatedWeeks}
             plannerDispatch={props.plannerDispatch}
+            onEditStateVars={onEditStateVars}
             settings={props.settings}
           />
         </View>
@@ -129,6 +133,7 @@ export const EditProgramView = memo(function EditProgramView(
                   exerciseFullNames={exerciseFullNames}
                   evaluatedWeeks={evaluatedWeeks}
                   plannerDispatch={plannerDispatch}
+                  onEditStateVars={onEditStateVars}
                   settings={props.settings}
                 />
               ),

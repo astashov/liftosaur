@@ -74,6 +74,9 @@ import { Dialog_confirm } from "../utils/dialog";
 import { usePerfRenderCount } from "../utils/usePerfRenderCount";
 import { usePerfWhyRender } from "../utils/usePerfWhyRender";
 import { IWeightDeviation } from "../models/weightDeviation";
+import { ProgramStateVars_isEditable } from "../models/programStateVars";
+import { IPlannerProgramExercise } from "../pages/planner/models/types";
+import { IconEditSquare } from "./icons/iconEditSquare";
 
 interface IWorkoutExerciseCardProps {
   entry: IHistoryEntry;
@@ -96,9 +99,10 @@ interface IWorkoutExerciseCardProps {
   otherStates?: IByExercise<IProgramState>;
   onTitleLayout?: (title: View) => void;
   onUpdateProgramWeight?: (programExerciseId: string, deviation: IWeightDeviation) => void;
+  onEditStateVars?: (programExercise: IPlannerProgramExercise) => void;
 }
 
-type IKebabAction = "edit" | "swap" | "superset" | "notes" | "remove";
+type IKebabAction = "edit" | "state-vars" | "swap" | "superset" | "notes" | "remove";
 
 function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element {
   usePerfRenderCount("WorkoutExerciseCard");
@@ -240,12 +244,22 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
     }
   }, [dispatch, programExercise, programIdForEdit]);
 
+  const onEditStateVars = props.onEditStateVars;
+  const canEditStateVars = useMemo(
+    () => onEditStateVars != null && ProgramStateVars_isEditable(programExercise),
+    [onEditStateVars, programExercise]
+  );
+
   const runKebabAction = useCallback(
     (action: IKebabAction): void => {
       trackClick(`workout-kebab-${action}`);
       setIsKebabMenuOpen(false);
       if (action === "edit") {
         editProgramExercise();
+      } else if (action === "state-vars") {
+        if (programExercise) {
+          onEditStateVars?.(programExercise);
+        }
       } else if (action === "swap") {
         swapExercise();
       } else if (action === "superset") {
@@ -256,7 +270,16 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
         removeExercise().catch(() => undefined);
       }
     },
-    [editProgramExercise, swapExercise, editSuperset, toggleExerciseNotes, removeExercise, trackClick]
+    [
+      editProgramExercise,
+      onEditStateVars,
+      programExercise,
+      swapExercise,
+      editSuperset,
+      toggleExerciseNotes,
+      removeExercise,
+      trackClick,
+    ]
   );
 
   const kebabActions = useMemo<Array<{ action: IKebabAction; label: string }>>(() => {
@@ -264,12 +287,15 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
     if (programExercise && programExerciseId) {
       actions.push({ action: "edit", label: "Edit Program Exercise" });
     }
+    if (canEditStateVars) {
+      actions.push({ action: "state-vars", label: "Edit State Variables" });
+    }
     actions.push({ action: "swap", label: "Swap Exercise" });
     actions.push({ action: "superset", label: "Edit Superset" });
     actions.push({ action: "notes", label: showExerciseNotes ? "Hide Exercise Notes" : "Show Exercise Notes" });
     actions.push({ action: "remove", label: "Remove Exercise" });
     return actions;
-  }, [programExercise, programExerciseId, showExerciseNotes]);
+  }, [programExercise, programExerciseId, canEditStateVars, showExerciseNotes]);
 
   const helps = props.helps;
   const [expansionOverride, setExpansionOverride] = useState<IWorkoutSetExpansionOverride>(undefined);
@@ -389,6 +415,7 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
 
   const onCloseKebabMenu = useCallback(() => setIsKebabMenuOpen(false), []);
   const onKebabEdit = useCallback(() => runKebabAction("edit"), [runKebabAction]);
+  const onKebabStateVars = useCallback(() => runKebabAction("state-vars"), [runKebabAction]);
   const onKebabSwap = useCallback(() => runKebabAction("swap"), [runKebabAction]);
   const onKebabSuperset = useCallback(() => runKebabAction("superset"), [runKebabAction]);
   const onKebabNotes = useCallback(() => runKebabAction("notes"), [runKebabAction]);
@@ -495,6 +522,18 @@ function WorkoutExerciseCardInner(props: IWorkoutExerciseCardProps): JSX.Element
                         <IconEdit2 size={22} />
                       </View>
                       <Text className="whitespace-nowrap">Edit Program Exercise</Text>
+                    </View>
+                  </DropdownMenuItem>
+                )}
+                {canEditStateVars && (
+                  <DropdownMenuItem
+                    data-testid="exercise-edit-state-vars"
+                    testID="exercise-edit-state-vars"
+                    onClick={onKebabStateVars}
+                  >
+                    <View className="flex-row items-center gap-2">
+                      <IconEditSquare />
+                      <Text className="whitespace-nowrap">Edit State Variables</Text>
                     </View>
                   </DropdownMenuItem>
                 )}

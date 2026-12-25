@@ -34,6 +34,7 @@ import { WorkoutExerciseCard } from "./workoutExerciseCard";
 import { usePerfRenderCount } from "../utils/usePerfRenderCount";
 import { PerfProbeSubtree } from "../utils/perfProbeSubtree";
 import { IWeightDeviation } from "../models/weightDeviation";
+import { IPlannerProgramExercise } from "../pages/planner/models/types";
 
 interface IWorkoutExerciseProps {
   day: number;
@@ -59,6 +60,7 @@ interface IWorkoutExerciseProps {
   dispatch: IDispatch;
   onTitleLayout?: (title: View) => void;
   onUpdateProgramWeight?: (programExerciseId: string, deviation: IWeightDeviation) => void;
+  onEditStateVars?: (programExercise: IPlannerProgramExercise) => void;
 }
 
 function WorkoutExerciseInner(props: IWorkoutExerciseProps): JSX.Element {
@@ -190,6 +192,7 @@ function WorkoutExerciseInner(props: IWorkoutExerciseProps): JSX.Element {
           subscription={props.subscription}
           onTitleLayout={props.onTitleLayout}
           onUpdateProgramWeight={props.onUpdateProgramWeight}
+          onEditStateVars={props.onEditStateVars}
         />
       </PerfProbeSubtree>
       <Animated.View layout={MotionPresets_layout}>

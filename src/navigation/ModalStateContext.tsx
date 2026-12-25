@@ -106,6 +106,8 @@ export interface IStateVarsModalData {
   progressScript?: string;
   updateScript?: string;
   exerciseType?: IExerciseType;
+  note?: string;
+  isAddingDisabled?: boolean;
 }
 
 export interface ICreateStateVarModalResult {

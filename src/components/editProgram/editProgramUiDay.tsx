@@ -2,7 +2,7 @@ import { JSX, memo } from "react";
 import { ButtonIcon } from "../buttonIcon";
 import { View } from "react-native";
 import { Text } from "../primitives/text";
-import { IPlannerState, IPlannerUi } from "../../pages/planner/models/types";
+import { IPlannerProgramExercise, IPlannerState, IPlannerUi } from "../../pages/planner/models/types";
 import { ILensDispatch } from "../../utils/useLensReducer";
 import { lb, LensBuilder } from "lens-shmens";
 import { IDayData, IPlannerProgramDay, IPlannerProgramWeek, ISettings } from "../../types";
@@ -42,6 +42,7 @@ interface IEditProgramDayViewProps {
   programId: string;
   dispatch: IDispatch;
   plannerDispatch: ILensDispatch<IPlannerState>;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
 }
 
 export const EditProgramUiDayView = memo(function EditProgramUiDayView(props: IEditProgramDayViewProps): JSX.Element {
@@ -128,6 +129,7 @@ export const EditProgramUiDayView = memo(function EditProgramUiDayView(props: IE
           dayData={props.dayData}
           exerciseFullNames={props.exerciseFullNames}
           plannerDispatch={props.plannerDispatch}
+          onEditStateVars={props.onEditStateVars}
           lbPlannerDay={lbPlannerDay}
           evaluatedDay={props.evaluatedDay}
           weekIndex={props.weekIndex}
@@ -143,6 +145,7 @@ interface IEditProgramDayContentViewProps {
   dispatch: IDispatch;
   programId: string;
   plannerDispatch: ILensDispatch<IPlannerState>;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
   evaluatedProgram: IEvaluatedProgram;
   lbPlannerDay: LensBuilder<IPlannerState, IPlannerProgramDay, {}, undefined>;
   ui: IPlannerUi;
@@ -262,6 +265,7 @@ const EditProgramUiDayContentView = memo(function EditProgramUiDayContentView(
                   dayIndex={props.dayIndex}
                   exerciseIndex={exerciseIndex}
                   settings={props.settings}
+                  onEditStateVars={props.onEditStateVars}
                   showNumber={true}
                 />
               );
@@ -281,6 +285,7 @@ const EditProgramUiDayContentView = memo(function EditProgramUiDayContentView(
                   dayIndex={props.dayIndex}
                   exerciseIndex={exerciseIndex}
                   settings={props.settings}
+                  onEditStateVars={props.onEditStateVars}
                 />
               );
             })}

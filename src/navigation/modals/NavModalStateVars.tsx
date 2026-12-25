@@ -33,6 +33,8 @@ export function NavModalStateVars(): JSX.Element {
           progressScript={data.progressScript}
           updateScript={data.updateScript}
           exerciseType={data.exerciseType}
+          note={data.note}
+          isAddingDisabled={data.isAddingDisabled}
           settings={state.storage.settings}
           onDone={(args) => {
             Modal_setResult(modalDispatch, "stateVarsModal", args);

@@ -1,6 +1,9 @@
 import { JSX } from "react";
 import { View } from "react-native";
 import { FastText } from "../primitives/fastText";
+import { Pressable } from "../primitives/pressable";
+import { IconEdit2 } from "../icons/iconEdit2";
+import { useTrackClick } from "../../utils/clickTracking";
 import { StyledText, StyledText_cls } from "../../utils/styledText";
 import { useRem } from "../../utils/useRem";
 import { Weight_print } from "../../models/weight";
@@ -14,6 +17,7 @@ import { IEvaluatedProgram, Program_getReusingProgressExercises } from "../../mo
 interface IEditProgramUiProgressProps {
   evaluatedProgram: IEvaluatedProgram;
   exercise: IPlannerProgramExercise;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
 }
 
 export function EditProgramUiProgress(props: IEditProgramUiProgressProps): JSX.Element | null {
@@ -38,7 +42,11 @@ export function EditProgramUiProgress(props: IEditProgramUiProgressProps): JSX.E
   return (
     <View>
       <View>{reusingLine}</View>
-      <Progression progressExercise={progressExercise} originalExercise={props.exercise} />
+      <Progression
+        progressExercise={progressExercise}
+        originalExercise={props.exercise}
+        onEditStateVars={props.onEditStateVars}
+      />
       <View>{reusedByLine}</View>
     </View>
   );
@@ -71,9 +79,11 @@ function ReusedByLine(props: { names: string[] }): JSX.Element {
 interface IProgressionProps {
   progressExercise: IPlannerProgramExercise;
   originalExercise: IPlannerProgramExercise;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
 }
 
 function Progression(props: IProgressionProps): JSX.Element {
+  const trackClick = useTrackClick();
   const cls = StyledText_cls(useRem());
   const base = cls("text-xs text-text-primary");
   const bold = cls("font-bold");
@@ -158,12 +168,25 @@ function Progression(props: IProgressionProps): JSX.Element {
         <View>
           <FastText text="Custom Progression" {...cls("text-xs text-text-primary font-bold")} />
           {entries.length > 0 && (
-            <View>
-              <FastText text="State variables:" {...cls("text-xs text-text-secondary")} />
+            <Pressable
+              className="nm-edit-program-state-vars"
+              data-testid="edit-program-state-vars"
+              testID="edit-program-state-vars"
+              accessibilityRole="button"
+              accessibilityLabel="Edit state variables"
+              onPress={() => {
+                trackClick("edit-program-state-vars");
+                props.onEditStateVars(props.originalExercise);
+              }}
+            >
+              <View className="flex-row items-center gap-1">
+                <FastText text="State variables:" {...cls("text-xs text-text-secondary")} />
+                <IconEdit2 size={16} />
+              </View>
               <View className="ml-4">
                 <FastText text={built.text} fragments={built.fragments} {...base} />
               </View>
-            </View>
+            </Pressable>
           )}
         </View>
       );

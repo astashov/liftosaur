@@ -75,6 +75,7 @@ import {
   IProgramWeightTarget,
   ProgramWeightScale_apply,
 } from "../models/programWeightScale";
+import { IProgramStateVarsTarget, ProgramStateVars_rewrite } from "../models/programStateVars";
 import { ImportExporter_exportStorage, ImportExporter_getExportedProgram } from "../lib/importexporter";
 import { Storage_mergeStorage, Storage_isChanged, Storage_get, Storage_setAffiliate } from "../models/storage";
 import { History_exportAsCSV, History_pauseWorkoutState } from "../models/history";
@@ -3277,6 +3278,36 @@ export function Thunk_updateProgramWeight(
         Progress_lbProgress(0).p("entries").i(result.entryIndex).record(result.entry),
       ],
       "Update program weights from workout"
+    );
+  };
+}
+
+export function Thunk_updateProgramStateVars(target: IProgramStateVarsTarget, args: string): IThunk {
+  return async (dispatch, getState) => {
+    const state = getState();
+    const program = Program_getProgram(state, target.programId);
+    if (program?.planner == null) {
+      Dialog_alert("This program doesn't exist anymore.");
+      return;
+    }
+    const result = ProgramStateVars_rewrite(program.planner, target, args, state.storage.settings);
+    if ("error" in result) {
+      Dialog_alert(result.error.message);
+      return;
+    }
+    if (result.planner === program.planner) {
+      return;
+    }
+    const updatedProgram = { ...program, planner: result.planner };
+    updateState(
+      dispatch,
+      [
+        lb<IState>()
+          .p("storage")
+          .p("programs")
+          .recordModify((programs) => CollectionUtils_setBy(programs, "id", updatedProgram.id, updatedProgram)),
+      ],
+      "Update state variables from workout"
     );
   };
 }

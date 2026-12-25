@@ -40,6 +40,8 @@ export interface ILiftoEditorStateVarsSheetProps {
   progressScript?: string;
   updateScript?: string;
   exerciseType?: IExerciseType;
+  note?: string;
+  isAddingDisabled?: boolean;
   settings: ISettings;
   onDone: (args: string) => void;
 }
@@ -64,6 +66,7 @@ export function LiftoEditorStateVarsSheet(props: ILiftoEditorStateVarsSheetProps
 
   return (
     <View>
+      {props.note != null && <Text className="pb-2 text-sm font-bold">{props.note}</Text>}
       <Text className="text-xs text-text-secondary">
         Values the progress script remembers between workouts. Read and changed via{" "}
         <Text className="text-xs font-bold">state.name</Text> in the script.
@@ -98,7 +101,7 @@ export function LiftoEditorStateVarsSheet(props: ILiftoEditorStateVarsSheetProps
             onDelete={() => setVars((current) => LiftoEditorStateVars_remove(current, row.name))}
           />
         ))}
-        {!props.hasUnparsed && (
+        {!props.hasUnparsed && !props.isAddingDisabled && (
           <View className="p-2">
             <Button
               kind="lightpurple"

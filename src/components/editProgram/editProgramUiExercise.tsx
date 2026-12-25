@@ -79,6 +79,7 @@ interface IEditProgramUiExerciseViewProps {
   programId: string;
   dispatch: IDispatch;
   plannerDispatch: ILensDispatch<IPlannerState>;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
   showNumber?: boolean;
 }
 
@@ -236,6 +237,7 @@ export const EditProgramUiExerciseView = memo(function EditProgramUiExerciseView
               settings={props.settings}
               dispatch={props.dispatch}
               plannerDispatch={props.plannerDispatch}
+              onEditStateVars={props.onEditStateVars}
             />
           </PerfProfiler>
         )}
@@ -254,6 +256,7 @@ interface IEditProgramUiExerciseContentViewProps {
   settings: ISettings;
   dispatch: IDispatch;
   plannerDispatch: ILensDispatch<IPlannerState>;
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void;
 }
 
 export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerciseContentView(
@@ -333,7 +336,11 @@ export const EditProgramUiExerciseContentView = memo(function EditProgramUiExerc
           )}
           <View className="px-3 pb-2">
             <PerfProfiler id="ExerciseView.progress" onRender={onExerciseProfile}>
-              <EditProgramUiProgress evaluatedProgram={props.evaluatedProgram} exercise={props.plannerExercise} />
+              <EditProgramUiProgress
+                evaluatedProgram={props.evaluatedProgram}
+                exercise={props.plannerExercise}
+                onEditStateVars={props.onEditStateVars}
+              />
             </PerfProfiler>
           </View>
           {props.plannerExercise.update && (

@@ -15,7 +15,15 @@ import { WorkoutHeartRate } from "./workoutHeartRate";
 import { Workout } from "./workout";
 import { WorkoutFinishButton } from "./workoutFinishButton";
 import { WorkoutMenu } from "./workoutMenu";
-import { Thunk_updateLiveActivity, Thunk_deleteProgress, Thunk_pauseWorkout } from "../ducks/thunks";
+import {
+  Thunk_updateLiveActivity,
+  Thunk_deleteProgress,
+  Thunk_pauseWorkout,
+  Thunk_updateProgramStateVars,
+} from "../ducks/thunks";
+import { useModal } from "../navigation/ModalStateContext";
+import { IProgramStateVarsTarget, ProgramStateVars_modalData } from "../models/programStateVars";
+import { IPlannerProgramExercise } from "../pages/planner/models/types";
 import { Reps_findNextSetIndex } from "../models/set";
 import { Subscriptions_hasSubscription } from "../utils/subscriptions";
 import { navigateToModal, getCurrentRouteName } from "../navigation/navigationService";
@@ -157,6 +165,28 @@ function ScreenWorkoutInner(props: IScreenWorkoutProps): JSX.Element | null {
     },
     [progress.id]
   );
+  const stateVarsTargetRef = useRef<IProgramStateVarsTarget | undefined>(undefined);
+  const openStateVars = useModal("stateVarsModal", (args) => {
+    if (stateVarsTargetRef.current != null) {
+      dispatch(Thunk_updateProgramStateVars(stateVarsTargetRef.current, args));
+    }
+  });
+  const programId = program?.id;
+  const onEditStateVars = useCallback(
+    (programExercise: IPlannerProgramExercise) => {
+      if (programId == null) {
+        return;
+      }
+      const data = ProgramStateVars_modalData(programExercise);
+      stateVarsTargetRef.current = { programId, exerciseKey: programExercise.key, entries: data.entries };
+      openStateVars({
+        ...data,
+        note: "This changes your program, not only today's workout.",
+        isAddingDisabled: true,
+      });
+    },
+    [programId, openStateVars]
+  );
   const onDeletePress = useCallback(async (): Promise<void> => {
     const confirmed = await Dialog_confirm(
       `Are you sure you want to delete this ${isCurrent ? "ONGOING" : "PAST"} workout?`
@@ -288,6 +318,7 @@ function ScreenWorkoutInner(props: IScreenWorkoutProps): JSX.Element | null {
         dispatch={props.dispatch}
         renderHeaderMenu={renderHeaderMenu}
         onUpdateProgramWeight={isCurrent ? onUpdateProgramWeight : undefined}
+        onEditStateVars={isCurrent ? onEditStateVars : undefined}
       />
     );
   } else {

@@ -58,6 +58,7 @@ import { NavScreenScrollContext } from "../navigation/NavScreenScrollContext";
 import { WorkoutExercise } from "./workoutExercise";
 import { WorkoutExercisePager } from "./workoutExercisePager";
 import { IWeightDeviation } from "../models/weightDeviation";
+import { IPlannerProgramExercise } from "../pages/planner/models/types";
 import { Scroller, IScrollerHandle } from "./scroller";
 import { WorkoutExerciseThumbnail } from "./workoutExerciseThumbnail";
 import { WorkoutStripReveal_offset } from "../utils/workoutStripReveal";
@@ -103,6 +104,7 @@ interface IWorkoutViewProps {
   dispatch: IDispatch;
   renderHeaderMenu?: (onOpenChange: (isOpen: boolean) => void) => ReactNode;
   onUpdateProgramWeight?: (programExerciseId: string, deviation: IWeightDeviation) => void;
+  onEditStateVars?: (programExercise: IPlannerProgramExercise) => void;
 }
 
 function WorkoutInner(props: IWorkoutViewProps): JSX.Element {
@@ -335,6 +337,7 @@ function WorkoutInner(props: IWorkoutViewProps): JSX.Element {
                         dispatch={dispatch}
                         onTitleLayout={onTitleLayout}
                         onUpdateProgramWeight={props.onUpdateProgramWeight}
+                        onEditStateVars={props.onEditStateVars}
                       />
                     ))}
                   </WorkoutExercisePager>
@@ -376,6 +379,7 @@ interface IWorkoutExercisePageProps {
   dispatch: IDispatch;
   onTitleLayout?: (title: View) => void;
   onUpdateProgramWeight?: (programExerciseId: string, deviation: IWeightDeviation) => void;
+  onEditStateVars?: (programExercise: IPlannerProgramExercise) => void;
 }
 
 function WorkoutExercisePageInner(props: IWorkoutExercisePageProps): JSX.Element {
@@ -419,6 +423,7 @@ function WorkoutExercisePageInner(props: IWorkoutExercisePageProps): JSX.Element
               dispatch={props.dispatch}
               onTitleLayout={props.isCurrentPage ? props.onTitleLayout : undefined}
               onUpdateProgramWeight={props.onUpdateProgramWeight}
+              onEditStateVars={props.onEditStateVars}
             />
           </WorkoutTabStopContext.Provider>
         ) : null}
