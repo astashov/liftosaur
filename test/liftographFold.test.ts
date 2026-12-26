@@ -4,6 +4,7 @@ import { ILiftographSeriesSpec, LiftographCompile_document } from "../src/liftog
 import { LiftographDocument_parse } from "../src/liftograph/liftographDocument";
 import { LiftographFold_context, LiftographFold_run, LiftographFold_step } from "../src/liftograph/liftographFold";
 import { LiftographRows_build } from "../src/liftograph/liftographRows";
+import { Settings_build } from "../src/models/settings";
 import { IHistoryRecord, IStats } from "../src/types";
 import { fxDay, fxEntry, fxRecord, fxSet, fxSettings, fxStats } from "./liftographFixtures";
 
@@ -73,6 +74,22 @@ describe("LiftographFold_run", () => {
       stats
     );
     expect(result.emissions.map((e) => e.y)).to.deep.equal([0.55, 0.6]);
+  });
+
+  it("keeps the precision of a bodyweight logged in another unit", () => {
+    const kgSettings = Settings_build("kg");
+    const stats = fxStats([[fxDay(2026, 2, 2), 136.9]]);
+    for (const line of [
+      "name: Weight / source: stats(weight) {~ point(value) ~}",
+      "name: Weight / source: stats(weight) {~ point(136.91lb) ~}",
+      "name: Weight / source: exercise(Bench Press) {~ point(bodyweight) ~}",
+    ]) {
+      const spec = series(line);
+      const rows = LiftographRows_build(spec.source, history.slice(1, 2), stats, kgSettings);
+      const result = LiftographFold_run(spec, rows, LiftographFold_context(kgSettings, stats));
+      expect(result.checkpoint.yKind).to.equal("weight");
+      expect(result.emissions.map((e) => e.y)).to.deep.equal([62.1]);
+    }
   });
 
   it("adds one point per point() call and keeps their order", () => {
