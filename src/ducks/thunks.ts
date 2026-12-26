@@ -132,6 +132,7 @@ import {
 } from "../models/progress";
 import { Reps_findNextEntryAndSetIndex } from "../models/set";
 import { INativeEffect, NativeEffects_apply } from "../models/nativeEffects";
+import { WorkoutMerge_change } from "../models/workoutMerge";
 import { IImportLinkData, ImportFromLink_importFromLink } from "../utils/importFromLink";
 import { getLatestMigrationVersion } from "../migrations/migrations";
 import { LogUtils_log } from "../utils/log";
@@ -527,6 +528,9 @@ async function _sync2(
           ],
           "Merge synced storage"
         );
+        if (WorkoutMerge_change(currentStorage, newStorage) === "replaced") {
+          dispatch(Thunk_refreshLiveActivity());
+        }
         if (getState().storage.email !== result.email || getState().user?.id !== result.user_id) {
           dispatch({ type: "Login", email: result.email, userId: result.user_id });
         }
@@ -1084,8 +1088,8 @@ export function Thunk_checkSetTimer(): IThunk {
 export function Thunk_refreshLiveActivity(): IThunk {
   return async (dispatch, getState, env) => {
     const state = getState();
-    const progress = Progress_getProgress(state);
-    if (!progress || !Progress_isCurrent(progress)) {
+    const progress = Progress_getCurrentProgress(state);
+    if (!progress) {
       return;
     }
     const program = Program_getFullProgram(state, progress.programId);
@@ -1134,22 +1138,20 @@ export function Thunk_refreshLiveActivity(): IThunk {
       return;
     }
     const next = Progress_getFirstIncompleteWorkoutSet(progress);
-    if (next != null) {
-      const entry = progress.entries[next.entryIndex];
-      const absoluteSetIndex = entry.warmupSets.length + next.setIndex;
-      LiveActivityManager_updateProgressLiveActivity(
-        effects,
-        program,
-        progress,
-        settings,
-        subscription,
-        next.entryIndex,
-        absoluteSetIndex,
-        undefined,
-        undefined
-      );
-      NativeEffects_apply(env, effects);
-    }
+    const absoluteSetIndex =
+      next != null ? progress.entries[next.entryIndex].warmupSets.length + next.setIndex : undefined;
+    LiveActivityManager_updateProgressLiveActivity(
+      effects,
+      program,
+      progress,
+      settings,
+      subscription,
+      next?.entryIndex,
+      absoluteSetIndex,
+      undefined,
+      undefined
+    );
+    NativeEffects_apply(env, effects);
   };
 }
 
@@ -1330,9 +1332,6 @@ export function Thunk_handleWatchStorageMerge(storageJson: string, isLiveActivit
         }
 
         const progressIsNowEmpty = !mergedStorage.progress || mergedStorage.progress.length === 0;
-        if (hadProgress && progressIsNowEmpty) {
-          env.workout.discardWorkout();
-        }
         if (wasOnProgressScreen && hadProgress && progressIsNowEmpty) {
           dispatch(Thunk_pushScreen("main", undefined, { tab: "home" }));
         }

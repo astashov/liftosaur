@@ -5,7 +5,8 @@ import { Program_nextHistoryRecord } from "../src/models/program";
 import { Settings_build } from "../src/models/settings";
 import { Stats_getEmpty } from "../src/models/stats";
 import { Storage_getDefault } from "../src/models/storage";
-import { buildState } from "../src/models/state";
+import { lb } from "lens-shmens";
+import { buildState, IState } from "../src/models/state";
 import { IAction, reducerWrapper } from "../src/ducks/reducer";
 import { Persistence } from "../src/utils/persistence";
 import { IHistoryRecord, IStorage } from "../src/types";
@@ -80,6 +81,18 @@ describe("Native effect ordering", () => {
     const store = buildStore(`# Week 1\n## Day 1\nSquat / 3x5 100lb / 60s\n`);
     store.reduce({ type: "DeleteProgress", id: 0 });
     expect(store.bridges.log.names()).to.eql(["workout.discardWorkout"]);
+  });
+
+  it("only a storage merge discards the workout it removes", () => {
+    const emptyProgress = lb<IState>().p("storage").p("progress").record([]);
+    const merged = buildStore(`# Week 1\n## Day 1\nSquat / 3x5 100lb / 60s\n`);
+    merged.reduce({ type: "UpdateState", lensRecording: [emptyProgress], desc: "Merge synced storage" });
+    expect(merged.bridges.log.names()).to.eql(["workout.discardWorkout"]);
+    expect(merged.order).to.eql(["effects", "reduced"]);
+
+    const edited = buildStore(`# Week 1\n## Day 1\nSquat / 3x5 100lb / 60s\n`);
+    edited.reduce({ type: "UpdateState", lensRecording: [emptyProgress], desc: "Clear progress" });
+    expect(edited.bridges.log.names()).to.eql([]);
   });
 
   it("resuming a paused workout reaches the workout bridge through the reducer", () => {

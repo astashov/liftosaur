@@ -81,6 +81,7 @@ import { IPlannerProgramExercise } from "../pages/planner/models/types";
 import { IByExercise } from "../pages/planner/plannerEvaluator";
 import { History_deleteRecords, History_openAtExercise } from "../models/history";
 import { WorkoutOutcome_add, WorkoutOutcome_healthSaves } from "../models/workoutOutcome";
+import { WorkoutMerge_effects } from "../models/workoutMerge";
 import { lg } from "../utils/posthog";
 import { Equipment_getCurrentGym, Equipment_getEquipmentIdForExerciseType } from "../models/equipment";
 import { Stats_getCurrentMovingAverageBodyweight } from "../models/stats";
@@ -626,10 +627,13 @@ export const reducerWrapper =
     const perfSyncStart = perfOn ? Date.now() : 0;
     const effects: INativeEffect[] = [];
     let newState = reducer(state, action, effects);
+    const isMergingStorage = isExternalStorageMerge(action);
+    if (isMergingStorage) {
+      effects.push(...WorkoutMerge_effects(state.storage, newState.storage));
+    }
     applyEffects(
       AdminDebug_isDebugAccountId(newState.storage.tempUserId) ? NativeEffects_withoutWatchWorkout(effects) : effects
     );
-    const isMergingStorage = isExternalStorageMerge(action);
     const isStorageChanged = !isMergingStorage && Storage_isChanged(state.storage, newState.storage);
     if (isStorageChanged) {
       const oldHistoryLen = state.storage.history?.length ?? 0;

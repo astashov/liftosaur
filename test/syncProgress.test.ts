@@ -1,7 +1,10 @@
 import "mocha";
 import { expect } from "chai";
 import { MockReducer } from "./utils/mockReducer";
-import { Thunk_sync2 } from "../src/ducks/thunks";
+import { Thunk_handleWatchStorageMerge, Thunk_sync2 } from "../src/ducks/thunks";
+import { IAction } from "../src/ducks/reducer";
+import { IEnv, IState } from "../src/models/state";
+import { ILiveActivityState } from "../src/utils/liveActivityState";
 import sinon from "sinon";
 import * as encoder from "../src/utils/encoder";
 import { NodeEncoder_encode } from "../lambda/utils/nodeEncoder";
@@ -457,6 +460,100 @@ describe("sync progress", () => {
     // Progress should be cleared on both devices (A's finish wins since it's later)
     expect(Progress_getProgress(mockReducer.state)).to.be.undefined;
     expect(Progress_getProgress(mockReducer2.state)).to.be.undefined;
+  });
+
+  it("a sync that ends the workout discards it once on the other device", async () => {
+    const { mockReducer, env, bridgeLog } = await SyncTestUtils_initTheApp("web_123");
+    const phone = MockReducer.clone(mockReducer, "web_456", env);
+    await SyncTestUtils_startWorkout(mockReducer);
+    await phone.run([Thunk_sync2({ force: true })]);
+    expect(phone.state.storage.progress.length).to.equal(1);
+    await SyncTestUtils_finishWorkout(mockReducer);
+
+    bridgeLog.reset();
+    await phone.run([Thunk_sync2({ force: true })]);
+    await phone.run([Thunk_sync2({ force: true })]);
+
+    expect(phone.state.storage.progress).to.eql([]);
+    expect(bridgeLog.names()).to.eql(["workout.discardWorkout"]);
+  });
+
+  async function syncReplacedWorkout(opts: {
+    beforeStartB?: (phone: MockReducer<IState, IAction, IEnv>) => IAction[];
+    afterStartB?: (other: MockReducer<IState, IAction, IEnv>) => IAction[];
+  }): Promise<ILiveActivityState[]> {
+    const { mockReducer, env, bridgeLog } = await SyncTestUtils_initTheApp("web_123");
+    await mockReducer.run([
+      {
+        type: "UpdateState",
+        lensRecording: [
+          lb<IState>()
+            .p("storage")
+            .p("subscription")
+            .p("apple")
+            .record([{ vtype: "subscription_receipt", id: "receipt", value: "receipt", createdAt: 1 }]),
+        ],
+        desc: "Subscribe",
+      },
+    ]);
+    const phone = MockReducer.clone(mockReducer, "web_456", env);
+    await SyncTestUtils_startWorkout(mockReducer);
+    await phone.run([Thunk_sync2({ force: true })]);
+    const oldStartTime = phone.state.storage.progress[0].startTime;
+    await SyncTestUtils_finishWorkout(mockReducer);
+    await phone.run(opts.beforeStartB?.(mockReducer) ?? []);
+    await SyncTestUtils_startWorkout(mockReducer);
+    await mockReducer.run(opts.afterStartB?.(mockReducer) ?? []);
+    const newStartTime = mockReducer.state.storage.progress[0].startTime;
+    expect(newStartTime).to.not.equal(oldStartTime);
+
+    bridgeLog.reset();
+    await phone.run([Thunk_sync2({ force: true })]);
+
+    expect(phone.state.storage.progress.map((p) => p.startTime)).to.eql([newStartTime]);
+    expect(Array.from(new Set(bridgeLog.names()))).to.eql(["timer.stopTimer", "workout.updateLiveActivity"]);
+    const shown = bridgeLog.calls
+      .filter((c) => c.method === "updateLiveActivity")
+      .map((c) => c.args[0] as ILiveActivityState);
+    expect(Array.from(new Set(shown.map((s) => s.workoutStartTimestamp)))).to.eql([newStartTime]);
+    return shown;
+  }
+
+  it("a sync that replaces the workout shows the new one and never discards", async () => {
+    const shown = await syncReplacedWorkout({});
+    expect(shown[0].historyEntryState?.currentSet).to.equal(1);
+  });
+
+  it("a sync that replaces the workout shows the new one while a past workout is being edited", async () => {
+    await syncReplacedWorkout({
+      beforeStartB: (other) => [{ type: "EditHistoryRecord", historyRecord: other.state.storage.history[0] }],
+    });
+  });
+
+  it("a sync that replaces the workout shows the new one when it has no sets left", async () => {
+    const shown = await syncReplacedWorkout({
+      afterStartB: () => [
+        {
+          type: "UpdateProgress",
+          lensRecordings: [lb<IHistoryRecord>().p("entries").record([])],
+          desc: "Remove all exercises",
+        },
+      ],
+    });
+    expect(shown[0].historyEntryState).to.equal(undefined);
+  });
+
+  it("a watch merge that ends the workout discards it once", async () => {
+    const { mockReducer: phone, env, bridgeLog } = await SyncTestUtils_initTheApp("web_123");
+    await SyncTestUtils_startWorkout(phone);
+    const watch = MockReducer.clone(phone, "watch-ABC", env);
+    await SyncTestUtils_finishWorkout(watch);
+
+    bridgeLog.reset();
+    await phone.run([Thunk_handleWatchStorageMerge(JSON.stringify(watch.state.storage))]);
+
+    expect(phone.state.storage.progress).to.eql([]);
+    expect(bridgeLog.names().filter((n) => n === "workout.discardWorkout").length).to.equal(1);
   });
 
   // Section 2: Set-Level Granular Syncing
