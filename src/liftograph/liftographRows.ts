@@ -1,5 +1,6 @@
 import { Exercise_findById } from "../models/exercise";
 import { Length_convertTo } from "../models/length";
+import { Weight_preciseConvertTo } from "../models/weight";
 import { PlannerKey_fromExerciseType } from "../pages/planner/plannerKey";
 import {
   IAllCustomExercises,
@@ -106,7 +107,8 @@ function statsRows(key: ILiftographStatsKey, stats: IStats, settings: ISettings)
     }
   } else if (key === "weight") {
     for (const stat of stats.weight.weight ?? []) {
-      rows.push({ type: "stats", id: `stat:${key}:${stat.timestamp}`, ts: stat.timestamp, value: stat.value });
+      const value = Weight_preciseConvertTo(stat.value, settings.units);
+      rows.push({ type: "stats", id: `stat:${key}:${stat.timestamp}`, ts: stat.timestamp, value });
     }
   } else if ((statsPercentageDef as readonly string[]).indexOf(key) !== -1) {
     for (const stat of stats.percentage.bodyfat ?? []) {

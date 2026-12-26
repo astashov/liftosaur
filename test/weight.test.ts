@@ -5,6 +5,7 @@ import {
   Weight_build,
   Weight_calculatePlates,
   Weight_platesWeight,
+  Weight_preciseConvertTo,
   Weight_rpeMultiplier,
   Weight_strictParse,
 } from "../src/models/weight";
@@ -228,6 +229,17 @@ describe("Weight", () => {
           expect(next, `brzycki ${reps}@${rpe}`).to.be.greaterThan(0);
         }
       }
+    });
+  });
+
+  describe(".preciseConvertTo()", () => {
+    it("does not snap to 0.5", () => {
+      expect(Weight_preciseConvertTo(Weight_build(136.9, "lb"), "kg")).to.eql(Weight_build(62.1, "kg"));
+      expect(Weight_preciseConvertTo(Weight_build(62.1, "kg"), "lb")).to.eql(Weight_build(136.95, "lb"));
+    });
+
+    it("keeps a weight already in the unit as is", () => {
+      expect(Weight_preciseConvertTo(Weight_build(62.13, "kg"), "kg")).to.eql(Weight_build(62.13, "kg"));
     });
   });
 
