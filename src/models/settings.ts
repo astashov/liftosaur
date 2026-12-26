@@ -329,12 +329,8 @@ export function Settings_toggleStarred(
   starred: ISettings["starredExercises"],
   key: string
 ): ISettings["starredExercises"] {
-  if (starred?.[key]) {
-    const next = { ...starred };
-    delete next[key];
-    return next;
-  }
-  return { ...starred, [key]: true };
+  // Unstarring writes `false`: VersionTracker does not version a removed key, so a deletion never syncs.
+  return { ...starred, [key]: !starred?.[key] };
 }
 
 export function Settings_toggleStarredExercise(dispatch: IDispatch, key: string): void {

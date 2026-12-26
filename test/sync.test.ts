@@ -29,6 +29,7 @@ import {
 } from "./utils/syncTestUtils";
 import { Progress_addExercise, Progress_changeExercise, Progress_getProgress } from "../src/models/progress";
 import { Program_exportProgram } from "../src/models/program";
+import { Settings_toggleStarredExercise } from "../src/models/settings";
 import { ObjectUtils_clone } from "../src/utils/object";
 import { IEnv, IState, updateState } from "../src/models/state";
 import { IAction, defaultOnActions } from "../src/ducks/reducer";
@@ -246,6 +247,21 @@ describe("sync", () => {
     const weight = (mockReducer2.state.storage.stats.weight.weight || []).find((v) => v.timestamp === ts);
     expect(weight?.value.value).to.equal(80);
     expect(weight?.googleUuid).to.equal("hc-bw-1");
+  });
+
+  it("syncs an unstarred exercise to the server and across devices", async () => {
+    const { mockReducer, env } = await SyncTestUtils_initTheApp("web_123");
+    const key = "benchPress_barbell";
+    const toggle = SyncTestUtils_mockDispatch((ds) => Settings_toggleStarredExercise(ds, key));
+    await mockReducer.run([toggle]);
+    const mockReducer2 = MockReducer.clone(mockReducer, "web_456", env);
+    expect(!!mockReducer2.state.storage.settings.starredExercises?.[key]).to.equal(true);
+
+    await mockReducer.run([toggle]);
+    await mockReducer2.run([Thunk_sync2({ force: true })]);
+    expect(!!mockReducer2.state.storage.settings.starredExercises?.[key]).to.equal(false);
+    await mockReducer.run([Thunk_sync2({ force: true })]);
+    expect(!!mockReducer.state.storage.settings.starredExercises?.[key]).to.equal(false);
   });
 
   it("cancels sync if not the latest version", async () => {
