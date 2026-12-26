@@ -5,7 +5,7 @@ import type {
   IGridSelectionPayload,
   IGridSelectionTarget,
 } from "../src/components/editProgram/editProgramGrid/gridSelectionContext";
-import { ProgramGrid_build } from "../src/pages/planner/models/programGrid";
+import { IProgramGridPlacement, ProgramGrid_build } from "../src/pages/planner/models/programGrid";
 import { PlannerProgram_evaluateText } from "../src/pages/planner/models/plannerProgram";
 import { Program_create, Program_evaluate } from "../src/models/program";
 import { Settings_build } from "../src/models/settings";
@@ -14,7 +14,14 @@ const settings = Settings_build();
 const planner = {
   vtype: "planner" as const,
   name: "P",
-  weeks: PlannerProgram_evaluateText("# Week 1\n## Day 1\nSquat / 3x5\nBench Press / 3x5"),
+  weeks: PlannerProgram_evaluateText(`# Week 1
+## Day 1
+Squat / 3x5
+Bench Press / 3x5
+tmpl / used: none / 3x5 / progress: custom(goal: 5) {~ state.goal = 6 ~}
+Deadlift / ...tmpl
+Overhead Press / 3x5 / progress: custom() {~ weights += 5lb ~}
+Bicep Curl / 3x5 / progress: lp(5lb)`),
 };
 const grid = ProgramGrid_build(Program_evaluate({ ...Program_create("P", "p"), planner }, settings), settings);
 const [squat, bench] = grid.placements;
@@ -28,6 +35,7 @@ function payloadFor(target: IGridSelectionTarget, calls: string[]): IGridSelecti
   return {
     target,
     onEdit: (p) => log("edit")(p.key),
+    onEditStateVars: (p) => log("editStateVars")(p.key),
     onDuplicate: (p) => log("duplicate")(p.key),
     onSwap: (p) => log("swap")(p.key),
     onDelete: (ps) => log("delete")(ps.length),
@@ -65,6 +73,39 @@ describe("GridSelectionSummary_build", () => {
     const summary = GridSelectionSummary_build(payload);
     expect(summary.edit).to.equal(undefined);
     expect(summary.actions.map((a) => a.label)).to.contain("Swap exercise");
+  });
+
+  describe("Edit state variables", () => {
+    const label = "Edit state variables";
+    const placement = (name: string): IProgramGridPlacement => grid.placements.find((p) => p.fullName === name)!;
+    const labels = (payload: IGridSelectionPayload): string[] =>
+      GridSelectionSummary_build(payload).actions.map((a) => a.label);
+
+    it("comes first for an exercise that inherits its variables from a template", () => {
+      const calls: string[] = [];
+      const deadlift = placement("Deadlift");
+      const summary = GridSelectionSummary_build(payloadFor({ kind: "exercises", placements: [deadlift] }, calls));
+      expect(summary.actions[0].label).to.equal(label);
+      summary.actions[0].onPress();
+      expect(calls).to.deep.equal([`editStateVars:${JSON.stringify(deadlift.key)}`]);
+    });
+
+    it("is offered for the template itself", () => {
+      expect(labels(payloadFor({ kind: "exercises", placements: [placement("tmpl")] }, []))).to.contain(label);
+    });
+
+    it("is left out without custom progress variables", () => {
+      for (const name of ["Squat", "Overhead Press", "Bicep Curl"]) {
+        expect(labels(payloadFor({ kind: "exercises", placements: [placement(name)] }, []))).to.not.contain(label);
+      }
+    });
+
+    it("is left out for several exercises, and when the host offers none, as the web planner does", () => {
+      const deadlift = placement("Deadlift");
+      expect(labels(payloadFor({ kind: "exercises", placements: [deadlift, squat] }, []))).to.not.contain(label);
+      const payload = payloadFor({ kind: "exercises", placements: [deadlift] }, []);
+      expect(labels({ ...payload, onEditStateVars: undefined })).to.not.contain(label);
+    });
   });
 
   it("only offers delete for several exercises, and disables Edit", () => {

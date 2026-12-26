@@ -8,20 +8,25 @@ import {
   ProgramGrid_laneNames,
   ProgramGrid_dayDataAt,
   ProgramGrid_errorAt,
+  ProgramGrid_exerciseAt,
   ProgramGrid_hasResolvedLine,
   ProgramGrid_laneResolved,
   IProgramGrid,
   IProgramGridPlacement,
 } from "../src/pages/planner/models/programGrid";
 import { PlannerProgram_evaluateText } from "../src/pages/planner/models/plannerProgram";
-import { Program_evaluate, Program_create } from "../src/models/program";
+import { IEvaluatedProgram, Program_evaluate, Program_create } from "../src/models/program";
 import { Settings_build } from "../src/models/settings";
 import { IPlannerProgram, IProgram } from "../src/types";
 
-function buildGrid(text: string): IProgramGrid {
+function evaluate(text: string): IEvaluatedProgram {
   const planner: IPlannerProgram = { vtype: "planner", name: "P", weeks: PlannerProgram_evaluateText(text) };
   const program: IProgram = { ...Program_create("P"), planner };
-  return ProgramGrid_build(Program_evaluate(program, Settings_build()), Settings_build());
+  return Program_evaluate(program, Settings_build());
+}
+
+function buildGrid(text: string): IProgramGrid {
+  return ProgramGrid_build(evaluate(text), Settings_build());
 }
 
 function schemeText(tokens: { text: string }[]): string {
@@ -651,6 +656,47 @@ Bench Press / 5x5 50lb
     it("returns nothing for a row or week that holds no run", () => {
       expect(placementsAt(grid, 9, 0)).to.eql([]);
       expect(ProgramGrid_errorAt(grid, 0, 0)).to.equal(undefined);
+    });
+  });
+
+  describe("exerciseAt", () => {
+    const evaluated = evaluate(`# Week 1
+## Day 1
+tmpl[1-2] / used: none / 3x5 / progress: custom(goal: 5) {~ state.goal = 6 ~}
+Squat / ...tmpl
+
+## Day 2
+Bench Press / used: none / 3x5
+
+# Week 2
+## Day 1
+Squat / 3x3
+
+## Day 2
+Bench Press / used: none / 3x8
+`);
+    const grid = ProgramGrid_build(evaluated, Settings_build());
+
+    it("returns the exact exercise of every strip, templates and unused ones included", () => {
+      expect(evaluated.errors).to.eql([]);
+      expect(grid.placements.map(span)).to.have.members([
+        "tmpl@r0[0-1]",
+        "Squat@r0[0-0]",
+        "Squat@r0[1-1]",
+        "Bench Press@r1[0-0]",
+        "Bench Press@r1[1-1]",
+      ]);
+      for (const placement of grid.placements) {
+        const day = evaluated.weeks[placement.colStart].days[placement.rowIndex];
+        const expected = day.exercises.find((e) => e.fullName === placement.fullName);
+        expect(expected, span(placement)).to.not.equal(undefined);
+        expect(ProgramGrid_exerciseAt(evaluated, placement), span(placement)).to.equal(expected);
+      }
+    });
+
+    it("returns nothing for a strip the program no longer has", () => {
+      expect(ProgramGrid_exerciseAt(evaluated, { ...grid.placements[0], colStart: 9 })).to.equal(undefined);
+      expect(ProgramGrid_exerciseAt(evaluated, { ...grid.placements[0], key: "gone" })).to.equal(undefined);
     });
   });
 });

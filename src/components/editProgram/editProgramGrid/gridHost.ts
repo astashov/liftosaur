@@ -6,6 +6,7 @@ import { IProgramGrid, IProgramGridPlacement } from "../../../pages/planner/mode
 
 export interface IGridNavigation {
   onEditPlacement?: (placement: IProgramGridPlacement) => void;
+  onEditStateVars?: (placement: IProgramGridPlacement) => void;
   onDuplicatePlacement: (placement: IProgramGridPlacement) => void;
   onSwapPlacement: (placement: IProgramGridPlacement) => void;
   onAddExercise: (weekIndex: number, rowIndex: number) => void;

@@ -98,7 +98,11 @@ export function GridSelectionSummary_build(
             },
           }
         : undefined;
+    const onEditStateVars = payload.onEditStateVars;
     if (single != null) {
+      if (onEditStateVars != null && single.hasEditableStateVars) {
+        actions.push({ label: "Edit state variables", onPress: () => onEditStateVars(single) });
+      }
       if (includeStats) {
         actions.push({ label: "Exercise stats", onPress: () => payload.onShowExerciseStats(single) });
       }

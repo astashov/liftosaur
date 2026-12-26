@@ -3,13 +3,14 @@ import {
   Program_getNumberOfExerciseInstances,
   Program_getProgramExerciseForKeyAndShortDayData,
 } from "../../../models/program";
-import { IPlannerState } from "../../../pages/planner/models/types";
+import { IPlannerProgramExercise, IPlannerState } from "../../../pages/planner/models/types";
 import { IDispatch } from "../../../ducks/types";
 import { Thunk_pushToEditProgramExercise } from "../../../ducks/thunks";
 import { pickerStateFromPlannerExercise } from "../editProgramUtils";
 import {
   IProgramGridPlacement,
   ProgramGrid_dayDataAt,
+  ProgramGrid_exerciseAt,
   ProgramGrid_hasDay,
 } from "../../../pages/planner/models/programGrid";
 import { navigateToModal } from "../../../navigation/navigationService";
@@ -21,7 +22,8 @@ import { IGridNavigation, IGridNavigationContext } from "./gridHost";
 export function GridAppNavigation_create(
   context: IGridNavigationContext,
   programId: string,
-  dispatch: IDispatch
+  dispatch: IDispatch,
+  onEditStateVars: (exercise: IPlannerProgramExercise) => void
 ): IGridNavigation {
   const { grid, evaluatedProgram, settings, plannerDispatch } = context;
 
@@ -34,6 +36,13 @@ export function GridAppNavigation_create(
           { editProgramId: programId }
         )
       );
+    },
+
+    onEditStateVars: (placement: IProgramGridPlacement) => {
+      const exercise = ProgramGrid_exerciseAt(evaluatedProgram, placement);
+      if (exercise != null) {
+        onEditStateVars(exercise);
+      }
     },
 
     onDuplicatePlacement: (placement: IProgramGridPlacement) => {

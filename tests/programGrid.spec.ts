@@ -5,6 +5,7 @@ import {
   PlaywrightUtils_disableTours,
   PlaywrightUtils_dragBy,
   PlaywrightUtils_readCodeMirror,
+  PlaywrightUtils_typeKeyboard,
 } from "./playwrightUtils";
 
 // Every week's exercises differ, so no exercise repeats into the week beside it and every strip is
@@ -261,6 +262,55 @@ Squat / 3x8 100lb
   await page.getByTestId("grid-action-more").click();
   await page.getByTestId("grid-more-Swap exercise").click();
   await expect(page.getByTestId("exercise-picker-confirm")).toBeVisible();
+});
+
+test("edits and resets an exercise's state variables from the dock", async ({ page }) => {
+  const program = (squat: string): string => `# Week 1
+## Day 1
+tmpl / used: none / 3x8 / 100lb / progress: custom(goal: 5) {~ state.goal = 6 ~}
+${squat}
+Bench Press / ...tmpl
+`;
+  await openGrid(page, program("Squat / ...tmpl"));
+
+  const row = page.getByTestId("state-var-goal");
+  await cell(page, "Squat", 0).click();
+  await page.getByTestId("grid-action-more").click();
+  await page.getByTestId("grid-more-Edit state variables").click();
+  await expect(row).toContainText("Reused");
+  await PlaywrightUtils_typeKeyboard(page, row.getByTestId("input-goal-field"), "7");
+  await page.getByTestId("state-vars-save").click();
+  await expect(row).toHaveCount(0);
+  await expectProgram(page, program("Squat / ...tmpl / progress: custom(goal: 7) { ...tmpl }"));
+
+  await page.getByTestId("editor-v2-grid-program").click();
+  await cell(page, "Squat", 0).click();
+  await page.getByTestId("grid-action-more").click();
+  await page.getByTestId("grid-more-Edit state variables").click();
+  await expect(row).toContainText("Overrides 5");
+  await page.getByTestId("state-var-reset-goal").click();
+  await page.getByTestId("state-vars-save").click();
+  await expect(row).toHaveCount(0);
+  await expectProgram(page, program("Squat / ...tmpl"));
+});
+
+test("edits a template's state variables, and what reuses it keeps inheriting them", async ({ page }) => {
+  const program = (goal: number): string => `# Week 1
+## Day 1
+tmpl / used: none / 3x8 / 100lb / progress: custom(goal: ${goal}) {~ state.goal = 6 ~}
+Squat / ...tmpl
+Bench Press / ...tmpl
+`;
+  await openGrid(page, program(5));
+
+  const row = page.getByTestId("state-var-goal");
+  await cell(page, "tmpl", 0).click();
+  await page.getByTestId("grid-action-more").click();
+  await page.getByTestId("grid-more-Edit state variables").click();
+  await PlaywrightUtils_typeKeyboard(page, row.getByTestId("input-goal-field"), "8");
+  await page.getByTestId("state-vars-save").click();
+  await expect(row).toHaveCount(0);
+  await expectProgram(page, program(8));
 });
 
 test("says how long a day takes, under its name", async ({ page }) => {

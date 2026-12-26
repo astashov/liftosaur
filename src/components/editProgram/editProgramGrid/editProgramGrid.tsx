@@ -229,6 +229,7 @@ export const EditProgramGrid = memo(function EditProgramGrid(props: IEditProgram
           // Only for an exercise selection: a day or a week is not the thing that reuses anything.
           reuse: target.kind === "exercises" ? reuse : undefined,
           onEdit: navigation.onEditPlacement,
+          onEditStateVars: navigation.onEditStateVars,
           onDuplicate: navigation.onDuplicatePlacement,
           onSwap: navigation.onSwapPlacement,
           onDelete: actions.onDeletePlacements,
@@ -252,6 +253,7 @@ export const EditProgramGrid = memo(function EditProgramGrid(props: IEditProgram
     selectedWeek,
     weekColumn,
     navigation.onEditPlacement,
+    navigation.onEditStateVars,
     navigation.onDuplicatePlacement,
     navigation.onSwapPlacement,
     actions.onDeletePlacements,

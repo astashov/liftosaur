@@ -13,6 +13,7 @@ import {
 import { IDisplaySet } from "../../../models/set";
 import { Weight_print } from "../../../models/weight";
 import { Progress_supersetColors } from "../../../models/progress";
+import { ProgramStateVars_isEditable } from "../../../models/programStateVars";
 import { PlannerStatsUtils_dayApproxTimeMs } from "./plannerStatsUtils";
 
 // Mirrors the editor's node→style mapping (liftoEditorBrain.ts:102) so a strip reads like the
@@ -103,6 +104,7 @@ export interface IProgramGridPlacement {
   // `id: tags(3, 5)`, which is how a program says "this exercise belongs to that group".
   tags: number[];
   progression?: string;
+  hasEditableStateVars: boolean;
   // The description the exercise is currently on, the way a day or a week carries its own — the
   // strip has no room for it, so the dock is where it gets read.
   description?: string;
@@ -560,6 +562,7 @@ export function ProgramGrid_build(program: IEvaluatedProgram, settings: ISetting
           order: exercise.order > 0 ? exercise.order : undefined,
           tags: exercise.tags,
           progression: progressionText(exercise),
+          hasEditableStateVars: ProgramStateVars_isEditable(exercise),
           description: PlannerProgramExercise_currentDescription(exercise),
           supersetColor: supersetColorByLane[lane],
           scheme: schemeTokens(exercise, settings),
@@ -700,6 +703,14 @@ export function ProgramGrid_dayDataAt(grid: IProgramGrid, rowIndex: number, week
     day += ProgramGrid_weekDayCount(grid, earlier);
   }
   return { week: weekIndex + 1, dayInWeek: rowIndex + 1, day };
+}
+
+export function ProgramGrid_exerciseAt(
+  program: IEvaluatedProgram,
+  placement: IProgramGridPlacement
+): IPlannerProgramExercise | undefined {
+  const day = program.weeks[placement.colStart]?.days[placement.rowIndex];
+  return day?.exercises.find((exercise) => exercise.key === placement.key);
 }
 
 export function ProgramGrid_errorAt(

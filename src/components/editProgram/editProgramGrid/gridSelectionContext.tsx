@@ -27,6 +27,7 @@ export interface IGridSelectionPayload {
   // and the footer slot is already the place that does that.
   reuse?: IGridReuseLocator;
   onEdit?: (placement: IProgramGridPlacement) => void;
+  onEditStateVars?: (placement: IProgramGridPlacement) => void;
   onDuplicate: (placement: IProgramGridPlacement) => void;
   onSwap: (placement: IProgramGridPlacement) => void;
   onDelete: (placements: IProgramGridPlacement[]) => void;
