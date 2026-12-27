@@ -78,6 +78,8 @@ import {
 import { IconCheckCircle } from "../icons/iconCheckCircle";
 import { exercisePickerSortNames } from "./exercisePickerFilter";
 import { Scroller } from "../scroller";
+import { useTrackClick } from "../../utils/clickTracking";
+import { ExercisePickerTracking_contextExtra } from "./exercisePickerTracking";
 
 interface IProps {
   isHidden: boolean;
@@ -752,7 +754,15 @@ export function ExercisePickerMain(props: IProps): JSX.Element {
                   </Text>
                 </Animated.View>
               )}
-              <SearchAndFilter dispatch={dispatch} search={search} sort={sort} filters={filters} settings={settings} />
+              <SearchAndFilter
+                dispatch={dispatch}
+                search={search}
+                sort={sort}
+                filters={filters}
+                settings={settings}
+                mode={mode}
+                exerciseType={exerciseType}
+              />
             </Animated.View>
           );
         case "stickyChrome":
@@ -787,6 +797,8 @@ export function ExercisePickerMain(props: IProps): JSX.Element {
                   sort={sort}
                   filters={filters}
                   settings={settings}
+                  mode={mode}
+                  exerciseType={exerciseType}
                 />
               )}
               {item.sub === "program" && (
@@ -950,6 +962,7 @@ export function ExercisePickerMain(props: IProps): JSX.Element {
       onStar,
       selectedProgramKeys,
       onChooseProgram,
+      mode,
       templateName,
       stickyShadowStyle,
       stickyLabelStyle,
@@ -1116,6 +1129,8 @@ interface ISearchAndFilterProps {
   search?: string;
   sort: IExercisePickerState["sort"];
   filters: IExercisePickerState["filters"];
+  mode: IExercisePickerState["mode"];
+  exerciseType?: IExerciseType;
 }
 
 const SearchInput = memo(function SearchInput(props: {
@@ -1171,18 +1186,20 @@ const SearchInput = memo(function SearchInput(props: {
 });
 
 const SearchAndFilter = memo(function SearchAndFilter(props: ISearchAndFilterProps): JSX.Element {
-  const { dispatch, search, sort, filters, settings } = props;
+  const { dispatch, search, sort, filters, settings, mode, exerciseType } = props;
+  const trackClick = useTrackClick();
   const filterNames = useMemo(() => ExercisePickerUtils_getAllFilterNames(filters, settings), [filters, settings]);
   const isFiltered = filterNames.length > 0;
 
   const onFilterPress = useCallback(() => {
+    trackClick("exercise-picker-filter-open", undefined, ExercisePickerTracking_contextExtra({ mode, exerciseType }));
     dispatch(
       lb<IExercisePickerState>()
         .p("screenStack")
         .recordModify((stack) => [...stack, "filter"]),
       "Navigate to filter picker screen"
     );
-  }, [dispatch]);
+  }, [dispatch, trackClick, mode, exerciseType]);
 
   const onClearFilters = useCallback(
     () => dispatch(lb<IExercisePickerState>().p("filters").record({}), "Clear filters"),

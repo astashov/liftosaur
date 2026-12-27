@@ -34,6 +34,8 @@ import { MuscleGroupImage } from "../muscleGroupImage";
 import { IExercisePickerSettings } from "./exercisePickerSettings";
 import { MenuItemEditable } from "../menuItemEditable";
 import { Equipment_getCurrentGym } from "../../models/equipment";
+import { useTrackClick } from "../../utils/clickTracking";
+import { ExercisePickerTracking_toggleExtra, ExercisePickerTracking_valueExtra } from "./exercisePickerTracking";
 
 interface IProps {
   settings: ISettings;
@@ -49,7 +51,14 @@ export const exercisePickerSortNames = {
 
 type IFilterValue = { label: string; isSelected: boolean; disabledReason?: string };
 
+type ITrackToggle = (name: string, value: string, wasSelected: boolean) => void;
+
 export function ExercisePickerFilter(props: IProps): JSX.Element {
+  const trackClick = useTrackClick();
+  const trackValue = (name: string, value: string | number): void =>
+    trackClick(name, undefined, ExercisePickerTracking_valueExtra(props.state, value));
+  const trackToggle: ITrackToggle = (name, value, wasSelected) =>
+    trackClick(name, undefined, ExercisePickerTracking_toggleExtra(props.state, value, wasSelected));
   const sortValues: Record<IExercisePickerSort, IFilterValue> = {
     name_asc: { label: exercisePickerSortNames.name_asc, isSelected: props.state.sort === "name_asc" },
     similar_muscles: {
@@ -114,6 +123,7 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
           title="Sort by"
           values={sortValues}
           onChange={(value) => {
+            trackValue("exercise-picker-sort", value);
             props.onChangeSettings({
               pickerSort: value,
             });
@@ -129,6 +139,7 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
             name="Show only available equipment"
             value={props.settings.workoutSettings.shouldShowInvisibleEquipment ? "false" : "true"}
             onChange={(v) => {
+              trackValue("exercise-picker-filter-available-equipment", v === "true" ? 1 : 0);
               props.onChangeSettings({
                 shouldShowInvisibleEquipment: v !== "true",
               });
@@ -152,6 +163,7 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
           title="Equipment"
           values={equipmentValues}
           onChange={(value) => {
+            trackToggle("exercise-picker-filter-equipment", value, equipmentValues[value].isSelected);
             props.dispatch(
               lb<IExercisePickerState>()
                 .p("filters")
@@ -172,6 +184,7 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
           title="Type"
           values={typeValues}
           onChange={(value) => {
+            trackToggle("exercise-picker-filter-type", value, typeValues[value].isSelected);
             props.dispatch(
               lb<IExercisePickerState>()
                 .p("filters")
@@ -187,7 +200,12 @@ export function ExercisePickerFilter(props: IProps): JSX.Element {
             );
           }}
         />
-        <FilterMuscles dispatch={props.dispatch} state={props.state} settings={props.settings} />
+        <FilterMuscles
+          dispatch={props.dispatch}
+          state={props.state}
+          settings={props.settings}
+          trackToggle={trackToggle}
+        />
       </ScrollView>
     </View>
   );
@@ -223,6 +241,7 @@ interface IFilterMusclesProps {
   dispatch: ILensDispatch<IExercisePickerState>;
   settings: ISettings;
   state: IExercisePickerState;
+  trackToggle: ITrackToggle;
 }
 
 function FilterMuscles(props: IFilterMusclesProps): JSX.Element {
@@ -275,13 +294,14 @@ function FilterMuscles(props: IFilterMusclesProps): JSX.Element {
                           }`}
                           style={{ width: "47%", borderWidth: value.isSelected ? 2 : 1 }}
                           onPress={() => {
+                            const musclesOfMuscleGroup = Muscle_getMusclesFromScreenMuscle(key, props.settings);
+                            const isIncluded = musclesOfMuscleGroup.some((m) => selectedValues.includes(m));
+                            props.trackToggle("exercise-picker-filter-muscle-group", key, isIncluded);
                             props.dispatch(
                               lb<IExercisePickerState>()
                                 .p("filters")
                                 .p("muscles")
                                 .recordModify((muscles) => {
-                                  const musclesOfMuscleGroup = Muscle_getMusclesFromScreenMuscle(key, props.settings);
-                                  const isIncluded = musclesOfMuscleGroup.some((m) => selectedValues.includes(m));
                                   if (isIncluded) {
                                     return muscles?.filter((muscle) => !musclesOfMuscleGroup.includes(muscle)) || [];
                                   } else {
@@ -311,6 +331,7 @@ function FilterMuscles(props: IFilterMusclesProps): JSX.Element {
                     selectedValues={selectedValues}
                     settings={props.settings}
                     onSelect={(key) => {
+                      props.trackToggle("exercise-picker-filter-muscle", key, selectedValues.includes(key));
                       props.dispatch(
                         lb<IExercisePickerState>()
                           .p("filters")
