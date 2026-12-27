@@ -292,6 +292,7 @@
       },
       "modulesProvider": {
         "LiftosaurShare": "RCTLiftosaurShare",
+        "LiftosaurAgeSignals": "RCTLiftosaurAgeSignals",
         "LiftosaurTimer": "RCTLiftosaurTimer",
         "LiftosaurLiveActivity": "RCTLiftosaurLiveActivity",
         "LiftosaurWatch": "RCTLiftosaurWatch",

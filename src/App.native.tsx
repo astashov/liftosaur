@@ -3,7 +3,7 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import { ActivityIndicator, AppState, InteractionManager, Linking, NativeModules, Platform, View } from "react-native";
 import { Client as RollbarClient } from "rollbar-react-native";
 import RB from "rollbar";
-import { Analytics_initialize, Analytics_setUserId } from "./utils/analytics";
+import { Analytics_disable, Analytics_initialize, Analytics_setUserId } from "./utils/analytics";
 import { RollbarUtils_config } from "./utils/rollbar";
 import { AppAttribution_get } from "./utils/appAttribution";
 import { Ota_init, Ota_activeBundleIdSync } from "./utils/ota";
@@ -189,6 +189,8 @@ import { updateState } from "./models/state";
 import { TourConfigs_findTourId, TourConfigs_imagesForCurrentScreen } from "./components/tour/tourConfigs";
 import { ImagePreloader_preload } from "./utils/imagePreloader";
 import { RestTimer } from "./components/restTimer";
+import { AgeGateRoot } from "./components/ageGateRoot";
+import { IAgeGateAttribution } from "./models/ageGate";
 import { IScreen } from "./models/screen";
 import { IEnv, IState } from "./models/state";
 import { StateContext } from "./navigation/StateContext";
@@ -287,7 +289,11 @@ function handOffWatchAuth(env: IEnv, getState: () => IState, source: IWatchAuthS
     });
 }
 
-export function AppRoot(props: { initialState: IState; env: IEnv }): React.JSX.Element {
+export function AppRoot(props: {
+  initialState: IState;
+  env: IEnv;
+  attribution: IAgeGateAttribution;
+}): React.JSX.Element {
   const env = props.env;
   const persistence = env.persistence;
   const service = env.service;
@@ -398,8 +404,17 @@ export function AppRoot(props: { initialState: IState; env: IEnv }): React.JSX.E
   }, [state.storage.settings.alwaysOnDisplay]);
 
   useEffect(() => {
+    return () => env.queue.abortAll();
+  }, [env]);
+
+  const attribution = props.attribution;
+  useEffect(() => {
+    if (attribution === "pending") {
+      return undefined;
+    }
     // A debug sandbox must not register the target-derived id with native analytics/attribution.
-    if (AdminDebug_isDebugAccountId(stateRef.current.storage.tempUserId)) {
+    if (attribution === "denied" || AdminDebug_isDebugAccountId(stateRef.current.storage.tempUserId)) {
+      Analytics_disable();
       return undefined;
     }
     return Analytics_initialize({
@@ -421,7 +436,7 @@ export function AppRoot(props: { initialState: IState; env: IEnv }): React.JSX.E
         updateState(dispatch, [lb<IState>().p("storage").p("landingPage").record(landingPage)], "Set Landing Page");
       },
     });
-  }, [dispatch]);
+  }, [dispatch, attribution]);
 
   // In a debug sandbox keep all native identity (AppsFlyer, Rollbar person, EventManager telemetry)
   // anonymous - the target-derived id must never leave the device. The `if (!personId) return`
@@ -764,10 +779,9 @@ export function AppRoot(props: { initialState: IState; env: IEnv }): React.JSX.E
   );
 }
 
-export function App(): React.JSX.Element {
+function AppLoader(props: { env: IEnv; attribution: IAgeGateAttribution }): React.JSX.Element {
   const [initialState, setInitialState] = useState<IState | null>(null);
-  const [persistence] = useState(() => new Persistence());
-  const [env] = useState(() => AppEnv_build(persistence));
+  const persistence = props.env.persistence;
 
   useEffect(() => {
     async function load(): Promise<void> {
@@ -789,25 +803,30 @@ export function App(): React.JSX.Element {
       setInitialState(state);
     }
     load();
-    Ota_init();
-  }, []);
+  }, [persistence]);
 
   if (!initialState) {
     return (
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <ActivityIndicator size="large" />
-          </View>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" />
+      </View>
     );
   }
+  return <AppRoot initialState={initialState} env={props.env} attribution={props.attribution} />;
+}
+
+export function App(): React.JSX.Element {
+  const [persistence] = useState(() => new Persistence());
+  const [env] = useState(() => AppEnv_build(persistence));
+
+  useEffect(() => {
+    Ota_init();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <AppRoot initialState={initialState} env={env} />
+        <AgeGateRoot env={env}>{(attribution) => <AppLoader env={env} attribution={attribution} />}</AgeGateRoot>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

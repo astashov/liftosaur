@@ -18,6 +18,8 @@ export function Analytics_initialize(_opts: IAnalyticsInitOptions): () => void {
   return () => undefined;
 }
 
+export function Analytics_disable(): void {}
+
 export function Analytics_setUserId(_userId: string): void {}
 
 export function Analytics_trackFinishWorkout(): void {}

@@ -22,7 +22,10 @@ describe("the real app mounts headlessly", () => {
     expect(screen.getAllByTestId("set-nonstarted").length).toBeGreaterThan(0);
   });
 
-  it("mirrors storage to the watch on mount, and makes no other native call", () => {
-    expect(Array.from(new Set(rendered.bridges.log.names()))).toEqual(["watch.sendStorageToWatch"]);
+  it("mirrors storage to the watch and the desired workout on mount, and makes no other native call", () => {
+    expect(Array.from(new Set(rendered.bridges.log.names())).sort()).toEqual([
+      "mirroring.setDesiredWorkout",
+      "watch.sendStorageToWatch",
+    ]);
   });
 });

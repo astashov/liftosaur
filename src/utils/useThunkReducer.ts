@@ -1,4 +1,4 @@
-import { Reducer, useCallback, useRef, useState } from "react";
+import { Reducer, useCallback, useEffect, useRef, useState } from "react";
 import { IGDispatch, IGThunk, IReducerOnIGAction } from "../ducks/types";
 
 export function useThunkReducer<TState, TAction extends Record<string, unknown>, TEnv>(
@@ -23,9 +23,20 @@ export function useThunkReducer<TState, TAction extends Record<string, unknown>,
   // Reducer.
   const reduce = useCallback((action: TAction): TState => reducer(getState(), action), [reducer, getState]);
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   // Augmented dispatcher.
   const dispatch = useCallback(
     (action: IGThunk<TState, TAction, TEnv> | TAction): Promise<void> | undefined => {
+      if (!mounted.current) {
+        return undefined;
+      }
       const oldState = state.current;
       if (typeof action === "function") {
         const result = action(dispatch, getState, env) as Promise<void>;
