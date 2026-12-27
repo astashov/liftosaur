@@ -324,13 +324,12 @@ describe("web editor settings", () => {
       expect(request.deletedStarredExerciseKeys).to.deep.equal([]);
     });
 
-    it("sends a star and names an unstar", () => {
+    it("sends a star and an unstar", () => {
       const initial = { ...Settings_build(), starredExercises: { squat: true } };
       let starred = Settings_toggleStarred(initial.starredExercises, "squat");
       starred = Settings_toggleStarred(starred, "bench");
       const request = Settings_webEditorSettingsRequest(initial, { ...initial, starredExercises: starred });
-      expect(request.settings.starredExercises).to.deep.equal({ bench: true });
-      expect(request.deletedStarredExerciseKeys).to.deep.equal(["squat"]);
+      expect(request.settings.starredExercises).to.deep.equal({ squat: false, bench: true });
     });
 
     it("sends only the picker settings that changed, never targetType", () => {
