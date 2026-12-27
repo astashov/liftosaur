@@ -2957,13 +2957,12 @@ export function Progress_finishWorkout(
   } else {
     newHistory = [historyRecord, ...storage.history];
   }
-  const exerciseData = storage.settings.exerciseData;
-  const { program: newProgram, exerciseData: newExerciseData } =
+  const { program: newProgram, exerciseData: exerciseDataChanges } =
     Progress_isCurrent(progress) && program != null
       ? Program_runAllFinishDayScripts(program, progress, storage.stats, settings)
-      : { program, exerciseData };
+      : { program, exerciseData: {} };
   const newPrograms = newProgram != null ? lf(storage.programs).i(programIndex).set(newProgram) : storage.programs;
-  const newSettingsExerciseData = deepmerge(storage.settings.exerciseData, newExerciseData);
+  const newSettingsExerciseData = deepmerge(storage.settings.exerciseData, exerciseDataChanges);
   return {
     ...storage,
     progress: Progress_isCurrent(progress) ? [] : storage.progress,
