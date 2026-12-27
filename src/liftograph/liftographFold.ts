@@ -6,7 +6,7 @@ import {
   ILiftoscriptEnvironment,
 } from "../liftoscriptEnvironment";
 import { LiftoscriptSyntaxError, NodeName } from "../liftoscriptEvaluator";
-import { Weight_build, Weight_convertTo, Weight_is } from "../models/weight";
+import { Weight_build, Weight_convertTo, Weight_is, Weight_preciseConvertTo } from "../models/weight";
 import { ScriptRunner } from "../parser";
 import { IHistoryRecord, IProgramState, ISettings, IStats } from "../types";
 import type { ILiftographSeriesSpec } from "./liftographCompile";
@@ -158,7 +158,7 @@ export function LiftographFold_context(settings: ISettings, stats: IStats): ILif
   };
   return {
     settings,
-    bodyweights: LiftographMeasures_bodyweightSeries(stats),
+    bodyweights: LiftographMeasures_bodyweightSeries(stats, settings.units),
     scriptFns: LiftographScriptFns_create(settings, muscleGroups),
     muscleGroups,
   };
@@ -174,10 +174,16 @@ export function LiftographFold_initialCheckpoint(series: ILiftographSeriesSpec):
   return { state };
 }
 
-function convert(value: ILiftographPointValue, settings: ISettings): { value: number; kind: ILiftographValueKind } {
-  return Weight_is(value)
-    ? { value: Weight_convertTo(value, settings.units).value, kind: "weight" }
-    : { value, kind: "number" };
+function convert(
+  value: ILiftographPointValue,
+  row: ILiftographRow,
+  settings: ISettings
+): { value: number; kind: ILiftographValueKind } {
+  if (!Weight_is(value)) {
+    return { value, kind: "number" };
+  }
+  const convertWeight = row.type === "stats" ? Weight_preciseConvertTo : Weight_convertTo;
+  return { value: convertWeight(value, settings.units).value, kind: "weight" };
 }
 
 function rowPoints(
@@ -217,8 +223,8 @@ export function LiftographFold_step(
   let { yKind, xKind } = checkpoint;
   const emissions: ILiftographEmission[] = [];
   for (const [order, point] of result.points.entries()) {
-    const y = convert(point.y, context.settings);
-    const x = point.x != null ? convert(point.x, context.settings) : undefined;
+    const y = convert(point.y, row, context.settings);
+    const x = point.x != null ? convert(point.x, row, context.settings) : undefined;
     if ((yKind != null && yKind !== y.kind) || (xKind != null && xKind !== x?.kind)) {
       return {
         checkpoint,

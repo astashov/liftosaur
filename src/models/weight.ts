@@ -456,6 +456,15 @@ export function Weight_convertTo(
   }
 }
 
+// Weight_convertTo snaps to 0.5, which suits gym loads but loses precision on body measurements.
+export function Weight_preciseConvertTo(weight: IWeight, unit: IUnit): IWeight {
+  if (weight.unit === unit) {
+    return weight;
+  }
+  const value = unit === "lb" ? weight.value * 2.205 : weight.value / 2.205;
+  return Weight_roundTo005(Weight_build(value, unit));
+}
+
 export function Weight_compare(a: IWeight, b: IWeight): number {
   return a.value - Weight_convertTo(b, a.unit).value;
 }

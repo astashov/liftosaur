@@ -20,7 +20,7 @@ import {
 } from "../types";
 import { Button } from "./button";
 import { ObjectUtils_keys } from "../utils/object";
-import { Weight_convertTo, Weight_build } from "../models/weight";
+import { Weight_preciseConvertTo, Weight_build } from "../models/weight";
 import { Length_convertTo, Length_build } from "../models/length";
 import { navigateToModal } from "../navigation/navigationService";
 import { EditStats_addWeightStats, EditStats_addLengthStats, EditStats_addPercentageStats } from "../models/editStats";
@@ -56,7 +56,7 @@ export function ScreenStats(props: IProps): JSX.Element {
     : ObjectUtils_keys(props.stats.weight).reduce<Partial<Record<keyof IStatsWeight, IWeight>>>((acc, key) => {
         const value = (props.stats.weight[key] || [])[0]?.value;
         if (value != null) {
-          acc[key] = Weight_convertTo(value, props.settings.units);
+          acc[key] = Weight_preciseConvertTo(value, props.settings.units);
         }
         return acc;
       }, {});

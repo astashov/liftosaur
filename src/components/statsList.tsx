@@ -19,7 +19,7 @@ import {
 } from "../models/editStats";
 import { Length_is, Length_convertTo, Length_build } from "../models/length";
 import { Stats_name } from "../models/stats";
-import { Weight_is, Weight_convertTo, Weight_build } from "../models/weight";
+import { Weight_is, Weight_preciseConvertTo, Weight_build } from "../models/weight";
 import { ILength, IPercentage, ISettings, IStats, IStatsKey, ISubscription, IWeight } from "../types";
 import { ObjectUtils_keys } from "../utils/object";
 import { MenuItemWrapper } from "./menuItem";
@@ -233,7 +233,7 @@ const MeasurementRow = reactMemo(function MeasurementRow(props: IMeasurementRowP
   const { value, selectedKey, settings, units, dispatch } = props;
   const convertedValue = useMemo(() => {
     return Weight_is(value.value)
-      ? Weight_convertTo(value.value, settings.units)
+      ? Weight_preciseConvertTo(value.value, settings.units)
       : Length_is(value.value)
         ? Length_convertTo(value.value, settings.lengthUnits)
         : value.value;

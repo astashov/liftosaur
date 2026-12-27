@@ -1,7 +1,13 @@
 import { History_entryMuscleGroups } from "../models/history";
 import { Exercise_getVolumeMultiplier } from "../models/exercise";
 import { Reps_avgUnilateralCompletedReps, Reps_volume } from "../models/set";
-import { Weight_build, Weight_convertTo, Weight_getOneRepMax, Weight_multiply } from "../models/weight";
+import {
+  Weight_build,
+  Weight_convertTo,
+  Weight_getOneRepMax,
+  Weight_multiply,
+  Weight_preciseConvertTo,
+} from "../models/weight";
 import {
   I1RMFormula,
   IHistoryEntry,
@@ -86,9 +92,9 @@ export function LiftographMeasures_muscleGroups(
   return result;
 }
 
-export function LiftographMeasures_bodyweightSeries(stats: IStats): ILiftographBodyweightPoint[] {
+export function LiftographMeasures_bodyweightSeries(stats: IStats, unit: IUnit): ILiftographBodyweightPoint[] {
   return (stats.weight.weight ?? [])
-    .map((stat) => ({ ts: stat.timestamp, value: stat.value }))
+    .map((stat) => ({ ts: stat.timestamp, value: Weight_preciseConvertTo(stat.value, unit) }))
     .sort((a, b) => a.ts - b.ts);
 }
 
