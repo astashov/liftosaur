@@ -34,6 +34,7 @@ jest.mock("../../src/utils/eventManager", () => ({
 
 jest.mock("../../src/utils/analytics", () => ({
   Analytics_initialize: () => () => undefined,
+  Analytics_disable: jest.fn(),
   Analytics_setUserId: jest.fn(),
   Analytics_trackPurchase: jest.fn(),
   Analytics_trackSignUp: jest.fn(),
@@ -118,6 +119,18 @@ jest.mock("@react-native-google-signin/google-signin", () => ({
     signOut: jest.fn().mockResolvedValue(undefined),
   },
   statusCodes: {},
+}));
+
+jest.mock("@shopify/react-native-skia", () => ({
+  BlurStyle: { Normal: 0 },
+  Canvas: () => null,
+  Picture: () => null,
+  createPicture: () => ({}),
+  Skia: {
+    Paint: () => ({ setColor: jest.fn(), setMaskFilter: jest.fn(), setAntiAlias: jest.fn() }),
+    Color: (value: unknown) => value,
+    MaskFilter: { MakeBlur: () => ({}) },
+  },
 }));
 
 jest.mock("react-native-nitro-modules", () => ({

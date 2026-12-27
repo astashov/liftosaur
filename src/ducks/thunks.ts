@@ -29,7 +29,8 @@ import {
 } from "../models/program";
 import { getGoogleAccessToken } from "../utils/googleAccessToken";
 import { Haptics_play } from "../utils/haptics";
-import { SignIn_google, SignIn_apple, SignOut_google } from "../utils/signIn";
+import { SignIn_google, SignIn_apple } from "../utils/signIn";
+import { DeviceSignOut_run } from "../utils/deviceSignOut";
 import { Platform } from "react-native";
 import { SocialThunks_applyInbound } from "./socialThunks";
 import { InboundSocial_shouldRequest, InboundSocial_sinceRecordId } from "../models/inboundSocial";
@@ -408,22 +409,9 @@ export function Thunk_logOut(cb?: () => void): IThunk {
     dispatch(Thunk_postevent("log-out"));
     if (getState().user?.id) {
       const isDebugAccount = AdminDebug_isDebugAccountId(getState().storage.tempUserId);
-      await env.push?.unregisterBeforeSignout();
-      await env.service.signout();
+      await DeviceSignOut_run(env, { isDebugAccount });
       dispatch({ type: "Logout" });
       updateState(dispatch, [lb<IState>().p("lastSynced").record(undefined)], "Clear last sync on logout");
-      // A debug sandbox borrows the device's native auth, so logging out of it must only drop the
-      // debug session - tearing down the keychain/Google/watch auth here would wipe the admin's own
-      // real persisted login.
-      if (!isDebugAccount) {
-        try {
-          await env.keychain.clearAuthToken();
-        } catch (e) {
-          lg("ls-keychain-clear-auth-fail", { error: e instanceof Error ? e.message : String(e) });
-        }
-        await SignOut_google();
-        env.watch.sendClearAuthToWatch();
-      }
     }
     if (cb) {
       cb();

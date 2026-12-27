@@ -65,7 +65,7 @@ export async function RenderApp_mount(initialState: IState, env: IEnv, opts: IRe
       createElement(
         GestureHandlerRootView,
         { style: { flex: 1 } },
-        createElement(SafeAreaProvider, null, createElement(AppRoot, { initialState, env }))
+        createElement(SafeAreaProvider, null, createElement(AppRoot, { initialState, env, attribution: "denied" }))
       )
     );
     if (opts.start !== "home") {

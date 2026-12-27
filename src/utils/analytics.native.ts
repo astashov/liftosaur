@@ -2,6 +2,15 @@ import { Platform } from "react-native";
 import appsFlyer, { ConversionData } from "react-native-appsflyer";
 import { createMMKV } from "react-native-mmkv";
 import { IAttributionData } from "../models/state";
+import {
+  AnalyticsLifecycle_canSetIdentity,
+  AnalyticsLifecycle_canTrack,
+  AnalyticsLifecycle_disable,
+  AnalyticsLifecycle_initial,
+  AnalyticsLifecycle_initialize,
+  AnalyticsLifecycle_purchase,
+  AnalyticsLifecycle_started,
+} from "../models/analyticsLifecycle";
 
 const APPSFLYER_DEV_KEY = "7WaUEAvZKS2HaM3Nmtt5B4";
 const APPLE_APP_ID = "1661880849";
@@ -27,7 +36,7 @@ export interface IAnalyticsInitOptions {
   onLandingPage?: (landingPage: string) => void;
 }
 
-let initialized = false;
+let lifecycle = AnalyticsLifecycle_initial<IAnalyticsPurchaseEvent>();
 
 // On a deferred deep link (first install) AppsFlyer only delivers deep_link_value/deep_link_sub1, not
 // media_source/campaign. We put the bare page id in deep_link_value and the type in deep_link_sub1 (see
@@ -48,10 +57,11 @@ function landingPageFromDeepLink(data: Record<string, unknown>): string | undefi
 }
 
 export function Analytics_initialize(opts: IAnalyticsInitOptions): () => void {
-  if (initialized) {
+  const init = AnalyticsLifecycle_initialize(lifecycle);
+  lifecycle = init.lifecycle;
+  if (!init.start) {
     return () => undefined;
   }
-  initialized = true;
 
   const unsubscribe = appsFlyer.onInstallConversionData((raw: ConversionData) => {
     if (raw?.status !== "success" || !raw.data) {
@@ -82,6 +92,8 @@ export function Analytics_initialize(opts: IAnalyticsInitOptions): () => void {
     appsFlyer.setCustomerUserId(opts.userId, () => undefined);
   }
 
+  // AppsFlyer keeps stop(true) across launches, so a launch after Analytics_disable must clear it.
+  appsFlyer.stop(false, () => undefined);
   appsFlyer.initSdk(
     {
       devKey: APPSFLYER_DEV_KEY,
@@ -92,7 +104,15 @@ export function Analytics_initialize(opts: IAnalyticsInitOptions): () => void {
       manualStart: true,
     },
     () => {
+      const started = AnalyticsLifecycle_started(lifecycle);
+      lifecycle = started.lifecycle;
+      if (!started.startSdk) {
+        return;
+      }
       appsFlyer.startSdk();
+      for (const purchase of started.flush) {
+        sendPurchase(purchase);
+      }
     },
     () => undefined
   );
@@ -100,18 +120,36 @@ export function Analytics_initialize(opts: IAnalyticsInitOptions): () => void {
   return () => {
     unsubscribe();
     deepLinkCanceller();
+    Analytics_disable();
   };
 }
 
+export function Analytics_disable(): void {
+  const disabled = AnalyticsLifecycle_disable(lifecycle);
+  lifecycle = disabled.lifecycle;
+  if (disabled.stopSdk) {
+    appsFlyer.stop(true, () => undefined);
+  }
+}
+
 export function Analytics_setUserId(userId: string): void {
+  if (!AnalyticsLifecycle_canSetIdentity(lifecycle)) {
+    return;
+  }
   appsFlyer.setCustomerUserId(userId, () => undefined);
 }
 
 export function Analytics_trackFinishWorkout(): void {
+  if (!AnalyticsLifecycle_canTrack(lifecycle)) {
+    return;
+  }
   appsFlyer.logEvent("af_add_to_cart", {}).catch(() => undefined);
 }
 
 export function Analytics_trackSignUp(): void {
+  if (!AnalyticsLifecycle_canTrack(lifecycle)) {
+    return;
+  }
   appsFlyer.logEvent("af_complete_registration", {}).catch(() => undefined);
 }
 
@@ -133,6 +171,14 @@ function markPurchaseTracked(transactionId: string): void {
 }
 
 export function Analytics_trackPurchase(event: IAnalyticsPurchaseEvent): void {
+  const result = AnalyticsLifecycle_purchase(lifecycle, event);
+  lifecycle = result.lifecycle;
+  if (result.send) {
+    sendPurchase(event);
+  }
+}
+
+function sendPurchase(event: IAnalyticsPurchaseEvent): void {
   // StoreKit re-delivers transactions across launches and replays old ones on restore, so
   // dedup by transaction id (persisted - re-deliveries span sessions) and drop transactions
   // that happened long ago (restores on a fresh install arrive with an empty dedup store).

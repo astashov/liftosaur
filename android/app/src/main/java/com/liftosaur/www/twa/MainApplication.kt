@@ -21,6 +21,7 @@ import com.liftosaur.www.twa.liveactivity.LiftosaurLiveActivityPackage
 import com.liftosaur.www.twa.profiler.LiftosaurProfilerPackage
 import com.liftosaur.www.twa.push.LiftosaurPushPackage
 import com.liftosaur.www.twa.share.LiftosaurSharePackage
+import com.liftosaur.www.twa.agesignals.LiftosaurAgeSignalsPackage
 import com.liftosaur.www.twa.timer.LiftosaurTimerPackage
 import com.rollbar.RollbarReactNative
 
@@ -33,6 +34,7 @@ class MainApplication : Application(), ReactApplication {
       packageList =
         PackageList(this).packages.apply {
           add(LiftosaurSharePackage())
+          add(LiftosaurAgeSignalsPackage())
           add(LiftosaurTimerPackage())
           add(LiftosaurLiveActivityPackage())
           add(LiftosaurEventReporterPackage())
