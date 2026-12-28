@@ -348,12 +348,12 @@ export class PlannerExerciseEvaluator {
       let setTimer: number | undefined;
       let isOverflowSetTimer: boolean | undefined;
       if (setTimerNode != null) {
-        // SetTimer encodes both the active timer and the rest timer, e.g. "60s+|30s" or "60s|?"
+        // SetTimer encodes both the active timer and the rest timer, e.g. "5m|30s" or "60s+|?"
         const [leftRaw, rightRaw] = this.getValue(setTimerNode).split("|");
         isOverflowSetTimer = leftRaw.indexOf("+") !== -1 ? true : undefined;
-        setTimer = parseInt(leftRaw.replace("s", "").replace("+", ""), 10);
+        setTimer = parseInt(leftRaw, 10) * (leftRaw.includes("m") ? 60 : 1);
         // "?" on the rest side means "fall back to the global default rest timer"
-        timer = rightRaw === "?" ? undefined : parseInt(rightRaw.replace("s", ""), 10);
+        timer = rightRaw === "?" ? undefined : parseInt(rightRaw, 10) * (rightRaw.endsWith("m") ? 60 : 1);
       }
       const auto = autoNode != null ? true : undefined;
       const percentage =
