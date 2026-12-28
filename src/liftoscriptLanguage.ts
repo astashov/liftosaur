@@ -7,6 +7,7 @@ export const liftoscriptParserWithMetadata = liftoscriptParser.configure({
     styleTags({
       StateVariable: t.variableName,
       Number: t.number,
+      ClimbingGrade: t.literal,
       String: t.string,
       LineComment: t.lineComment,
       Unit: t.unit,

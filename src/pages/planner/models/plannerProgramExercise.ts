@@ -14,13 +14,13 @@ import {
 import { IPlannerEvalResult, PlannerExerciseEvaluator } from "../plannerExerciseEvaluator";
 import type { IPlannerErrorDetails } from "../../../syntaxErrorTypes";
 import { ObjectUtils_clone, ObjectUtils_filter, ObjectUtils_values } from "../../../utils/object";
+import { ProgramStateValue_eq } from "../../../models/programStateValue";
 import {
   Weight_rpeMultiplier,
   Weight_build,
   Weight_buildPct,
   Weight_display,
   Weight_zero,
-  Weight_eq,
   Weight_parsePct,
   Weight_isPct,
 } from "../../../models/weight";
@@ -493,7 +493,7 @@ export function PlannerProgramExercise_getOnlyChangedState(exercise: IPlannerPro
     state,
     (key, value) =>
       originalState[key] == null ||
-      !Weight_eq(originalState[key], value) ||
+      !ProgramStateValue_eq(originalState[key], value) ||
       originalStateMetadata[key]?.userPrompted !== stateMetadata[key]?.userPrompted
   ) as IProgramState;
 }

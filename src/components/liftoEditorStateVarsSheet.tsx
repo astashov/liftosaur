@@ -22,7 +22,9 @@ import {
 } from "./primitives/liftoEditorStateVars";
 import { Dialog_alert } from "../utils/dialog";
 import { Tailwind_colors, Tailwind_semantic } from "../utils/tailwindConfig";
-import { Weight_buildAny, Weight_print } from "../models/weight";
+import { Weight_buildAny } from "../models/weight";
+import { ProgramStateValue_print } from "../models/programStateValue";
+import { ClimbingGrade_isData } from "../models/climbingGradeParse";
 import { IExerciseType, IProgramState, IProgramStateMetadata, ISettings } from "../types";
 
 export interface ILiftoEditorStateVarsSheetProps {
@@ -151,7 +153,7 @@ function StateVarRow(props: IStateVarRowProps): JSX.Element {
           {row.userPrompted && <Text className="text-xs text-text-secondary">User prompted</Text>}
           {isInherited && !isOverridden && <Text className="text-xs text-text-secondary">Reused</Text>}
           {isOverridden && row.defaultValue != null && (
-            <Text className="text-xs text-text-secondary">Overrides {Weight_print(row.defaultValue)}</Text>
+            <Text className="text-xs text-text-secondary">Overrides {ProgramStateValue_print(row.defaultValue)}</Text>
           )}
         </View>
         <View>
@@ -170,6 +172,8 @@ function StateVarRow(props: IStateVarRowProps): JSX.Element {
                 }
               }}
             />
+          ) : ClimbingGrade_isData(row.value) ? (
+            <Text>{row.value.text}</Text>
           ) : (
             <InputWeight2
               name={row.name}

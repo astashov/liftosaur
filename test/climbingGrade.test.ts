@@ -1,0 +1,57 @@
+import "mocha";
+import { expect } from "chai";
+import { ClimbingGrade_fromData, ClimbingGrade_isData, ClimbingGrade_parse } from "../src/models/climbingGradeParse";
+import { HuecoGrade } from "../src/models/climbingGradeHueco";
+import { YdsGrade } from "../src/models/climbingGradeYds";
+import { Ordinal_compare } from "../src/models/ordinal";
+
+function ordered(texts: string[], parse: (text: string) => { ordinal(): number } | undefined): boolean {
+  const ordinals = texts.map((text) => parse(text)!.ordinal());
+  return ordinals.every((n, i) => i === 0 || ordinals[i - 1] < n);
+}
+
+describe("climbing grades", () => {
+  it("orders Hueco grades from VB up to V16", () => {
+    expect(ordered(["VB", "V0", "V1", "V5", "V10", "V16"], (t) => ClimbingGrade_parse(t))).to.equal(true);
+  });
+
+  it("orders YDS grades, with +/- between the letters", () => {
+    const grades = ["5.10a-", "5.10a", "5.10a+", "5.10b-", "5.10b", "5.11a", "5.15d+"];
+    expect(ordered(grades, (t) => ClimbingGrade_parse(t))).to.equal(true);
+  });
+
+  it("compares grades through the Ordinal contract", () => {
+    const v5 = new HuecoGrade("V5");
+    const v6 = new HuecoGrade("V6");
+    expect(Ordinal_compare("<", v5, v6)).to.equal(true);
+    expect(Ordinal_compare(">=", v5, v5)).to.equal(true);
+  });
+
+  it("parses each grade to its own scale class", () => {
+    expect(ClimbingGrade_parse("V5")).to.be.instanceOf(HuecoGrade);
+    expect(ClimbingGrade_parse("5.10b")).to.be.instanceOf(YdsGrade);
+  });
+
+  it("rejects grades that are not on either scale", () => {
+    expect(ClimbingGrade_parse("V17")).to.equal(undefined);
+    expect(ClimbingGrade_parse("5.16a")).to.equal(undefined);
+    expect(ClimbingGrade_parse("5.9")).to.equal(undefined);
+    expect(ClimbingGrade_parse("hello")).to.equal(undefined);
+  });
+
+  it("round-trips through the persisted data form", () => {
+    const data = new YdsGrade("5.10a+").toData();
+    expect(data).to.deep.equal({ scale: "yds", text: "5.10a+" });
+    expect(ClimbingGrade_fromData(data)?.text).to.equal("5.10a+");
+  });
+
+  it("refuses persisted data whose scale does not match its text", () => {
+    expect(ClimbingGrade_fromData({ scale: "hueco", text: "5.10a" })).to.equal(undefined);
+  });
+
+  it("recognises persisted grade data", () => {
+    expect(ClimbingGrade_isData({ scale: "hueco", text: "V5" })).to.equal(true);
+    expect(ClimbingGrade_isData(5)).to.equal(false);
+    expect(ClimbingGrade_isData(undefined)).to.equal(false);
+  });
+});

@@ -28,6 +28,8 @@ export type ILiftoscriptErrorDetails =
   | { type: "forInNotArray" }
   | { type: "malformedWeight" }
   | { type: "invalidWeightOperation" }
+  | { type: "unknownClimbingGrade"; data: { text: string } }
+  | { type: "invalidClimbingGradeOperation" }
   | { type: "wrongResultType"; data: { expected: string } }
   | { type: "stringOperator"; data: { op: string } }
   | { type: "stringComparedToNonString"; data: { op: string } }

@@ -544,7 +544,12 @@ const _VSetMatches: IEquals<v.InferOutput<typeof _VSet>, ISet> = true;
 void _VSetMatches;
 export const VSet: v.GenericSchema<ISet> = _VSet;
 
-export const VProgramState = v.record(v.string(), v.union([v.number(), VWeight, VPercentage]));
+export const VClimbingScale = v.picklist(["hueco", "yds"]);
+export type IClimbingScale = v.InferOutput<typeof VClimbingScale>;
+export const VClimbingGradeData = v.object({ scale: VClimbingScale, text: v.string() });
+export type IClimbingGradeData = v.InferOutput<typeof VClimbingGradeData>;
+
+export const VProgramState = v.record(v.string(), v.union([v.number(), VWeight, VPercentage, VClimbingGradeData]));
 export type IProgramState = v.InferOutput<typeof VProgramState>;
 
 export interface IHistoryEntryProgressSnapshot {

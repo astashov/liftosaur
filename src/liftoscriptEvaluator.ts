@@ -47,6 +47,9 @@ import { MathUtils_applyOp, MathUtils_round, MathUtils_clamp, MathUtils_roundFlo
 import { IProgramMode } from "./models/program";
 import { parser as LiftoscriptParser } from "./liftoscript";
 import { LiftoscriptPrint_formatValue } from "./liftoscriptPrint";
+import { ClimbingGrade } from "./models/climbingGrade";
+import { ClimbingGrade_fromData, ClimbingGrade_isData, ClimbingGrade_parse } from "./models/climbingGradeParse";
+import { IOrdinalOp, Ordinal_compare } from "./models/ordinal";
 
 export enum NodeName {
   LineComment = "LineComment",
@@ -62,6 +65,7 @@ export enum NodeName {
   String = "String",
   UnclosedString = "UnclosedString",
   WeightExpression = "WeightExpression",
+  ClimbingGradeLiteral = "ClimbingGrade",
   ParenthesisExpression = "ParenthesisExpression",
   BlockExpression = "BlockExpression",
   Ternary = "Ternary",
@@ -89,9 +93,9 @@ export enum NodeName {
 
 export type IAssignmentOp = "+=" | "-=" | "*=" | "/=" | "=";
 
-export type ILiftoscriptScalar = number | boolean | string | IWeight | IPercentage;
+export type ILiftoscriptScalar = number | boolean | string | IWeight | IPercentage | ClimbingGrade;
 export type ILiftoscriptValue = ILiftoscriptScalar | (IWeight | IPercentage | number | undefined)[];
-type ILiftoscriptVarValue = number | string | IWeight | IPercentage;
+type ILiftoscriptVarValue = number | string | IWeight | IPercentage | ClimbingGrade;
 type ILiftoscriptGap = undefined;
 
 export class LiftoscriptSyntaxError extends SyntaxError {
@@ -271,6 +275,14 @@ export class LiftoscriptEvaluator {
     return LiftoscriptEvaluator.getValue(this.script, node);
   }
 
+  public static fromStoredState(value: IProgramState[string]): number | IWeight | IPercentage | ClimbingGrade {
+    if (ClimbingGrade_isData(value)) {
+      // shortcut: stored grade that no longer parses reads as 0, upgrade to an error once scales change
+      return ClimbingGrade_fromData(value) ?? 0;
+    }
+    return value;
+  }
+
   private error(message: string, node: SyntaxNode, details: ILiftoscriptErrorDetails): never {
     const [line, offset] = this.getLineAndOffset(node);
     throw new LiftoscriptSyntaxError(`${message} (${line}:${offset})`, line, offset, node.from, node.to, details);
@@ -326,6 +338,17 @@ export class LiftoscriptEvaluator {
       this.stringNotAllowed(node, target);
     }
     return value as Exclude<T, string>;
+  }
+
+  private rejectNonNumeric<T extends ILiftoscriptValue | ILiftoscriptGap>(
+    value: T,
+    node: SyntaxNode,
+    target: string
+  ): Exclude<T, string | ClimbingGrade> {
+    if (value instanceof ClimbingGrade) {
+      this.error(`Climbing grades can't be used as ${target}`, node, { type: "invalidClimbingGradeOperation" });
+    }
+    return this.rejectString(value, node, target) as Exclude<T, string | ClimbingGrade>;
   }
 
   private validateFnArg(name: IScriptFnName, index: number, node: SyntaxNode, value: unknown): void {
@@ -505,6 +528,12 @@ export class LiftoscriptEvaluator {
         this.error("Syntax error", cursor.node, { type: "parse" });
       } else if (cursor.node.type.name === NodeName.UnclosedString) {
         this.error("This text has no closing quote", cursor.node, { type: "parse" });
+      } else if (
+        cursor.node.type.name === NodeName.ClimbingGradeLiteral &&
+        ClimbingGrade_parse(this.getValue(cursor.node)) == null
+      ) {
+        const text = this.getValue(cursor.node);
+        this.error(`Unknown climbing grade '${text}'`, cursor.node, { type: "unknownClimbingGrade", data: { text } });
       } else if (cursor.node.type.name === NodeName.BuiltinFunctionExpression) {
         const [keyword, ...fnArgs] = getChildren(cursor.node);
         if (keyword == null || keyword.type.name !== NodeName.Keyword) {
@@ -716,13 +745,13 @@ export class LiftoscriptEvaluator {
   }
 
   private evaluateToNumber(expr: SyntaxNode): number {
-    const v = this.rejectString(this.evaluate(expr), expr, "a number");
+    const v = this.rejectNonNumeric(this.evaluate(expr), expr, "a number");
     const v1 = Array.isArray(v) ? v[0] : v;
     return Weight_is(v1) ? v1.value : typeof v1 === "number" ? v1 : v1 ? 1 : 0;
   }
 
   private evaluateToNumberOrWeightOrPercentage(expr: SyntaxNode): number | IWeight | IPercentage {
-    const v = this.rejectString(this.evaluate(expr), expr, "a number or weight");
+    const v = this.rejectNonNumeric(this.evaluate(expr), expr, "a number or weight");
     const v1 = Array.isArray(v) ? v[0] : v;
     return Weight_is(v1) || Weight_isPct(v1) ? v1 : typeof v1 === "number" ? v1 : v1 ? 1 : 0;
   }
@@ -1021,7 +1050,7 @@ export class LiftoscriptEvaluator {
       if (ie.type.name === NodeName.Wildcard) {
         return "*" as const;
       } else {
-        const v = this.rejectString(this.evaluate(ie), ie, "an index");
+        const v = this.rejectNonNumeric(this.evaluate(ie), ie, "an index");
         const v1 = Array.isArray(v) ? v[0] : v;
         return Weight_is(v1) ? v1.value : typeof v1 === "number" ? v1 : v1 ? 1 : 0;
       }
@@ -1073,6 +1102,25 @@ export class LiftoscriptEvaluator {
     } else {
       this.error(`Unknown operator ${op}`, node, { type: "unknownOperator", data: { op } });
     }
+  }
+
+  private compareClimbingGrades(
+    op: string,
+    left: ILiftoscriptValue | ILiftoscriptGap,
+    right: ILiftoscriptValue | ILiftoscriptGap,
+    node: SyntaxNode
+  ): boolean {
+    if (!(left instanceof ClimbingGrade) || !(right instanceof ClimbingGrade)) {
+      this.error(`Climbing grades can only be compared with other climbing grades`, node, {
+        type: "invalidClimbingGradeOperation",
+      });
+    }
+    if (left.scale !== right.scale) {
+      this.error(`Can't compare ${left.text} with ${right.text}, they use different grade scales`, node, {
+        type: "invalidClimbingGradeOperation",
+      });
+    }
+    return Ordinal_compare(op as IOrdinalOp, left, right);
   }
 
   private gapBinary(
@@ -1180,6 +1228,14 @@ export class LiftoscriptEvaluator {
           this.error(`Unknown operator ${op}`, operator, { type: "unknownOperator", data: { op } });
         }
       } else {
+        if (evalLeft instanceof ClimbingGrade || evalRight instanceof ClimbingGrade) {
+          if (operator.type.name !== NodeName.Cmp) {
+            this.error(`Climbing grades can't be used with '${op}'`, operator, {
+              type: "invalidClimbingGradeOperation",
+            });
+          }
+          return this.compareClimbingGrades(op, evalLeft, evalRight, operator);
+        }
         if (op === ">") {
           return comparing(evalLeft, evalRight, op, this.isDashboard);
         } else if (op === "<") {
@@ -1285,7 +1341,7 @@ export class LiftoscriptEvaluator {
           if (indexExprs.length > 0) {
             this.error(`rm1 is not an array`, expr, { type: "notAnArray", data: { name: "rm1" } });
           }
-          const evaluatedValue = this.rejectString(this.evaluate(expression), expression, "rm1");
+          const evaluatedValue = this.rejectNonNumeric(this.evaluate(expression), expression, "rm1");
           let value = Array.isArray(evaluatedValue) ? evaluatedValue[0] : evaluatedValue;
           value = value ?? 0;
           value = value === true ? 1 : value === false ? 0 : value;
@@ -1344,7 +1400,13 @@ export class LiftoscriptEvaluator {
         const value = this.evaluate(expression);
         if (value === undefined && this.isDashboard) {
           this.vars[varKey] = undefined;
-        } else if (Weight_is(value) || Weight_isPct(value) || typeof value === "number" || typeof value === "string") {
+        } else if (
+          Weight_is(value) ||
+          Weight_isPct(value) ||
+          typeof value === "number" ||
+          typeof value === "string" ||
+          value instanceof ClimbingGrade
+        ) {
           this.vars[varKey] = value;
         } else {
           this.vars[varKey] = value ? 1 : 0;
@@ -1366,7 +1428,7 @@ export class LiftoscriptEvaluator {
               });
             }
           } else {
-            const indexEval = this.rejectString(this.evaluate(indexNode), indexNode, "an index");
+            const indexEval = this.rejectNonNumeric(this.evaluate(indexNode), indexNode, "an index");
             const index = this.toNumber(indexEval ?? 0);
             state = this.otherStates[index];
           }
@@ -1375,7 +1437,9 @@ export class LiftoscriptEvaluator {
             return undefined;
           }
           if (state != null) {
-            if (Weight_is(value) || Weight_isPct(value) || typeof value === "number") {
+            if (value instanceof ClimbingGrade) {
+              state[stateKey] = value.toData();
+            } else if (Weight_is(value) || Weight_isPct(value) || typeof value === "number") {
               state[stateKey] = value;
             } else {
               state[stateKey] = value ? 1 : 0;
@@ -1409,7 +1473,7 @@ export class LiftoscriptEvaluator {
           if (indexExprs.length > 0) {
             this.error(`rm1 is not an array`, expr, { type: "notAnArray", data: { name: "rm1" } });
           }
-          const evaluatedValue = this.rejectString(this.evaluate(expression), expression, "rm1");
+          const evaluatedValue = this.rejectNonNumeric(this.evaluate(expression), expression, "rm1");
           let value = Array.isArray(evaluatedValue) ? evaluatedValue[0] : evaluatedValue;
           value = value ?? 0;
           value = value === true ? 1 : value === false ? 0 : value;
@@ -1522,7 +1586,13 @@ export class LiftoscriptEvaluator {
         if (value === undefined && this.isDashboard) {
           value = undefined;
         } else if (
-          !(Weight_is(value) || Weight_isPct(value) || typeof value === "number" || typeof value === "string")
+          !(
+            Weight_is(value) ||
+            Weight_isPct(value) ||
+            typeof value === "number" ||
+            typeof value === "string" ||
+            value instanceof ClimbingGrade
+          )
         ) {
           value = value ? 1 : 0;
         }
@@ -1551,21 +1621,24 @@ export class LiftoscriptEvaluator {
               });
             }
           } else {
-            const indexEval = this.rejectString(this.evaluate(indexNode), indexNode, "an index");
+            const indexEval = this.rejectNonNumeric(this.evaluate(indexNode), indexNode, "an index");
             const index = this.toNumber(indexEval ?? 0);
             state = this.otherStates[index];
           }
 
           let value = this.rejectString(this.evaluate(expression), expression, `state.${stateKey}`);
           if (value === undefined && this.isDashboard) {
-            return state?.[stateKey];
+            const stored = state?.[stateKey];
+            return stored == null ? undefined : LiftoscriptEvaluator.fromStoredState(stored);
           }
           if (state != null) {
-            if (!(Weight_is(value) || Weight_isPct(value) || typeof value === "number")) {
+            if (
+              !(Weight_is(value) || Weight_isPct(value) || typeof value === "number" || value instanceof ClimbingGrade)
+            ) {
               value = value ? 1 : 0;
             }
             const op = this.getValue(incAssignmentExpr);
-            const currentValue = state[stateKey] ?? 0;
+            const currentValue = LiftoscriptEvaluator.fromStoredState(state[stateKey] ?? 0);
             if (op === "+=") {
               state[stateKey] = this.add(currentValue, value);
             } else if (op === "-=") {
@@ -1632,6 +1705,13 @@ export class LiftoscriptEvaluator {
       }
       const evaluated = this.evaluate(expression);
       return !evaluated;
+    } else if (expr.type.name === NodeName.ClimbingGradeLiteral) {
+      const text = this.getValue(expr);
+      const grade = ClimbingGrade_parse(text);
+      if (grade == null) {
+        this.error(`Unknown climbing grade '${text}'`, expr, { type: "unknownClimbingGrade", data: { text } });
+      }
+      return grade;
     } else if (expr.type.name === NodeName.WeightExpression) {
       return this.getWeight(expr) ?? Weight_build(0, this.unit);
     } else if (expr.type.name === NodeName.VariableExpression) {
@@ -1657,7 +1737,7 @@ export class LiftoscriptEvaluator {
             type: "wildcardIndexOnRead",
           });
         }
-        const indexEval = this.rejectString(this.evaluate(indexNode), indexNode, "an index");
+        const indexEval = this.rejectNonNumeric(this.evaluate(indexNode), indexNode, "an index");
         if (indexEval === undefined && this.isDashboard) {
           return undefined;
         }
@@ -1702,7 +1782,7 @@ export class LiftoscriptEvaluator {
         });
       }
       if (stateKey in this.state) {
-        return this.state[stateKey];
+        return LiftoscriptEvaluator.fromStoredState(this.state[stateKey]);
       } else {
         this.error(`There's no state variable '${stateKey}'`, expr, {
           type: "unknownStateVariable",
@@ -1728,22 +1808,22 @@ export class LiftoscriptEvaluator {
   }
 
   private add(
-    one: IWeight | number | IPercentage,
-    two: IWeight | number | IPercentage
+    one: IWeight | number | IPercentage | ClimbingGrade,
+    two: IWeight | number | IPercentage | ClimbingGrade
   ): IWeight | number | IPercentage {
     return this.operation(this.rm1, one, two, (a, b) => a + b);
   }
 
   private subtract(
-    one: IWeight | number | IPercentage,
-    two: IWeight | number | IPercentage
+    one: IWeight | number | IPercentage | ClimbingGrade,
+    two: IWeight | number | IPercentage | ClimbingGrade
   ): IWeight | number | IPercentage {
     return this.operation(this.rm1, one, two, (a, b) => a - b);
   }
 
   private multiply(
-    one: IWeight | number | IPercentage,
-    two: IWeight | number | IPercentage
+    one: IWeight | number | IPercentage | ClimbingGrade,
+    two: IWeight | number | IPercentage | ClimbingGrade
   ): IWeight | number | IPercentage {
     return this.operation(this.rm1, one, two, (a, b) => a * b);
   }
@@ -1751,8 +1831,8 @@ export class LiftoscriptEvaluator {
   // Division/modulo by zero returns 0 instead of NaN - NaN serializes to null in JSON
   // and corrupts storage (fails schema validation on the server)
   private divide(
-    one: IWeight | number | IPercentage,
-    two: IWeight | number | IPercentage
+    one: IWeight | number | IPercentage | ClimbingGrade,
+    two: IWeight | number | IPercentage | ClimbingGrade
   ): IWeight | number | IPercentage {
     if (this.isDashboard && Weight_is(one) && Weight_is(two)) {
       const divisor = Weight_convertTo(two, one.unit).value;
@@ -1762,18 +1842,23 @@ export class LiftoscriptEvaluator {
   }
 
   private modulo(
-    one: IWeight | number | IPercentage,
-    two: IWeight | number | IPercentage
+    one: IWeight | number | IPercentage | ClimbingGrade,
+    two: IWeight | number | IPercentage | ClimbingGrade
   ): IWeight | number | IPercentage {
     return this.operation(undefined, one, two, (a, b) => (b === 0 ? 0 : a % b));
   }
 
   private operation(
     onerm: IWeight | undefined,
-    a: IWeight | number | IPercentage,
-    b: IWeight | number | IPercentage,
+    a: IWeight | number | IPercentage | ClimbingGrade,
+    b: IWeight | number | IPercentage | ClimbingGrade,
     op: (x: number, y: number) => number
   ): IWeight | number | IPercentage {
+    if (a instanceof ClimbingGrade || b instanceof ClimbingGrade) {
+      throw new LiftoscriptSyntaxError("Climbing grades can't be used in arithmetic", 0, 0, 0, 0, {
+        type: "invalidClimbingGradeOperation",
+      });
+    }
     try {
       return Weight_op(onerm, a, b, op);
     } catch (error) {

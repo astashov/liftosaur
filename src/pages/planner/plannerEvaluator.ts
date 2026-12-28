@@ -18,7 +18,7 @@ import {
 } from "./models/types";
 import { PlannerKey_fromFullName, PlannerKey_fromPlannerExercise } from "./plannerKey";
 import { ObjectUtils_isEqual, ObjectUtils_clone, ObjectUtils_keys, ObjectUtils_values } from "../../utils/object";
-import { Weight_type } from "../../models/weight";
+import { ProgramStateValue_type } from "../../models/programStateValue";
 import { PlannerProgram_fullToWeekEvalResult, PlannerProgram_generateFullText } from "./models/plannerProgram";
 import { ScriptRunner } from "../../parser";
 import { Progress_createEmptyScriptBindings, Progress_createScriptFunctions } from "../../models/progress";
@@ -709,7 +709,7 @@ export function PlannerEvaluator_fillProgressReuses(
       const state = progress.state;
       for (const stateKey of ObjectUtils_keys(originalState)) {
         const value = originalState[stateKey];
-        if (state[key] != null && Weight_type(value) !== Weight_type(state[stateKey])) {
+        if (state[key] != null && ProgramStateValue_type(value) !== ProgramStateValue_type(state[stateKey])) {
           throw PlannerSyntaxError.fromPoint(exercise.fullName, `Wrong type of state variable ${stateKey}`, point, {
             type: "reuseStateTypeMismatch",
             data: { stateKey },

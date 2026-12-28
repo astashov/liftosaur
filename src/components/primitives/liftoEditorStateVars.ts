@@ -1,4 +1,4 @@
-import type { IPercentage, IProgramState, IProgramStateMetadata, ISettings, IWeight } from "../../types";
+import type { IProgramState, IProgramStateMetadata, ISettings } from "../../types";
 import { PlannerStateVars_fromArgs } from "../../pages/planner/models/plannerStateVars";
 import type { IPlannerProgramExercise } from "../../pages/planner/models/types";
 import { PlannerKey_fromFullName } from "../../pages/planner/plannerKey";
@@ -10,10 +10,10 @@ import {
   PlannerProgramExercise_getUpdateScript,
 } from "../../pages/planner/models/plannerProgramExercise";
 import { ScriptRunner } from "../../parser";
-import { Weight_print } from "../../models/weight";
+import { ProgramStateValue_print, type IProgramStateValue } from "../../models/programStateValue";
 import { ObjectUtils_entries, ObjectUtils_keys } from "../../utils/object";
 
-export type ILiftoEditorStateVarValue = number | IWeight | IPercentage;
+export type ILiftoEditorStateVarValue = IProgramStateValue;
 
 export interface ILiftoEditorStateVar {
   name: string;
@@ -69,7 +69,7 @@ export function LiftoEditorStateVars_nameError(name: string, existingNames?: str
 }
 
 export function LiftoEditorStateVars_print(vars: ILiftoEditorStateVar[]): string {
-  return vars.map((v) => `${v.name}${v.userPrompted ? "+" : ""}: ${Weight_print(v.value)}`).join(", ");
+  return vars.map((v) => `${v.name}${v.userPrompted ? "+" : ""}: ${ProgramStateValue_print(v.value)}`).join(", ");
 }
 
 export function LiftoEditorStateVars_rows(

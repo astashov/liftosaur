@@ -13,8 +13,6 @@ import {
   IExerciseType,
   IProgressMode,
   IDayData,
-  IPercentage,
-  IWeight,
   IProgramState,
   VIntervals,
 } from "../../src/types";
@@ -56,6 +54,7 @@ import { IApiResult, err, ok, VWeightString, MAX_NOTES_LENGTH, issuesToMessage }
 import { IEither } from "../../src/utils/types";
 import { ObjectUtils_keys } from "../../src/utils/object";
 import { IPlannerProgramExercise } from "../../src/pages/planner/models/types";
+import { ProgramStateValue_print, type IProgramStateValue } from "../../src/models/programStateValue";
 
 export interface IApiWorkoutContext {
   client?: string;
@@ -270,8 +269,8 @@ function serializeSet(
   };
 }
 
-function serializeStateValue(value: number | IWeight | IPercentage): string | number {
-  return typeof value === "number" ? value : Weight_print(value);
+function serializeStateValue(value: IProgramStateValue): string | number {
+  return typeof value === "number" ? value : ProgramStateValue_print(value);
 }
 
 function promptedVarsFor(

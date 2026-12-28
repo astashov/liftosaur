@@ -1,8 +1,9 @@
 import { ILensRecordingPayload, LensBuilder } from "lens-shmens";
-import { IExerciseType, IPercentage, IProgramExercise, IProgramState, ISettings, IWeight } from "../types";
+import { IExerciseType, IProgramExercise, IProgramState, ISettings } from "../types";
 import { ObjectUtils_entries } from "../utils/object";
 import { Exercise_get } from "./exercise";
 import { Weight_is, Weight_build, Weight_isPct, Weight_buildPct } from "./weight";
+import type { IProgramStateValue } from "./programStateValue";
 import { IPlannerProgramExercise } from "../pages/planner/models/types";
 
 export function EditProgramLenses_changeExercise<T>(
@@ -39,7 +40,7 @@ export function EditProgramLenses_changeExercise<T>(
 function editStateVariable<T>(
   prefix: LensBuilder<T, IPlannerProgramExercise, {}>,
   stateKey: string,
-  newValue?: string | number | IWeight | IPercentage
+  newValue?: string | IProgramStateValue
 ): ILensRecordingPayload<T> {
   return prefix
     .pi("progress")
