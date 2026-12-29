@@ -33,6 +33,12 @@ describe("climbing grades", () => {
     expect(ClimbingGrade_parse("YDS5.9")).to.be.instanceOf(YdsGrade);
   });
 
+  it("builds a grade from its own scale only, through the base class", () => {
+    expect(HuecoGrade.fromString("V5")?.text).to.equal("V5");
+    expect(HuecoGrade.fromString("YDS5.9")).to.equal(undefined);
+    expect(YdsGrade.fromString("YDS5.9")?.scale).to.equal("yds");
+  });
+
   it("rejects grades that are not on either scale", () => {
     expect(ClimbingGrade_parse("V17")).to.equal(undefined);
     expect(ClimbingGrade_parse("YDS5.16a")).to.equal(undefined);

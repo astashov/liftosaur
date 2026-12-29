@@ -10,8 +10,4 @@ const YDS_GRADES = [
 export class YdsGrade extends ClimbingGrade {
   public readonly scale = "yds";
   protected readonly grades = YDS_GRADES;
-
-  public static fromString(text: string): YdsGrade | undefined {
-    return YDS_GRADES.includes(text) ? new YdsGrade(text) : undefined;
-  }
 }

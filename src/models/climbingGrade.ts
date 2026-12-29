@@ -12,6 +12,11 @@ export abstract class ClimbingGrade implements IOrdinal {
 
   constructor(public readonly text: string) {}
 
+  public static fromString<T extends ClimbingGrade>(this: new (text: string) => T, text: string): T | undefined {
+    const grade = new this(text);
+    return grade.ordinal() >= 0 ? grade : undefined;
+  }
+
   public ordinal(): number {
     return this.grades.indexOf(this.text);
   }
