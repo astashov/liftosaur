@@ -1428,7 +1428,7 @@ state.someVar /= 2
 
 ### Climbing grades
 
-Climbing grades are literals: Hueco grades like \`V5\` or \`VB\`, and YDS grades with a letter, like \`5.10a\` or \`5.10a+\`. Grades can be compared and stored in vars and state variables. Grades on different scales can't be compared, and grades can't be used in math.
+Climbing grades are literals: Hueco grades like \`V5\` or \`VB\`, and YDS grades with the \`YDS\` prefix, like \`YDS5.9\`, \`YDS5.10a\` or \`YDS5.10a+\`. Grades can be compared and stored in vars and state variables. Grades on different scales can't be compared, and grades can't be used in math.
 
 A state variable must start as a number, like \`custom(grade: 0)\`, before a script can store a grade in it.
 
@@ -1436,6 +1436,10 @@ A state variable must start as a number, like \`custom(grade: 0)\`, before a scr
 state.grade = V5
 if (state.grade >= V4) {
   var.climbed = 1
+}
+
+if (state.grade < YDS5.10a) {
+  var.climbed = 0
 }
 \`\`\`
 

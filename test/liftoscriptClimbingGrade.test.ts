@@ -32,9 +32,10 @@ describe("Liftoscript climbing grades", () => {
     expect(run("V5 < V6")).to.equal(true);
     expect(run("V5 >= V6")).to.equal(false);
     expect(run("VB < V0")).to.equal(true);
-    expect(run("5.10a- < 5.10a")).to.equal(true);
-    expect(run("5.10a+ < 5.10b-")).to.equal(true);
-    expect(run("5.10a == 5.10a")).to.equal(true);
+    expect(run("YDS5.10a- < YDS5.10a")).to.equal(true);
+    expect(run("YDS5.10a+ < YDS5.10b-")).to.equal(true);
+    expect(run("YDS5.10a == YDS5.10a")).to.equal(true);
+    expect(run("YDS5.9 < YDS5.10a-")).to.equal(true);
   });
 
   it("keeps plain decimal math working next to YDS-looking numbers", () => {
@@ -51,10 +52,10 @@ describe("Liftoscript climbing grades", () => {
 
   it("reads a grade back from state after a save and reload", () => {
     const state: IProgramState = { grade: 0 };
-    run("state.grade = 5.10c", state);
+    run("state.grade = YDS5.10c", state);
     const reloaded = persisted(state);
-    expect(run("state.grade < 5.11a", reloaded)).to.equal(true);
-    expect(run("state.grade > 5.10b", reloaded)).to.equal(true);
+    expect(run("state.grade < YDS5.11a", reloaded)).to.equal(true);
+    expect(run("state.grade > YDS5.10b", reloaded)).to.equal(true);
   });
 
   it("assigns grades to vars and compares them", () => {
@@ -73,7 +74,7 @@ describe("Liftoscript climbing grades", () => {
   });
 
   it("refuses to compare grades from different scales", () => {
-    expect(() => run("V5 < 5.10a")).to.throw("they use different grade scales");
+    expect(() => run("V5 < YDS5.10a")).to.throw("they use different grade scales");
   });
 
   it("rejects a literal that is not on either scale", () => {

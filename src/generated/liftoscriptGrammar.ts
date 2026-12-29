@@ -94,10 +94,9 @@ UnaryExpression {
   Percentage { Number "%" }
   IncAssignment { ("+=" | "-=" | "*=" | "/=") }
   @precedence { Percentage, Number, Plus }
-  @precedence { HuecoGrade, Keyword }
-  @precedence { YdsGrade, Number }
+  @precedence { HuecoGrade, YdsGrade, Keyword }
   HuecoGrade { "V" ("B" | @digit+) }
-  YdsGrade { "5." @digit+ ("a" | "b" | "c" | "d") ("+" | "-")? }
+  YdsGrade { "YDS5." @digit+ (("a" | "b" | "c" | "d") ("+" | "-")?)? }
 
   Times { ("*" | "/" | "%") }
   Cmp { ( ">" "="? | "==" | "!=" | "<" "="? ) }

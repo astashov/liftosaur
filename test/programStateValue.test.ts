@@ -21,7 +21,7 @@ describe("ProgramStateValue", () => {
   });
 
   it("prints a grade as its text, and a weight as before", () => {
-    expect(ProgramStateValue_print({ scale: "yds", text: "5.10a+" })).to.equal("5.10a+");
+    expect(ProgramStateValue_print({ scale: "yds", text: "YDS5.10a+" })).to.equal("YDS5.10a+");
     expect(ProgramStateValue_print(Weight_build(100, "lb"))).to.equal("100lb");
   });
 

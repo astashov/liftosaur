@@ -16,7 +16,7 @@ describe("climbing grades", () => {
   });
 
   it("orders YDS grades, with +/- between the letters", () => {
-    const grades = ["5.10a-", "5.10a", "5.10a+", "5.10b-", "5.10b", "5.11a", "5.15d+"];
+    const grades = ["YDS5.10a-", "YDS5.10a", "YDS5.10a+", "YDS5.10b-", "YDS5.10b", "YDS5.11a", "YDS5.15d+"];
     expect(ordered(grades, (t) => ClimbingGrade_parse(t))).to.equal(true);
   });
 
@@ -29,20 +29,21 @@ describe("climbing grades", () => {
 
   it("parses each grade to its own scale class", () => {
     expect(ClimbingGrade_parse("V5")).to.be.instanceOf(HuecoGrade);
-    expect(ClimbingGrade_parse("5.10b")).to.be.instanceOf(YdsGrade);
+    expect(ClimbingGrade_parse("YDS5.10b")).to.be.instanceOf(YdsGrade);
+    expect(ClimbingGrade_parse("YDS5.9")).to.be.instanceOf(YdsGrade);
   });
 
   it("rejects grades that are not on either scale", () => {
     expect(ClimbingGrade_parse("V17")).to.equal(undefined);
-    expect(ClimbingGrade_parse("5.16a")).to.equal(undefined);
+    expect(ClimbingGrade_parse("YDS5.16a")).to.equal(undefined);
     expect(ClimbingGrade_parse("5.9")).to.equal(undefined);
     expect(ClimbingGrade_parse("hello")).to.equal(undefined);
   });
 
   it("round-trips through the persisted data form", () => {
-    const data = new YdsGrade("5.10a+").toData();
-    expect(data).to.deep.equal({ scale: "yds", text: "5.10a+" });
-    expect(ClimbingGrade_fromData(data)?.text).to.equal("5.10a+");
+    const data = new YdsGrade("YDS5.10a+").toData();
+    expect(data).to.deep.equal({ scale: "yds", text: "YDS5.10a+" });
+    expect(ClimbingGrade_fromData(data)?.text).to.equal("YDS5.10a+");
   });
 
   it("refuses persisted data whose scale does not match its text", () => {
