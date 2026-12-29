@@ -1,4 +1,4 @@
-import { JSX, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { JSX, useCallback, useEffect, useRef, useState } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { WorkoutPagerSettle_index } from "./workoutPagerSettle";
@@ -20,23 +20,28 @@ interface IWorkoutExercisePagerProps {
   onIndexChange: (next: number, isUserDriven: boolean) => void;
   // User-driven scrolls only, and only where they came to rest.
   onSettledIndex?: (next: number) => void;
-  children: ReactNode;
+  children: JSX.Element[];
 }
 
 export function WorkoutExercisePager(props: IWorkoutExercisePagerProps): JSX.Element {
   const scrollRef = useRef<ScrollView>(null);
   const { currentEntryIndex, currentEntryId, pageWidth, forceUpdateEntryIndex, onIndexChange, onSettledIndex } = props;
-  const [pageHeights, setPageHeights] = useState<Record<number, number>>({});
+  // Workout keys each page by entry id. Moving it can change its index without firing onLayout.
+  const entryIds = props.children.map((page) => page.key!);
+  const entryIdsRef = useRef(entryIds);
+  entryIdsRef.current = entryIds;
+  const [pageHeights, setPageHeights] = useState<Record<string, number>>({});
   const onPageLayout = useCallback((entryIndex: number, height: number) => {
-    if (height <= 0) {
+    const entryId = entryIdsRef.current[entryIndex];
+    if (entryId == null || height <= 0) {
       return;
     }
-    setPageHeights((prev) => (prev[entryIndex] === height ? prev : { ...prev, [entryIndex]: height }));
+    setPageHeights((prev) => (prev[entryId] === height ? prev : { ...prev, [entryId]: height }));
   }, []);
   // Android's HorizontalScrollView.onSizeChanged scrolls back to a focused input, and a resize
   // during the snap animation can stop it short. So the height stays fixed until the pager settles.
   const [gestureHeight, setGestureHeight] = useState<number | undefined>(undefined);
-  const pageHeight = gestureHeight ?? pageHeights[currentEntryIndex];
+  const pageHeight = gestureHeight ?? pageHeights[currentEntryId];
   // scrollTo never fires onScrollBeginDrag, which is what stops Android's spurious
   // onMomentumScrollEnd after one from being read as a swipe.
   const isUserDraggingRef = useRef(false);
@@ -75,7 +80,8 @@ export function WorkoutExercisePager(props: IWorkoutExercisePagerProps): JSX.Ele
     isFingerDraggingRef.current = true;
     isUserDraggingRef.current = true;
     dragStartIndexRef.current = currentEntryIndexRef.current;
-    setGestureHeight(WorkoutPagerScroll_gestureHeight(pageHeights, currentEntryIndexRef.current));
+    const heights = entryIdsRef.current.map((id) => pageHeights[id]);
+    setGestureHeight(WorkoutPagerScroll_gestureHeight(heights, currentEntryIndexRef.current));
   }, [pageHeights]);
 
   const snapToPage = useCallback(
