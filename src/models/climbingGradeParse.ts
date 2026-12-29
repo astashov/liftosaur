@@ -1,10 +1,18 @@
 import type { IClimbingGradeData } from "../types";
-import type { ClimbingGrade } from "./climbingGrade";
-import { HuecoGrade_parse } from "./climbingGradeHueco";
-import { YdsGrade_parse } from "./climbingGradeYds";
+import type { ClimbingGrade, IClimbingGradeScale } from "./climbingGrade";
+import { HuecoGrade } from "./climbingGradeHueco";
+import { YdsGrade } from "./climbingGradeYds";
+
+const SCALES: IClimbingGradeScale<ClimbingGrade>[] = [HuecoGrade, YdsGrade];
 
 export function ClimbingGrade_parse(text: string): ClimbingGrade | undefined {
-  return HuecoGrade_parse(text) ?? YdsGrade_parse(text);
+  for (const scale of SCALES) {
+    const grade = scale.fromString(text);
+    if (grade != null) {
+      return grade;
+    }
+  }
+  return undefined;
 }
 
 export function ClimbingGrade_isData(value: unknown): value is IClimbingGradeData {
