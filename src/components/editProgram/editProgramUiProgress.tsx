@@ -7,6 +7,7 @@ import { useTrackClick } from "../../utils/clickTracking";
 import { StyledText, StyledText_cls } from "../../utils/styledText";
 import { useRem } from "../../utils/useRem";
 import { Weight_print } from "../../models/weight";
+import { ProgramStateValue_print } from "../../models/programStateValue";
 import {
   PlannerProgramExercise_progressionType,
   PlannerProgramExercise_getState,
@@ -161,7 +162,7 @@ function Progression(props: IProgressionProps): JSX.Element {
         builder.add("•  ");
         builder.add(name, secondary);
         builder.add(": ");
-        builder.add(Weight_print(value), bold);
+        builder.add(ProgramStateValue_print(value), bold);
       });
       const built = builder.build();
       return (

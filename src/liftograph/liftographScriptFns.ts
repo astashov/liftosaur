@@ -6,6 +6,7 @@ import {
 import { Progress_createScriptFunctions } from "../models/progress";
 import { Weight_build, Weight_divide, Weight_is, Weight_isPct, Weight_lt, Weight_op } from "../models/weight";
 import { Muscle_getAvailableMuscleGroups } from "../models/muscle";
+import { ClimbingGrade_isData } from "../models/climbingGradeParse";
 import { IHistoryEntry, IHistoryRecord, IPercentage, ISettings, IWeight } from "../types";
 import { ILiftographMuscleGroupTotals, LiftographMeasures_muscleGroups } from "./liftographMeasures";
 import { ILiftographRow } from "./liftographRows";
@@ -126,7 +127,8 @@ export function LiftographScriptFns_create(
       if (row?.type !== "exercise") {
         return undefined;
       }
-      return row.entry.state?.[name];
+      const value = row.entry.state?.[name];
+      return ClimbingGrade_isData(value) ? undefined : value;
     },
     isExercise: ([pattern]) => {
       return row?.type === "exercise"

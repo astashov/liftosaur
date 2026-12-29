@@ -17,6 +17,7 @@ import { n } from "../utils/math";
 import { Dialog_alert } from "../utils/dialog";
 import { ObjectUtils_isEqual, ObjectUtils_entries, ObjectUtils_keys } from "../utils/object";
 import { Weight_eqNull, Weight_eq, Weight_zero, Weight_print, Weight_buildPct, Weight_printNull } from "./weight";
+import { ProgramStateValue_print } from "./programStateValue";
 import {
   PlannerProgramExercise_currentEvaluatedSetVariationIndex,
   PlannerProgramExercise_getOnlyChangedState,
@@ -895,7 +896,7 @@ export class ProgramToPlanner {
         resolveReuse || progress.reuse == null ? state : PlannerProgramExercise_getOnlyChangedState(programExercise);
       progressStr += `(${ObjectUtils_entries(argsState)
         .map(([k, v]) => {
-          return `${k}${stateMetadata[k]?.userPrompted ? "+" : ""}: ${Weight_print(v)}`;
+          return `${k}${stateMetadata[k]?.userPrompted ? "+" : ""}: ${ProgramStateValue_print(v)}`;
         })
         .join(", ")})`;
     } else if (progress.type === "lp") {

@@ -46,7 +46,6 @@ import {
   ISettings,
   IHistoryRecord,
   IExerciseType,
-  IPercentage,
   IProgramState,
   ISubscription,
   IStats,
@@ -78,6 +77,7 @@ import { INativeEffect, NativeEffects_apply, NativeEffects_withoutWatchWorkout }
 import { History_resumeWorkout } from "../models/history";
 import { NotificationPrefs_reconcile, NotificationPrefs_reminder } from "../models/notificationPrefs";
 import { IPlannerProgramExercise } from "../pages/planner/models/types";
+import type { IProgramStateValue } from "../models/programStateValue";
 import { IByExercise } from "../pages/planner/plannerEvaluator";
 import { History_deleteRecords, History_openAtExercise } from "../models/history";
 import { WorkoutOutcome_add, WorkoutOutcome_healthSaves } from "../models/workoutOutcome";
@@ -319,7 +319,7 @@ export type IChangeAMRAPAction = {
   askWeight?: boolean;
   programExercise?: IPlannerProgramExercise;
   otherStates?: IByExercise<IProgramState>;
-  userVars?: Record<string, number | IWeight | IPercentage>;
+  userVars?: Record<string, IProgramStateValue>;
 };
 
 export type IUpdateSettingsAction = {

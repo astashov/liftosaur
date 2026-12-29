@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/unified-signatures */
 import { LiftoscriptEvaluator, NodeName, LiftoscriptSyntaxError } from "./liftoscriptEvaluator";
+import { ClimbingGrade } from "./models/climbingGrade";
 import { parser as LiftoscriptParser } from "./liftoscript";
 import {
   IScriptFnContext,
@@ -304,7 +305,7 @@ export class ScriptRunner {
         return Math.round(Math.min(10, Math.max(0, result)) / 0.5) * 0.5;
       }
     } else if (type === "weight") {
-      if (typeof result === "boolean" || typeof result === "string") {
+      if (typeof result === "boolean" || typeof result === "string" || result instanceof ClimbingGrade) {
         throw new LiftoscriptSyntaxError("Expected to get number, percentage or weight as a result", 0, 0, 0, 0, {
           type: "wrongResultType",
           data: { expected: "numberOrPercentageOrWeight" },

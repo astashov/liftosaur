@@ -4,6 +4,9 @@ import { Button } from "./button";
 import { IDispatch } from "../ducks/types";
 import { Modal } from "./modal";
 import { IHistoryRecord, IPercentage, IProgramState, ISettings, IWeight } from "../types";
+import type { IProgramStateValue } from "../models/programStateValue";
+import { ClimbingGrade_isData } from "../models/climbingGradeParse";
+import { Text } from "./primitives/text";
 import { GroupHeader } from "./groupHeader";
 import { ObjectUtils_keys } from "../utils/object";
 import { Weight_build, Weight_is, Weight_isPct, Weight_buildPct } from "../models/weight";
@@ -87,12 +90,13 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
     : {};
   const stateMetadataKeys = ObjectUtils_keys(stateMetadata).filter((k) => stateMetadata[k]?.userPrompted);
   const state = props.programExercise ? PlannerProgramExercise_getState(props.programExercise) : {};
-  const initialUserVarInputValues = stateMetadataKeys.reduce<
-    Record<keyof typeof stateMetadata, number | IWeight | IPercentage>
-  >((memo, k) => {
-    memo[k] = state[k];
-    return memo;
-  }, {});
+  const initialUserVarInputValues = stateMetadataKeys.reduce<Record<keyof typeof stateMetadata, IProgramStateValue>>(
+    (memo, k) => {
+      memo[k] = state[k];
+      return memo;
+    },
+    {}
+  );
   const [userVarInputValues, setUserVarInputValues] = useState(initialUserVarInputValues);
 
   function onDone(
@@ -100,7 +104,7 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
     amrapLeftValue?: number,
     rpeValue?: number,
     weightValue?: IWeight,
-    userVarValues: Record<string, number | IWeight | IPercentage> = {}
+    userVarValues: Record<string, IProgramStateValue> = {}
   ): void {
     props.dispatch({
       type: "ChangeAMRAPAction",
@@ -254,7 +258,7 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
 }
 
 interface IUserPromptedStateVarsProps {
-  userVarInputValues: Record<string, number | IWeight | IPercentage>;
+  userVarInputValues: Record<string, IProgramStateValue>;
   onUpdate: (key: string, value: number) => void;
 }
 
@@ -280,12 +284,19 @@ export function UserPromptedStateVars(props: IUserPromptedStateVarsProps): JSX.E
 interface IUserPromptedStateVarProps {
   k: string;
   index: number;
-  value: number | IWeight | IPercentage;
+  value: IProgramStateValue;
   onUpdate: (value: number) => void;
 }
 
 export function UserPromptedStateVar(props: IUserPromptedStateVarProps): JSX.Element {
   const { k: key, value } = props;
+  if (ClimbingGrade_isData(value)) {
+    return (
+      <View className={props.index !== 0 ? "mt-2" : ""}>
+        <Text>{`${key}: ${value.text}`}</Text>
+      </View>
+    );
+  }
   const num = Weight_is(value) || Weight_isPct(value) ? value.value : value;
   const label = Weight_is(value) ? `${key}, ${value.unit}` : key;
   return (

@@ -1,4 +1,5 @@
 import type { ILiftoscriptScalar } from "./liftoscriptEvaluator";
+import { ClimbingGrade } from "./models/climbingGrade";
 import { Weight_print } from "./models/weight";
 import { IPercentage, IWeight } from "./types";
 
@@ -7,6 +8,8 @@ export function LiftoscriptPrint_formatValue(value: ILiftoscriptScalar): string 
     return value;
   } else if (typeof value === "boolean") {
     return value ? "true" : "false";
+  } else if (value instanceof ClimbingGrade) {
+    return value.text;
   } else {
     return Weight_print(value);
   }

@@ -11,7 +11,7 @@ import { PlannerProgramExercise_getState } from "../pages/planner/models/planner
 import { PlannerStateVars_fromArgs } from "../pages/planner/models/plannerStateVars";
 import { PP_iterate2 } from "./pp";
 import { IProgramRewriteResult, ProgramRewrite_instances } from "./programRewrite";
-import { Weight_print } from "./weight";
+import { ProgramStateValue_print } from "./programStateValue";
 import { ObjectUtils_clone, ObjectUtils_entries, ObjectUtils_isNotEmpty } from "../utils/object";
 
 export interface IProgramStateVarsTarget {
@@ -31,7 +31,7 @@ export function ProgramStateVars_entries(exercise: IPlannerProgramExercise): ILi
   }
   return ObjectUtils_entries(progress.state).map(([name, value]) => ({
     name,
-    value: Weight_print(value),
+    value: ProgramStateValue_print(value),
     userPrompted: !!progress.stateMetadata[name]?.userPrompted,
   }));
 }

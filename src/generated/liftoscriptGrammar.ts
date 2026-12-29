@@ -20,6 +20,7 @@ expression {
   NumberExpression |
   WeightExpression |
   Percentage |
+  ClimbingGrade |
   String |
   UnclosedString |
   ParenthesisExpression |
@@ -61,6 +62,7 @@ Wildcard { "*" }
 BuiltinFunctionExpression { Keyword !fncall "(" expression? ("," expression)* ")" }
 Ternary { expression !ternary "?" expression ":" expression }
 NumberExpression { !unary Plus? Number }
+ClimbingGrade { HuecoGrade | YdsGrade }
 WeightExpression { NumberExpression Unit }
 
 BinaryExpression {
@@ -92,6 +94,9 @@ UnaryExpression {
   Percentage { Number "%" }
   IncAssignment { ("+=" | "-=" | "*=" | "/=") }
   @precedence { Percentage, Number, Plus }
+  @precedence { HuecoGrade, YdsGrade, Keyword }
+  HuecoGrade { "V" ("B" | @digit+) }
+  YdsGrade { "YDS5." @digit+ (("a" | "b" | "c" | "d") ("+" | "-")?)? }
 
   Times { ("*" | "/" | "%") }
   Cmp { ( ">" "="? | "==" | "!=" | "<" "="? ) }

@@ -35,6 +35,7 @@ import {
   Weight_display,
   Weight_printOrNumber,
 } from "./weight";
+import { ProgramStateValue_display, ProgramStateValue_eq } from "./programStateValue";
 import { UidFactory_generateUid } from "../utils/generator";
 import { IState, updateState } from "./state";
 import {
@@ -626,7 +627,7 @@ export function Program_runFinishDayScript(
     if (!ObjectUtils_isEqual(otherStates[key], program.states[key])) {
       const diffState = ObjectUtils_keys(otherStates[key]).reduce<IProgramState>((memo2, key2) => {
         const oldValue = program.states[key]?.[key2];
-        if (oldValue == null || !Weight_eq(otherStates[key][key2], oldValue)) {
+        if (oldValue == null || !ProgramStateValue_eq(otherStates[key][key2], oldValue)) {
           memo2[key2] = otherStates[key][key2];
         }
         return memo2;
@@ -1655,9 +1656,9 @@ export function Program_getDiffState(
   return ObjectUtils_keys(state).reduce<Record<string, string | undefined>>((memo, key) => {
     const oldValue = state[key];
     const newValue = newState[key];
-    if (newValue != null && !Weight_eq(oldValue, newValue)) {
-      const oldValueStr = Weight_display(Weight_convertTo(oldValue as number, units));
-      const newValueStr = Weight_display(Weight_convertTo(newValue as number, units));
+    if (newValue != null && !ProgramStateValue_eq(oldValue, newValue)) {
+      const oldValueStr = ProgramStateValue_display(oldValue, units);
+      const newValueStr = ProgramStateValue_display(newValue, units);
       memo[key] = `${oldValueStr} -> ${newValueStr}`;
     }
     return memo;
