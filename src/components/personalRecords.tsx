@@ -5,6 +5,7 @@ import { Exercise_fromKey, Exercise_get } from "../models/exercise";
 import { Weight_display, Weight_build, Weight_getOneRepMax } from "../models/weight";
 import { History_getNumberOfPersonalRecords } from "../models/history";
 import { ISettings, ISet, IHistoryRecord } from "../types";
+import { Effort_print, Effort_scale } from "../models/effort";
 import { Rm1Formula_fromSettings } from "../models/rm1Formula";
 import { ObjectUtils_keys } from "../utils/object";
 import { StringUtils_pluralize } from "../utils/string";
@@ -131,7 +132,7 @@ export function PersonalRecords(props: IPersonalRecordsProps): JSX.Element {
                         {Weight_display(
                           item.set.completedWeight ?? item.set.weight ?? Weight_build(0, props.settings.units)
                         )}
-                        {setRpe ? ` @${setRpe}` : ""})
+                        {setRpe ? ` ${Effort_print(setRpe, Effort_scale(props.settings))}` : ""})
                       </Text>
                     </Text>
                     {item.prev != null && previous1RM && (
@@ -141,7 +142,7 @@ export function PersonalRecords(props: IPersonalRecordsProps): JSX.Element {
                         {Weight_display(
                           item.prev.completedWeight ?? item.prev.weight ?? Weight_build(0, props.settings.units)
                         )}
-                        {prevRpe ? ` @${prevRpe}` : ""})
+                        {prevRpe ? ` ${Effort_print(prevRpe, Effort_scale(props.settings))}` : ""})
                       </Text>
                     )}
                   </View>

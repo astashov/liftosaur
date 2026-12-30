@@ -1,7 +1,9 @@
 import type { JSX } from "react";
 import { View, Pressable } from "react-native";
 import { Text } from "./primitives/text";
-import { ISettings, ISet, IExerciseType } from "../types";
+import { ISettings, ISet, IExerciseType, IEffortScale } from "../types";
+import { Effort_print, Effort_printPreviousSet, Effort_scale } from "../models/effort";
+import { WorkoutSetRirValue } from "./workoutSetRir";
 import { Rm1Formula_fromSettings } from "../models/rm1Formula";
 import { n } from "../utils/math";
 import { TimeUtils_formatMMSS } from "../utils/time";
@@ -27,6 +29,7 @@ export type IWorkoutSetType = "program" | "warmup" | "adhoc";
 interface IWorkoutExerciseSetTargetProps {
   setType: IWorkoutSetType;
   set: ISet;
+  effortScale: IEffortScale;
   underlineRounded?: boolean;
   sizeClass?: string;
 }
@@ -88,7 +91,7 @@ export function WorkoutExerciseSetTarget(props: IWorkoutExerciseSetTargetProps):
       }
       builder.add(
         `${aSet.originalWeight == null && aSet.askWeight ? " ?" : ""}${aSet.askWeight ? "+" : ""}${
-          aSet.rpe ? ` @${n(Math.max(0, aSet.rpe))}` : ""
+          aSet.rpe ? ` ${Effort_print(aSet.rpe, props.effortScale)}` : ""
         }${aSet.rpe && aSet.logRpe ? "+" : ""}`,
         cls("font-semibold text-syntax-rpe")
       );
@@ -128,6 +131,7 @@ export function WorkoutExerciseSetTarget(props: IWorkoutExerciseSetTargetProps):
 
 interface IWorkoutExerciseLastSetProps {
   set?: ISet;
+  effortScale: IEffortScale;
   sizeClass?: string;
 }
 
@@ -144,14 +148,8 @@ export function WorkoutExerciseLastSet(props: IWorkoutExerciseLastSetProps): JSX
   builder.add(" × ", cls("text-text-secondary"));
   builder.add(set.completedWeight ? set.completedWeight.value.toString() : "-", semibold);
   builder.add(set.completedWeight?.unit, { ...cls("text-xs"), color: statusColor });
-  builder.add(
-    set.completedRpe != null
-      ? ` @${n(Math.max(0, set.completedRpe))}+`
-      : set.rpe != null
-        ? ` @${n(Math.max(0, set.rpe))}`
-        : "",
-    semibold
-  );
+  const effort = Effort_printPreviousSet(set, props.effortScale);
+  builder.add(effort ? ` ${effort}` : "", semibold);
   const built = builder.build();
   return (
     <View>
@@ -180,7 +178,7 @@ export function RpeWeightHint(props: IRpeWeightHintProps): JSX.Element {
   const builder = new StyledText();
   builder.add(`${props.reps}`, cls("font-bold text-syntax-reps"));
   builder.add(" × ");
-  builder.add(`@${props.rpe}`, cls("font-bold text-syntax-rpe"));
+  builder.add(Effort_print(props.rpe, Effort_scale(props.settings)), cls("font-bold text-syntax-rpe"));
   builder.add(" - ");
   builder.add(`${n(multiplier * 100, 0)}%`, cls("font-bold text-text-primary"));
   builder.add(" of 1RM - ");
@@ -197,28 +195,33 @@ export function RpeWeightHint(props: IRpeWeightHintProps): JSX.Element {
 interface IWorkoutExerciseSetRpeTimeProps {
   set: ISet;
   isUnilateral: boolean;
-  completedRpeValue?: number;
+  effortScale: IEffortScale;
   width?: number;
   sizeClass?: string;
   onEditSetTimer?: () => void;
+  onPressRir?: () => void;
 }
 
 export function WorkoutExerciseSetRpeTime(props: IWorkoutExerciseSetRpeTimeProps): JSX.Element {
-  const { set, isUnilateral, completedRpeValue } = props;
+  const { set, isUnilateral } = props;
+  const completedRpe = set.completedRpe;
   const sizeClass = props.sizeClass ?? "text-xs";
   return (
     <View
       className="items-center justify-center py-2 ml-1"
       style={props.width != null ? { width: props.width } : undefined}
     >
-      {completedRpeValue != null ? (
+      {completedRpe != null && props.effortScale === "rir" ? (
+        <WorkoutSetRirValue rpe={completedRpe} onPress={props.onPressRir} />
+      ) : null}
+      {completedRpe != null && props.effortScale === "rpe" ? (
         <Text
           numberOfLines={1}
           data-testid="rpe-value"
           testID="rpe-value"
           className={`${sizeClass} font-semibold text-text-success`}
         >
-          @{n(completedRpeValue)}
+          @{n(completedRpe)}
         </Text>
       ) : null}
       {set.completedSetTimer != null || set.completedSetTimerLeft != null ? (
@@ -292,13 +295,20 @@ export function WorkoutExerciseSetTargetField(props: IWorkoutExerciseSetTargetFi
         <WorkoutExerciseSetTarget
           set={props.set}
           setType={props.setType}
+          effortScale={Effort_scale(props.settings)}
           underlineRounded={props.underlineRounded}
           sizeClass={props.sizeClass}
         />
       );
     }
     case "lasttime": {
-      return <WorkoutExerciseLastSet set={props.lastSet} sizeClass={props.sizeClass} />;
+      return (
+        <WorkoutExerciseLastSet
+          set={props.lastSet}
+          effortScale={Effort_scale(props.settings)}
+          sizeClass={props.sizeClass}
+        />
+      );
     }
     case "platescalculator": {
       return (

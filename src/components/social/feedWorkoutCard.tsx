@@ -4,6 +4,7 @@ import { Text } from "../primitives/text";
 import { IFeedExercise, IFeedWorkout } from "../../models/feedWorkout";
 import { IReaction, IReactionSummary, Reactions_reactorsLine } from "../../models/reactions";
 import { ISettings } from "../../types";
+import { Effort_scale } from "../../models/effort";
 import { ExerciseImage } from "../exerciseImage";
 import { HistoryRecordSetsView } from "../historyRecordSets";
 import { HistoryRecordStatsRow, getNativeCardShadow } from "../historyRecord";
@@ -67,7 +68,12 @@ function FeedExerciseRow(props: { exercise: IFeedExercise; settings: ISettings }
           {exercise.notes ? <Text className="mt-1 text-sm text-text-secondary">{exercise.notes}</Text> : null}
         </View>
         <View className="shrink">
-          <HistoryRecordSetsView sets={exercise.sets} units={props.settings.units} isNext={false} />
+          <HistoryRecordSetsView
+            sets={exercise.sets}
+            units={props.settings.units}
+            effortScale={Effort_scale(props.settings)}
+            isNext={false}
+          />
         </View>
       </View>
     </View>

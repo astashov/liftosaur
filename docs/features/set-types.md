@@ -70,6 +70,24 @@ Romanian Deadlift / 3x8 @8+ / 165lb / progress: custom() {~
 ~}
 ```
 
+## Log reps in reserve (RIR)
+
+RIR, Reps in Reserve, is how many more reps you could have done. It is the same scale as RPE read from the other end: RPE 10 is 0 RIR, RPE 8 is 2 RIR.
+
+Set **Me → Effort Scale** to **RIR** to use it. Targets then show as `2 RIR` in place of `@8`. After you complete a set, a row of rings appears under it, from **0** to **5+**. Tap the reps you had left, and the ring moves to the **RIR** column. The more the ring is closed, the closer the set was to failure. If you skip it, nothing is logged. To change or clear a logged value, tap its ring, then tap another value or the same one again.
+
+The rings are there for every set except warmups and timed sets, also when the program has no target. A value you log this way shows in history and counts in the estimated 1RM. It does not change your progressions. To use it in a progression, write `@8+`: the app asks for your **Completed RIR**, and the script reads it as `completedRPE`.
+
+Programs, scripts, the API and the Apple Watch app keep using RPE. In a script, `10 - completedRPE[ns]` is the RIR of the set:
+
+```liftoscript
+Romanian Deadlift / 3x8 @8+ / 165lb / progress: custom() {~
+  if (10 - completedRPE[ns] > 2) {
+    weights += 10lb
+  }
+~}
+```
+
 ## Enter the weight you lifted
 
 Add `+` after a weight, like `100lb+` or `70%+`, and the popup asks for the **Weight** you used. The field starts at the target weight. The **-** and **+** buttons step through the weights your equipment can make. The calculator button opens the rep max calculator.

@@ -52,6 +52,7 @@ import { Thunk_pushScreen } from "../ducks/thunks";
 import { IWorkoutSetType } from "./workoutExerciseSetFields";
 import { WorkoutExerciseSetCompact } from "./workoutExerciseSetCompact";
 import { WorkoutExerciseSetExpanded } from "./workoutExerciseSetExpanded";
+import { WorkoutSetRirStrip } from "./workoutSetRir";
 
 export interface ISetColumnWidths {
   set: number;
@@ -115,6 +116,7 @@ interface IWorkoutExerciseSet {
   previousLines?: IWorkoutSetPreviousLine[];
   onMenuOpenChange?: (isOpen: boolean) => void;
   footer?: ReactNode;
+  canRateRir?: boolean;
   subscription?: ISubscription;
   isPlayground: boolean;
   entryIndex: number;
@@ -139,7 +141,6 @@ export interface IWorkoutExerciseSetBodyProps {
   columnWidths: ISetColumnWidths;
   placeholderReps: string;
   placeholderWeight?: string;
-  completedRpeValue?: number;
   borderColor: string;
   isRoundedWeight: boolean;
   lastSet?: ISet;
@@ -189,7 +190,6 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
   const set = props.set;
   const placeholderReps = `${set.minReps != null ? `${n(set.minReps)}-` : ""}${set.reps != null ? n(set.reps) : ""}${set.reps != null && set.isAmrap ? "+" : ""}`;
   const placeholderWeight = set.weight?.value != null ? `${n(set.weight.value)}${set.askWeight ? "+" : ""}` : undefined;
-  const completedRpeValue = set.logRpe && set.completedRpe != null ? set.completedRpe : undefined;
   const borderColor = WorkoutExerciseUtils_getBorderColor100([props.set], false);
   const hasEdit = props.type === "workout";
   const isUnilateral = Exercise_getIsUnilateral(props.exerciseType, props.settings);
@@ -398,7 +398,6 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
     columnWidths: props.columnWidths,
     placeholderReps,
     placeholderWeight,
-    completedRpeValue,
     borderColor,
     isRoundedWeight,
     lastSet: props.lastSet,
@@ -422,7 +421,14 @@ function WorkoutExerciseSetInner(props: IWorkoutExerciseSet): JSX.Element {
     onMenuOpenChange: props.onMenuOpenChange,
     platesLine,
     onOpenSubscription,
-    footer: props.footer,
+    footer: props.canRateRir ? (
+      <>
+        <WorkoutSetRirStrip set={set} lbSet={lbSet} dispatch={dispatch} />
+        {props.footer}
+      </>
+    ) : (
+      props.footer
+    ),
     checkPulse,
   };
 

@@ -28,7 +28,7 @@ Sets that end in `+` ask a question after the tap. `5+` asks for reps, `?+` asks
 
 Tap a **Reps** or **Weight** field. A keypad opens with digits, **+**, **-**, backspace and a close button. On the weight field, **+** and **-** step by the smallest weight your equipment can load. On reps they step by 1.
 
-The RPE column shows the RPE you logged after a `@8+` set, as `@8`.
+The RPE column shows the RPE you logged after a `@8+` set, as `@8`. If you think in reps in reserve, set **Me → Effort Scale** to **RIR** and log it with one tap after each set. See [Log reps in reserve](/features/set-types).
 
 ## Keep a new weight in the program
 

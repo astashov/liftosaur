@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { View, Image } from "react-native";
 import { Text } from "./primitives/text";
 import { IHistoryRecord, ISettings } from "../types";
+import { Effort_scale } from "../models/effort";
 import { ExerciseImage } from "./exerciseImage";
 import { Exercise_toKey, Exercise_get } from "../models/exercise";
 import {
@@ -87,7 +88,13 @@ export function WorkoutShareOutput(props: IWorkoutShareOutputProps): JSX.Element
                 <Text className="font-bold">{`${exercise.name}${hasPrs ? " 🏆" : ""}`}</Text>
               </View>
               <View className="items-end">
-                <HistoryRecordSetsView sets={entry.sets} prs={prs} units={settings.units} isNext={false} />
+                <HistoryRecordSetsView
+                  sets={entry.sets}
+                  prs={prs}
+                  units={settings.units}
+                  effortScale={Effort_scale(settings)}
+                  isNext={false}
+                />
               </View>
             </View>
           );

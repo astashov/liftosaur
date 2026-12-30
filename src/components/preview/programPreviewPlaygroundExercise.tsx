@@ -12,6 +12,7 @@ import {
   Exercise_fullName,
 } from "../../models/exercise";
 import { IHistoryEntry, IHistoryRecord, IProgramState, ISettings, IStats } from "../../types";
+import { Effort_scale } from "../../models/effort";
 import { ComparerUtils_noFns } from "../../utils/comparer";
 import { IDispatch } from "../../ducks/types";
 import { SetStatus_ofSets } from "../../models/setStatus";
@@ -129,7 +130,12 @@ function ProgramPreviewHistoryRecordSets(props: IProgramPreviewHistoryRecordSets
           {equipment && <Text className="text-sm text-text-secondary">{equipmentName(equipment)}</Text>}
         </View>
         <View className="mt-1 ml-1">
-          <HistoryRecordSetsView sets={props.entry.sets} units={props.settings.units} isNext={true} />
+          <HistoryRecordSetsView
+            sets={props.entry.sets}
+            units={props.settings.units}
+            effortScale={Effort_scale(props.settings)}
+            isNext={true}
+          />
         </View>
       </View>
       {description && (

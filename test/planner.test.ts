@@ -3235,6 +3235,37 @@ Squat / ...Squat[1:1] / progress: none
       "Squat / 3x8 / 100lb @8 / progress: dp(5lb, 8, 10)"
     );
   });
+
+  describe("effort logged on a set", () => {
+    function finishAtRpe9(exerciseText: string): string {
+      const settings = Settings_build();
+      const { program } = PlannerTestUtils_get(`# Week 1\n## Day 1\n${exerciseText}`);
+      const historyRecord = Program_nextHistoryRecord(program, settings, Stats_getEmpty());
+      for (const set of historyRecord.entries[0].sets) {
+        set.completedReps = set.reps;
+        set.completedWeight = set.weight;
+        set.completedRpe = 9;
+        set.isCompleted = true;
+      }
+      const { program: newProgram } = Program_runAllFinishDayScripts(
+        program,
+        historyRecord,
+        Stats_getEmpty(),
+        settings
+      );
+      return PlannerProgram_generateFullText(newProgram.planner?.weeks || []);
+    }
+
+    it("doesn't change lp and dp when the program didn't ask for it", () => {
+      expect(finishAtRpe9("Squat / 3x8 / 100lb / progress: lp(5lb)")).to.include("105lb");
+      expect(finishAtRpe9("Squat / 3x8 / 100lb @8 / progress: lp(5lb)")).to.include("105lb");
+      expect(finishAtRpe9("Squat / 3x8 / 100lb / progress: dp(5lb, 8, 10)")).to.include("3x9");
+    });
+
+    it("stops lp when the program asks for it and the set was over the target", () => {
+      expect(finishAtRpe9("Squat / 3x8 / 100lb @8+ / progress: lp(5lb)")).to.include("100lb");
+    });
+  });
 });
 
 describe("Planner warmup syntax", () => {

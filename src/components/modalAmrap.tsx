@@ -17,6 +17,7 @@ import {
 } from "../pages/planner/models/plannerProgramExercise";
 import { IPlannerProgramExercise } from "../pages/planner/models/types";
 import { Exercise_getIsUnilateral } from "../models/exercise";
+import { Effort_convert, Effort_name, Effort_promptedRpe, Effort_scale } from "../models/effort";
 
 interface IModalAmrapProps {
   progress: IHistoryRecord;
@@ -69,7 +70,8 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
   const initialRepsLeft = isUnilateral
     ? (entry?.sets[setIndex]?.completedRepsLeft ?? entry?.sets[setIndex]?.reps)
     : undefined;
-  const initialRpe = entry?.sets[setIndex]?.completedRpe ?? entry?.sets[setIndex]?.rpe;
+  const effortScale = Effort_scale(props.settings);
+  const initialRpe = Effort_promptedRpe(entry?.sets[setIndex], effortScale);
   const initialWeight = entry?.sets[setIndex]?.weight;
 
   const isAmrap = !!props.amrapModal.isAmrap;
@@ -182,8 +184,8 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
         <View className="mb-2">
           <InputNumber
             size="lg"
-            label="Completed RPE"
-            value={rpeInputValue ?? 0}
+            label={`Completed ${Effort_name(effortScale)}`}
+            value={rpeInputValue != null ? Effort_convert(rpeInputValue, effortScale) : 0}
             data-testid="modal-rpe-input"
             testID="modal-rpe-input"
             data-name="modal-rpe-autofocus"
@@ -191,7 +193,7 @@ export function ModalAmrapContent(props: IModalAmrapContentProps): JSX.Element {
             max={10}
             step={0.5}
             onUpdate={(newValue) => {
-              setRpeInputValue(newValue);
+              setRpeInputValue(Effort_convert(newValue, effortScale));
             }}
           />
         </View>

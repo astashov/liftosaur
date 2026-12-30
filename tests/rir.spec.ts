@@ -1,0 +1,67 @@
+import { test, expect } from "@playwright/test";
+import {
+  startpage,
+  PlaywrightUtils_clearCodeMirror,
+  PlaywrightUtils_typeCodeMirror,
+  PlaywrightUtils_createProgram,
+  PlaywrightUtils_disableTours,
+} from "./playwrightUtils";
+
+test("rir", async ({ page }) => {
+  await page.goto(startpage + "?skipintro=1");
+  await PlaywrightUtils_disableTours(page);
+  await PlaywrightUtils_createProgram(page, "My Program");
+
+  await page.getByTestId("tab-edit").click();
+  await page.getByTestId("editor-v2-full-program").click();
+  await PlaywrightUtils_clearCodeMirror(page, "planner-editor");
+  await PlaywrightUtils_typeCodeMirror(
+    page,
+    "planner-editor",
+    `# Week 1
+## Day 1
+Squat / 1x5 135lb @8, 1x5 135lb, 1x5 135lb @7+ / warmup: none / progress: lp(5lb)`
+  );
+  await page.getByTestId("save-program").click();
+
+  await page.getByTestId("footer-me").click();
+  await page.getByTestId("menu-item-value-effort-scale").selectOption("rir");
+
+  await page.getByTestId("footer-workout").click();
+  await expect(page.getByTestId("history-entry-sets-next").first()).toHaveText("5 × 135lb 2 RIR");
+  await page.getByTestId("bottom-sheet").getByTestId("start-workout").click();
+
+  await expect(page.getByTestId("workout-set-target").nth(0)).toHaveText("5 × 135lb 2 RIR");
+  await expect(page.getByTestId("workout-set-target").nth(2)).toHaveText("5 × 135lb 3 RIR+");
+  await expect(page.getByTestId("rir-strip")).toHaveCount(0);
+
+  await page.getByTestId("complete-set").nth(0).click();
+  await page.getByTestId("rir-1").click();
+  await expect(page.getByTestId("rir-strip")).toHaveCount(0);
+  await expect(page.getByTestId("rir-value")).toHaveText("1");
+
+  await page.getByTestId("rir-value").click();
+  await page.getByTestId("rir-0").click();
+  await page.getByTestId("rir-0").click();
+  await page.getByTestId("rir-5").click();
+  await page.getByTestId("workout-set-row-head").first().click();
+  await expect(page.getByTestId("rir-value")).toHaveText("5+");
+
+  await page.getByTestId("complete-set").nth(1).click();
+  await expect(page.getByTestId("rir-strip")).toHaveCount(1);
+
+  await page.getByTestId("complete-set").nth(2).click();
+  await expect(page.getByTestId("modal-rpe-input")).toHaveValue("3");
+  await page.getByTestId("modal-rpe-input").fill("4");
+  await page.getByTestId("modal-amrap-submit").click();
+  await expect(page.getByTestId("rir-strip")).toHaveCount(0);
+
+  await page.getByTestId("finish-workout").click();
+  await page.getByTestId("finish-day-continue").click();
+
+  await expect(page.getByTestId("history-entry-sets-completed").nth(0)).toHaveText("5 × 135lb 5+ RIR");
+  await expect(page.getByTestId("history-entry-sets-completed").nth(1)).toHaveText("5 × 135lb");
+  await expect(page.getByTestId("history-entry-sets-completed").nth(2)).toHaveText("5 × 135lb 4 RIR");
+  await page.getByTestId("footer-workout").click();
+  await expect(page.getByTestId("bottom-sheet").getByTestId("history-entry-weight").first()).toHaveText("140");
+});

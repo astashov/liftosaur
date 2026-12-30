@@ -3,7 +3,8 @@ import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { FastText } from "./primitives/fastText";
 import { IDisplaySet, Reps_group, Reps_setToDisplaySet } from "../models/set";
-import { ISet, IUnit } from "../types";
+import { Effort_displaySetRir } from "../models/effort";
+import { IEffortScale, ISet, IUnit } from "../types";
 import { CollectionUtils_compact } from "../utils/collection";
 import { ObjectUtils_keys } from "../utils/object";
 import { IHistoryEntryPersonalRecords } from "../models/history";
@@ -46,6 +47,7 @@ interface IHistoryRecordSetsProps {
   sets: ISet[];
   isNext: boolean;
   units: IUnit;
+  effortScale?: IEffortScale;
   prs?: IHistoryEntryPersonalRecords;
 }
 
@@ -65,6 +67,7 @@ export const HistoryRecordSetsView = memo(function HistoryRecordSetsView(props: 
           isNext={props.isNext}
           showPrDetails={props.showPrDetails}
           units={props.units}
+          effortScale={props.effortScale}
         />
       ))}
     </View>
@@ -74,6 +77,7 @@ export const HistoryRecordSetsView = memo(function HistoryRecordSetsView(props: 
 interface IHistoryRecordSet2Props {
   prs?: IHistoryEntryPersonalRecords;
   units: IUnit;
+  effortScale?: IEffortScale;
   showPrDetails?: boolean;
   sets: IDisplaySet[];
   isNext: boolean;
@@ -144,7 +148,13 @@ export const HistoryRecordSet = memo(function HistoryRecordSet(props: IHistoryRe
       builder.add(`${set.unit}`, { color: secondary }, "history-entry-unit");
     }
   }
-  if (set.rpe != null) {
+  if (props.effortScale === "rir") {
+    const rir = Effort_displaySetRir(set, isNext);
+    if (rir != null) {
+      builder.add(` ${rir}`, { color: rpeColor }, "history-entry-rir");
+      builder.add(" RIR", { fontSize: xs, color: rpeColor });
+    }
+  } else if (set.rpe != null) {
     builder.add(" @", { fontSize: xs, color: rpeColor });
     builder.add(`${set.rpe}`, { color: rpeColor }, "history-entry-rpe");
   }

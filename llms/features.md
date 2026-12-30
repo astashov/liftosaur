@@ -55,7 +55,7 @@ Tap **Me** in the footer. The top row is **Program**, showing the current progra
 
 - **Account**: **Account** shows your email or "Not signed in" ([Account](/features/account)). **Nickname** is used on your profile page. **Is Profile Page Public?** appears when you are signed in. **Friends** opens your [friends](/features/friends). **API Keys** opens the keys for the [API](/features/api).
 - **My Measurements**: **Bodyweight** and **Bodyfat** show your latest values. **Measurements** and **Sleep & Nutrition** open the tracking screens ([Measurements](/features/measurements)).
-- **Workout**: **Exercises** ([Exercise library](/features/exercise-library)), **Muscle Groups**, **Timers** ([Rest timer](/features/rest-timer)), **1RM Formula**, **Notifications**, **Available Equipment** ([Equipment and gyms](/features/equipment-and-gyms)), **Weight Units**, **Length Units**, **Week starts from:**, and **Always On Display**. **Current Gym** appears when you have more than one gym.
+- **Workout**: **Exercises** ([Exercise library](/features/exercise-library)), **Muscle Groups**, **Timers** ([Rest timer](/features/rest-timer)), **1RM Formula**, **Effort Scale** (RPE or [RIR](/features/set-types)), **Notifications**, **Available Equipment** ([Equipment and gyms](/features/equipment-and-gyms)), **Weight Units**, **Length Units**, **Week starts from:**, and **Always On Display**. **Current Gym** appears when you have more than one gym.
 - **Sound**: a **Vibration** toggle and a volume slider for the rest timer chime. On Android with [Premium](/features/premium), **Ignore Do Not Disturb** lets the notification sound play in Silent mode.
 - **Sync**: **Apple Health** on iOS or **Google Health Connect** on Android ([Health sync](/features/health-sync)).
 - **Appearance**: the text size slider and **Theme**.
@@ -262,7 +262,7 @@ Sets that end in `+` ask a question after the tap. `5+` asks for reps, `?+` asks
 
 Tap a **Reps** or **Weight** field. A keypad opens with digits, **+**, **-**, backspace and a close button. On the weight field, **+** and **-** step by the smallest weight your equipment can load. On reps they step by 1.
 
-The RPE column shows the RPE you logged after a `@8+` set, as `@8`.
+The RPE column shows the RPE you logged after a `@8+` set, as `@8`. If you think in reps in reserve, set **Me → Effort Scale** to **RIR** and log it with one tap after each set. See [Log reps in reserve](/features/set-types).
 
 ### Keep a new weight in the program
 
@@ -546,6 +546,24 @@ After **Done**, the set row shows the RPE you entered next to the set. Progressi
 ```liftoscript
 Romanian Deadlift / 3x8 @8+ / 165lb / progress: custom() {~
   if (completedRPE[ns] < 8) {
+    weights += 10lb
+  }
+~}
+```
+
+### Log reps in reserve (RIR)
+
+RIR, Reps in Reserve, is how many more reps you could have done. It is the same scale as RPE read from the other end: RPE 10 is 0 RIR, RPE 8 is 2 RIR.
+
+Set **Me → Effort Scale** to **RIR** to use it. Targets then show as `2 RIR` in place of `@8`. After you complete a set, a row of rings appears under it, from **0** to **5+**. Tap the reps you had left, and the ring moves to the **RIR** column. The more the ring is closed, the closer the set was to failure. If you skip it, nothing is logged. To change or clear a logged value, tap its ring, then tap another value or the same one again.
+
+The rings are there for every set except warmups and timed sets, also when the program has no target. A value you log this way shows in history and counts in the estimated 1RM. It does not change your progressions. To use it in a progression, write `@8+`: the app asks for your **Completed RIR**, and the script reads it as `completedRPE`.
+
+Programs, scripts, the API and the Apple Watch app keep using RPE. In a script, `10 - completedRPE[ns]` is the RIR of the set:
+
+```liftoscript
+Romanian Deadlift / 3x8 @8+ / 165lb / progress: custom() {~
+  if (10 - completedRPE[ns] > 2) {
     weights += 10lb
   }
 ~}

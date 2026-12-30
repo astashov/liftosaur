@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { Text } from "./primitives/text";
 import { IDispatch } from "../ducks/types";
 import { IExerciseType, IHistoryRecord, ISettings, IUnit } from "../types";
+import { Effort_scale } from "../models/effort";
 import { Weight_print, Weight_is, Weight_isPct, Weight_display, Weight_multiply } from "../models/weight";
 import { DateUtils_format } from "../utils/date";
 import { MenuItemWrapper } from "./menuItem";
@@ -227,6 +228,7 @@ const ExerciseHistoryRecord = memo((props: IExerciseHistoryRecordProps): JSX.Ele
                         prs={entryPrs}
                         sets={entry.sets}
                         units={units}
+                        effortScale={Effort_scale(settings)}
                         isNext={false}
                       />
                     </View>

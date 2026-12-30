@@ -15,6 +15,7 @@ import { InputNumber2 } from "./inputNumber2";
 import { InputWeight2 } from "./inputWeight2";
 import { WorkoutExerciseUtils_getBgColor100 } from "../utils/workoutExerciseUtils";
 import { DateUtils_formatDayMonth } from "../utils/date";
+import { Effort_canRate, Effort_scale } from "../models/effort";
 import { ActionMenu, IActionMenuAction } from "./actionMenu";
 import type { IWorkoutExerciseSetBodyProps } from "./workoutExerciseSet";
 import {
@@ -39,6 +40,7 @@ export function WorkoutExerciseSetExpanded(props: IWorkoutExerciseSetBodyProps):
     list.push({ label: "Delete Set", onPress: onDeleteSet, destructive: true, testID: "delete-set" });
     return list;
   }, [onEditTarget, onDeleteSet]);
+  const effortScale = Effort_scale(props.settings);
   const previousLines = props.previousLines ?? [];
   const isSubscribed = props.subscription != null && Subscriptions_hasSubscription(props.subscription);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -217,11 +219,11 @@ export function WorkoutExerciseSetExpanded(props: IWorkoutExerciseSetBodyProps):
                 min={-9999}
                 settings={props.settings}
               />
-              {columnWidths.rpe > 0 ? (
+              {columnWidths.rpe > 0 && (effortScale === "rpe" || !Effort_canRate(set)) ? (
                 <WorkoutExerciseSetRpeTime
                   set={set}
                   isUnilateral={isUnilateral}
-                  completedRpeValue={props.completedRpeValue}
+                  effortScale={effortScale}
                   sizeClass="text-lg"
                   onEditSetTimer={props.onEditSetTimer}
                 />
@@ -275,7 +277,7 @@ export function WorkoutExerciseSetExpanded(props: IWorkoutExerciseSetBodyProps):
                 {previousLines.map((line) => (
                   <View key={line.label} className="flex-row flex-wrap items-center gap-1">
                     <Text className="text-xs text-text-secondary">{line.label}:</Text>
-                    <WorkoutExerciseLastSet set={line.set} sizeClass="text-xs" />
+                    <WorkoutExerciseLastSet set={line.set} effortScale={effortScale} sizeClass="text-xs" />
                     <Text className="text-xs text-text-secondary">· {DateUtils_formatDayMonth(line.timestamp)}</Text>
                   </View>
                 ))}
