@@ -645,7 +645,7 @@ function applySetWrite(
         error: {
           status: 400,
           code: "missing_set_input",
-          message: `This set asks for values the write didn't supply: ${missing.join(", ")}`,
+          message: `Set '${write.setId}' asks for values the write didn't supply: ${missing.join(", ")}`,
         },
       };
     }
@@ -862,7 +862,8 @@ export async function ApiV1_writeSets(
     scriptErrors.push(message);
   };
 
-  let progress = ctx.progress;
+  // A prompt that is open on the phone syncs here, and would take the values of the first set below.
+  let progress: IHistoryRecord = { ...ctx.progress, amrapModal: undefined };
   for (const write of writes) {
     const result = applySetWrite(ctx, progress, write, onError);
     if (!result.success) {

@@ -66,6 +66,13 @@ import {
   ApiV1_listFriends,
   ApiV1_updateFriendProgram,
 } from "../utils/apiv1Friends";
+import {
+  LiveWorkoutTools_discard,
+  LiveWorkoutTools_finish,
+  LiveWorkoutTools_getCurrent,
+  LiveWorkoutTools_logSets,
+  LiveWorkoutTools_start,
+} from "./liveWorkoutTools";
 import { IEither } from "../../src/utils/types";
 import { IMuscle, IExerciseKind } from "../../src/types";
 import * as v from "valibot";
@@ -232,6 +239,21 @@ export async function McpToolExecutor_execute(
 
     case "get_history_record":
       return ApiV1_getHistoryRecord(userId, user, parseInt(args.id as string, 10), di);
+
+    case "start_workout":
+      return LiveWorkoutTools_start(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "get_current_workout":
+      return LiveWorkoutTools_getCurrent(userId, user, di);
+
+    case "log_sets":
+      return LiveWorkoutTools_logSets(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "finish_workout":
+      return LiveWorkoutTools_finish(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "discard_workout":
+      return LiveWorkoutTools_discard(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
 
     case "list_friends":
       return ApiV1_listFriends(userId, di);
