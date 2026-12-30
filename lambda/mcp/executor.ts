@@ -10,6 +10,7 @@ import {
   ApiV1_getProgram,
   ApiV1_createProgram,
   ApiV1_updateProgram,
+  ApiV1_editProgram,
   ApiV1_deleteProgram,
   ApiV1_playground,
   ApiV1_programStats,
@@ -135,6 +136,13 @@ const asBool = (raw: unknown): unknown => {
   return raw;
 };
 const asJson = (raw: unknown): unknown => (typeof raw === "string" ? JSON.parse(raw) : raw);
+function editsArg(args: Record<string, unknown>): unknown {
+  try {
+    return asJson(args.edits);
+  } catch (e) {
+    return undefined;
+  }
+}
 const asNumber = (raw: unknown): unknown => {
   if (typeof raw === "number") {
     return raw;
@@ -316,6 +324,16 @@ export async function McpToolExecutor_execute(
         success: true,
         data: { ...updateResult.data, stats: updateStats.success ? updateStats.data : undefined },
       };
+    }
+
+    case "edit_program": {
+      const editResult = await ApiV1_editProgram(userId, user, args.id as string, editsArg(args), deviceId, di);
+      if (!editResult.success) {
+        return editResult;
+      }
+      const { text: editedText, ...edited } = editResult.data;
+      const editStats = ApiV1_programStats(user, editedText);
+      return { success: true, data: { ...edited, stats: editStats.success ? editStats.data : undefined } };
     }
 
     case "delete_program":

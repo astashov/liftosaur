@@ -229,7 +229,8 @@ These are the tools the AI assistant can call on your behalf:
 | `list_programs` | List all your programs (id, name, active status) |
 | `get_program` | Get a program's full Liftoscript source. Use `id=current` for the active one |
 | `create_program` | Create a new program from Liftoscript code |
-| `update_program` | Update an existing program's source code |
+| `edit_program` | Change parts of a program by replacing exact text |
+| `update_program` | Replace an existing program's whole source code |
 | `delete_program` | Delete a program (can't delete the active one) |
 
 ### Workout History
