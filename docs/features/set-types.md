@@ -76,7 +76,7 @@ RIR, Reps in Reserve, is how many more reps you could have done. It is the same 
 
 Set **Me → Effort Scale** to **RIR** to use it. Targets then show as `2 RIR` in place of `@8`. After you complete a set, a row of rings appears under it, from **0** to **5+**. Tap the reps you had left, and the ring moves to the **RIR** column. The more the ring is closed, the closer the set was to failure. If you skip it, nothing is logged. To change or clear a logged value, tap its ring, then tap another value or the same one again.
 
-The rings are there for every set except warmups and timed sets, also when the program has no target. A value you log this way shows in history and counts in the estimated 1RM. It does not change your progressions. To use it in a progression, write `@8+`: the app asks for your **Completed RIR**, and the script reads it as `completedRPE`.
+The rings are there for every set except warmups and timed sets, also when the program has no target. A value you log this way shows in history and does not change your progressions. It counts in the estimated 1RM. A set without a value counts as a set to failure, so your 1RM can go up when you start to log: 8 reps with 2 RIR give about 7% more than 8 reps without a value, and with 5+ about 20% more. To use it in a progression, write `@8+`: the app asks for your **Completed RIR**, and the script reads it as `completedRPE`.
 
 Programs, scripts, the API and the Apple Watch app keep using RPE. In a script, `10 - completedRPE[ns]` is the RIR of the set:
 

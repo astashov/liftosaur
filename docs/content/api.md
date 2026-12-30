@@ -1317,6 +1317,8 @@ Fields inside `completed`: `reps`, `repsLeft` (unilateral exercises), `weight`, 
 
 Omit one and you get `400 missing_set_input` naming everything that's missing. The server won't guess: an AMRAP set defaulted to its target would silently record the minimum, and a weight defaulted to nothing would record 0.
 
+You can send `completed.rpe` for other sets too. It is saved, but scripts see it in `completedRPE` only when the set has `logRpe: true`.
+
 **Timed sets.** A set with `setTimer` is held for time. Run your own clock and report the held seconds as `completed.setTimer` along with the reps - one call, no second request.
 
 On a unilateral exercise the set is held once per side, so it takes two durations: `completed.setTimerLeft` for the left and `completed.setTimer` for the right. Send both or neither - one alone is a `400 missing_set_input`, because guessing the other half would record a hold nobody did. Sending `setTimerLeft` on a bilateral exercise, or either duration on a set with no `setTimer`, is a `400 invalid_set_input`.

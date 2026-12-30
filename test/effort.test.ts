@@ -10,6 +10,7 @@ import {
   Effort_printPreviousSet,
   Effort_promptedRpe,
   Effort_rate,
+  Effort_rirAccessibilityLabel,
   Effort_rirChoices,
   Effort_rirLabel,
   Effort_scale,
@@ -55,6 +56,12 @@ describe("Effort", () => {
     expect(rated.completedRpe).to.equal(8);
     expect(Effort_rate(rated, 9).completedRpe).to.equal(9);
     expect(Effort_rate(rated, 8).completedRpe).to.equal(undefined);
+    expect(Effort_rate(set({ completedRpe: 3 }), 5).completedRpe).to.equal(undefined);
+  });
+
+  it("reads the ring out with the selected state", () => {
+    expect(Effort_rirAccessibilityLabel(9, true)).to.equal("1 rep in reserve, selected");
+    expect(Effort_rirAccessibilityLabel(5, false)).to.equal("5+ reps in reserve");
   });
 
   describe("set to rate", () => {

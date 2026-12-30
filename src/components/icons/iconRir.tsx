@@ -42,6 +42,7 @@ export function IconRir(props: IIconRirProps): JSX.Element {
   const color = zoneColor(zone);
   const center = VIEW_SIZE / 2;
   const isFailure = zone === "failure";
+  const arc = SvgArc_fromTop(center, RING_RADIUS, Effort_closeness(props.rpe));
   const fontSize = size * scale * (label.length > 1 ? WIDE_NUMBER_TO_SIZE : NUMBER_TO_SIZE);
   return (
     <View className="items-center justify-center">
@@ -51,12 +52,7 @@ export function IconRir(props: IIconRirProps): JSX.Element {
         ) : (
           <>
             <Circle cx={center} cy={center} r={RING_RADIUS} stroke={sem.icon.light} strokeWidth={RING_WIDTH} />
-            <Path
-              d={SvgArc_fromTop(center, RING_RADIUS, Effort_closeness(props.rpe))}
-              stroke={color}
-              strokeWidth={RING_WIDTH}
-              strokeLinecap="round"
-            />
+            {arc !== "" && <Path d={arc} stroke={color} strokeWidth={RING_WIDTH} strokeLinecap="round" />}
           </>
         )}
       </IconSvg>

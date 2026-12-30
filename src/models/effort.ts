@@ -42,6 +42,11 @@ export function Effort_rirLabel(rpe: number): string {
   return rir >= FAR_RIR ? `${FAR_RIR}+` : n(rir);
 }
 
+export function Effort_rirAccessibilityLabel(rpe: number, isSelected?: boolean): string {
+  const label = Effort_rirLabel(rpe);
+  return `${label} ${label === "1" ? "rep" : "reps"} in reserve${isSelected ? ", selected" : ""}`;
+}
+
 export function Effort_displaySetRir(set: IDisplaySet, isNext: boolean): string | undefined {
   if (set.rpe == null) {
     return undefined;
@@ -86,5 +91,6 @@ export function Effort_setToRate(sets: ISet[]): ISet | undefined {
 }
 
 export function Effort_rate(set: ISet, rpe: number): ISet {
-  return { ...set, completedRpe: set.completedRpe === rpe ? undefined : rpe };
+  const isSame = set.completedRpe != null && Effort_rirLabel(set.completedRpe) === Effort_rirLabel(rpe);
+  return { ...set, completedRpe: isSame ? undefined : rpe };
 }
