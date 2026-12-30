@@ -1575,11 +1575,24 @@ Deadlift / 1x5 / 200lb`;
       expect(moved.data.error.message).to.include(`startTime ${started.data.data.workout.startTime}`);
     });
 
+    it("refuses an empty workout as the next workout and keeps the programs", async () => {
+      const before = (await req("GET", "/api/v1/programs")).data.data.programs;
+      const empty = await req(
+        "PUT",
+        "/api/v1/workout/next",
+        { programId: "emptyprogram", week: 1, dayInWeek: 1 },
+        clientHeaders
+      );
+      expect(empty.status).to.equal(400);
+      expect((await req("GET", "/api/v1/programs")).data.data.programs).to.deep.equal(before);
+    });
+
     it("changes nothing when the requested next day or program doesn't exist", async () => {
       await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
       const noDay = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 9 }, clientHeaders);
       expect(noDay.status).to.equal(404);
       expect(noDay.data.error.code).to.equal("day_not_found");
+      expect(noDay.data.error.message).to.include("Days in each week, from week 1: 2");
       const noProgram = await req(
         "PUT",
         "/api/v1/workout/next",

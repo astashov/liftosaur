@@ -751,7 +751,12 @@ async function buildNextWorkout(
     }
     dayIndex = Program_getDayNumber(evaluated, input.week, input.dayInWeek);
     if (dayIndex === -1 || dayIndex > Program_numberOfDays(evaluated)) {
-      return err(404, "day_not_found", `Week ${input.week} day ${input.dayInWeek} is not in program '${programId}'`);
+      const daysPerWeek = evaluated.weeks.map((w) => w.days.length).join(", ");
+      return err(
+        404,
+        "day_not_found",
+        `Week ${input.week} day ${input.dayInWeek} is not in program '${programId}'. Days in each week, from week 1: ${daysPerWeek}`
+      );
     }
   }
 
@@ -785,16 +790,24 @@ export async function ApiV1_setNextWorkout(
     );
   }
 
+  if ((parsed.output.programId ?? user.storage.currentProgramId) === emptyProgramId) {
+    return err(400, "invalid_input", "An empty workout has no next day. Set 'programId' to one of your programs");
+  }
+
   const built = await buildNextWorkout(userId, user, di, parsed.output);
   if (!built.success) {
     return built;
   }
   const { progress, evaluated, program, settings } = built.data;
-  const newProgram: IProgram = { ...program, nextDay: progress.day };
 
   const userDao = new UserDao(di);
-  const isAdHoc = newProgram.id === emptyProgramId;
-  user.storage = { ...user.storage, programs: await userDao.getProgramsByUserId(userId) };
+  const programs = await userDao.getProgramsByUserId(userId);
+  const storedProgram = programs.find((p) => p.id === program.id);
+  if (storedProgram == null) {
+    return err(404, "not_found", `Program '${program.id}' not found`);
+  }
+  const newProgram: IProgram = { ...storedProgram, nextDay: progress.day };
+  user.storage = { ...user.storage, programs };
   await userDao.applyStorageUpdate(
     user,
     (old) => ({
@@ -803,7 +816,7 @@ export async function ApiV1_setNextWorkout(
       programs: (old.programs || []).map((p) => (p.id === newProgram.id ? newProgram : p)),
     }),
     identity.deviceId,
-    isAdHoc ? undefined : [userDao.saveProgram(userId, newProgram)]
+    [userDao.saveProgram(userId, newProgram)]
   );
   return ok({ workout: serializeWorkout(progress, evaluated, settings) });
 }

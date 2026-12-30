@@ -1270,7 +1270,8 @@ Moves the next-workout pointer without starting a workout, like **Change Next Wo
 
 Returns the same shape as `GET /api/v1/workout/next`, for the day you picked.
 
-- That week/day isn't in the program → `404 day_not_found`.
+- That week/day isn't in the program → `404 day_not_found`. The message has the number of days in each week.
+- `programId` is `emptyprogram` → `400 invalid_input`. An empty workout has no next day.
 - A workout is in progress → `409 workout_already_active`. Finishing it would move the pointer again, so finish or discard it first. The message has its `startTime`.
 
 ### Start a Workout
