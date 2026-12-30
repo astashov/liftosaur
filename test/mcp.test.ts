@@ -759,6 +759,107 @@ describe("MCP", () => {
       expect(body.result.isError).to.equal(true);
     });
 
+    describe("edit_program", () => {
+      const text = [
+        "# Week 1",
+        "## Day 1",
+        "Squat / 3x5 / 100lb / progress: lp(5lb)",
+        "Bench Press / 3x8 / 80lb",
+        "",
+        "## Day 2",
+        "Bench Press / 3x5 / 90lb",
+      ].join("\n");
+      let id: string;
+
+      async function call(name: string, args: Record<string, unknown>): Promise<any> {
+        const result = parseBody(await handler(buildMcpEvent(toolCall(name, args), authHeaders(token)), ctx)).result;
+        return { isError: result.isError, text: result.content[0].text, data: result.structuredContent };
+      }
+
+      async function savedText(): Promise<string> {
+        return (await call("get_program", { id })).data.text;
+      }
+
+      beforeEach(async () => {
+        id = (await call("create_program", { name: "Test Program", text })).data.id;
+      });
+
+      it("saves the edits and returns the changed lines and stats", async () => {
+        const result = await call("edit_program", {
+          id,
+          edits: [
+            { oldText: "3x8 / 80lb", newText: "4x8 / 85lb" },
+            { oldText: "## Day 2\n", newText: "## Day 2\nDeadlift / 1x5 / 200lb\n" },
+          ],
+        });
+        expect(result.isError).to.be.undefined;
+        expect(result.data).to.include({ id, name: "Test Program" });
+        expect(result.data).to.not.have.property("text");
+        expect(result.data.stats).to.not.be.undefined;
+        expect(result.data.changedLines.split("\n")).to.have.members([
+          "- Bench Press / 3x8 / 80lb",
+          "+ Bench Press / 4x8 / 85lb",
+          "+ Deadlift / 1x5 / 200lb",
+        ]);
+        expect(await savedText()).to.include("Bench Press / 4x8 / 85lb");
+      });
+
+      it("accepts edits as a JSON string and rejects other shapes", async () => {
+        const edits = JSON.stringify([{ oldText: "3x8", newText: "4x8" }]);
+        expect((await call("edit_program", { id, edits })).isError).to.be.undefined;
+        for (const bad of [undefined, "3x8 -> 4x8", [], [{ oldText: "3x8" }]]) {
+          const result = await call("edit_program", { id, edits: bad });
+          expect(result.isError).to.equal(true);
+          expect(result.text).to.include("'edits' must be a non-empty array");
+        }
+      });
+
+      it("saves nothing when one of the edits doesn't match or breaks the program", async () => {
+        const before = await savedText();
+        const good = { oldText: "3x8 / 80lb", newText: "4x8 / 85lb" };
+        const missing = await call("edit_program", { id, edits: [good, { oldText: "Leg Press", newText: "Squat" }] });
+        expect(missing.text).to.include("Nothing was saved. edits[1]: oldText is not in the program");
+        const invalid = await call("edit_program", { id, edits: [good, { oldText: "lp(5lb)", newText: "lp(" }] });
+        expect(invalid.isError).to.equal(true);
+        expect(await savedText()).to.equal(before);
+      });
+
+      it("keeps the progression from a workout finished after the program was read", async () => {
+        const apiKey = await createApiKey();
+        const post = async (path: string, body: unknown): Promise<any> =>
+          parseBody(
+            await handler(
+              buildEvent({
+                method: "POST",
+                path: `/api/v1/workout/${path}`,
+                headers: {
+                  ...authHeaders(apiKey),
+                  "X-Liftosaur-Client": "test-client/1.0.0",
+                  "X-Liftosaur-Device-Id": "test-device",
+                },
+                body: JSON.stringify(body),
+              }),
+              ctx
+            )
+          ).data.workout;
+        const workout = await post("start", { programId: id });
+        const squat = workout.entries[0];
+        const sets = squat.sets.map((set: any) => ({
+          entryId: squat.entryId,
+          setId: set.setId,
+          completed: { reps: 5, weight: "100lb" },
+        }));
+        await post("sets", { sets });
+        await post("finish", { startTime: workout.startTime });
+
+        const result = await call("edit_program", { id, edits: [{ oldText: "3x8 / 80lb", newText: "4x8 / 85lb" }] });
+        expect(result.isError).to.be.undefined;
+        const saved = await savedText();
+        expect(saved).to.include("105lb");
+        expect(saved).to.include("4x8 / 85lb");
+      });
+    });
+
     it("returns error for unknown tool", async () => {
       const result = await handler(buildMcpEvent(toolCall("nonexistent_tool"), authHeaders(token)), ctx);
       expect(result.statusCode).to.equal(200);

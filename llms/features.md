@@ -137,7 +137,7 @@ Everything that touches your account needs [Premium](/features/premium). The ref
 
 Ask for the program you want. The assistant reads the Liftoscript reference, writes the program, tests it with `run_playground`, and saves it to your account with `create_program`. If it skips the reference and the syntax comes out wrong, tell it to call `get_liftoscript_reference` first.
 
-To change a program, describe the change. The assistant reads your current program with `get_program`, edits the Liftoscript, and saves it with `update_program`.
+To change a program, describe the change. The assistant reads your current program with `get_program`. It saves a small change with `edit_program`, which replaces only the lines that change. It saves a rewrite with `update_program`.
 
 To check balance, ask for `get_program_stats`. It returns volume per muscle group and session length.
 

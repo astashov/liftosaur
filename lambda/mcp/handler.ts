@@ -341,7 +341,10 @@ async function handleToolCall(
       errorText += "\n\nErrors:\n" + detailLines.join("\n");
     }
     const hint =
-      toolName === "create_program" || toolName === "update_program" || toolName === "run_playground"
+      toolName === "create_program" ||
+      toolName === "update_program" ||
+      toolName === "edit_program" ||
+      toolName === "run_playground"
         ? "\n\nHint: If you haven't read the Liftoscript reference yet, call get_liftoscript_reference first."
         : toolName === "create_dashboard" || toolName === "update_dashboard" || toolName === "run_dashboard"
           ? "\n\nHint: If you haven't read the Liftograph reference yet, call get_liftograph_reference first."

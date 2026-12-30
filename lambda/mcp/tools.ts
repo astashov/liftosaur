@@ -534,6 +534,47 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
     },
   },
   {
+    name: "edit_program",
+    description:
+      "Change parts of an existing program by replacing exact text, without sending the whole program back. Prefer it over update_program when most of the program stays the same: a weight, a set scheme, one exercise, one day. Use update_program to rewrite the program or rename it.\n\nEdits apply to the program as saved now, so progressions from a workout finished after you read it stay. Edits run in order, and each one sees the result of the ones before it. If one of them can't be applied or the result isn't valid Liftoscript, nothing is saved and the error says why. If you didn't get a reply, call get_program before you send the same edits again.\n\nCall get_program first to copy the exact text, and get_liftoscript_reference if you haven't read it yet. Returns the changed lines and the new stats.",
+    annotations: { title: "Edit program", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: {
+          type: "string",
+          description: 'Program ID, or "current" to edit the active program',
+        },
+        edits: {
+          type: "array",
+          description:
+            'Replacements to make, e.g. [{"oldText": "Bench Press / 3x8 100lb", "newText": "Bench Press / 4x8 100lb"}]',
+          items: {
+            type: "object",
+            properties: {
+              oldText: {
+                type: "string",
+                description:
+                  "Text to replace, copied exactly from get_program, including spaces and line breaks. It must be in the program once, unless replaceAll is true. If it repeats, add the lines around it, such as the day name.",
+              },
+              newText: {
+                type: "string",
+                description:
+                  "Text to put in its place. Empty deletes oldText. To insert, repeat oldText and add to it.",
+              },
+              replaceAll: {
+                type: "boolean",
+                description: "Replace every place where oldText is found, e.g. the same exercise in all weeks",
+              },
+            },
+            required: ["oldText", "newText"],
+          },
+        },
+      },
+      required: ["id", "edits"],
+    },
+  },
+  {
     name: "delete_program",
     description: "Delete a program by ID. Cannot delete the currently active program.",
     annotations: { title: "Delete program", readOnlyHint: false, destructiveHint: true, openWorldHint: false },

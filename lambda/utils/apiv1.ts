@@ -27,6 +27,7 @@ import {
 } from "../../src/types";
 import * as v from "valibot";
 import { UidFactory_generateUid } from "./generator";
+import { ProgramTextEdits_apply, ProgramTextEdits_changedLines, ProgramTextEdits_parse } from "./programTextEdits";
 import {
   Program_evaluate,
   Program_getDayNumber,
@@ -457,6 +458,34 @@ export async function ApiV1_updateProgram(
     text: resultText,
     isCurrent: updatedProgram.id === currentProgramId,
   });
+}
+
+export async function ApiV1_editProgram(
+  userId: string,
+  user: ILimitedUserDao,
+  programId: string,
+  rawEdits: unknown,
+  deviceId: string,
+  di: IDI
+): Promise<IApiResult<{ id: string; name: string; text: string; isCurrent: boolean; changedLines: string }>> {
+  const edits = ProgramTextEdits_parse(rawEdits);
+  if (!edits.success) {
+    return err(400, "invalid_input", edits.error);
+  }
+  const current = await ApiV1_getProgram(userId, user, programId, di);
+  if (!current.success) {
+    return current;
+  }
+  const edited = ProgramTextEdits_apply(current.data.text, edits.data);
+  if (!edited.success) {
+    return err(409, "edit_not_applied", edited.error);
+  }
+  const updated = await ApiV1_updateProgram(userId, user, current.data.id, edited.data, undefined, deviceId, di);
+  if (!updated.success) {
+    return updated;
+  }
+  const changedLines = ProgramTextEdits_changedLines(current.data.text, updated.data.text);
+  return ok({ ...updated.data, changedLines });
 }
 
 export async function ApiV1_deleteProgram(
