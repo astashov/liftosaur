@@ -169,7 +169,7 @@ function isKnownEquipment(settings: ISettings, equipment: string): boolean {
 // real exercise. Built-in ids/equipment and generated custom ids never contain "_", so we can validate by
 // parsing + round-tripping — but we check exact custom-exercise ids FIRST, since legacy/imported custom ids
 // can contain "_" and would otherwise be mis-split by Exercise_fromKey.
-function validateExerciseKey(settings: ISettings, key: string): IApiResult<void> {
+export function ApiV1_validateExerciseKey(settings: ISettings, key: string): IApiResult<void> {
   if (settings.exercises[key] != null) {
     return ok(undefined);
   }
@@ -407,7 +407,7 @@ export async function ApiV1_setExerciseData(
   if (!trimmedKey) {
     return err(400, "invalid_input", "Exercise key is required");
   }
-  const keyResult = validateExerciseKey(settings, trimmedKey);
+  const keyResult = ApiV1_validateExerciseKey(settings, trimmedKey);
   if (!keyResult.success) {
     return keyResult;
   }

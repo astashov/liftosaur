@@ -67,11 +67,14 @@ import {
   ApiV1_updateFriendProgram,
 } from "../utils/apiv1Friends";
 import {
+  LiveWorkoutTools_addExercise,
   LiveWorkoutTools_discard,
   LiveWorkoutTools_finish,
   LiveWorkoutTools_getCurrent,
   LiveWorkoutTools_logSets,
+  LiveWorkoutTools_removeExercise,
   LiveWorkoutTools_start,
+  LiveWorkoutTools_updateExercise,
 } from "./liveWorkoutTools";
 import { IEither } from "../../src/utils/types";
 import { IMuscle, IExerciseKind } from "../../src/types";
@@ -248,6 +251,15 @@ export async function McpToolExecutor_execute(
 
     case "log_sets":
       return LiveWorkoutTools_logSets(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "add_workout_exercise":
+      return LiveWorkoutTools_addExercise(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "update_workout_exercise":
+      return LiveWorkoutTools_updateExercise(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
+
+    case "remove_workout_exercise":
+      return LiveWorkoutTools_removeExercise(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);
 
     case "finish_workout":
       return LiveWorkoutTools_finish(args, userId, user, { deviceId, client: "liftosaur-mcp" }, di);

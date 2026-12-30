@@ -42,7 +42,7 @@ import { WorkoutOutcome_add } from "../../src/models/workoutOutcome";
 import { Reps_addSet } from "../../src/models/set";
 import { Weight_print, Weight_parsePct, Weight_realizeLoad, Weight_loadPlates } from "../../src/models/weight";
 import { IEquipmentLoadInstruction } from "../../src/models/equipmentLoadSolver";
-import { Exercise_get, Exercise_toKey, Exercise_getIsUnilateral } from "../../src/models/exercise";
+import { Exercise_fromKey, Exercise_get, Exercise_toKey, Exercise_getIsUnilateral } from "../../src/models/exercise";
 import { ExerciseImageUtils_url } from "../../src/models/exerciseImage";
 import { RestTimer_forSet } from "../../src/models/restTimer";
 import {
@@ -52,6 +52,8 @@ import {
   PlannerProgramExercise_getStateMetadata,
 } from "../../src/pages/planner/models/plannerProgramExercise";
 import { IApiError } from "./apiv1";
+import { ApiV1_validateExerciseKey } from "./apiv1ExerciseData";
+import { VWorkoutEntryWrite, WorkoutEntryWrites_apply, WorkoutEntryWrites_remove } from "./workoutEntryWrites";
 import { IApiResult, err, ok, VWeightString, MAX_NOTES_LENGTH, issuesToMessage } from "./apiv1Common";
 import { IEither } from "../../src/utils/types";
 import { ObjectUtils_keys } from "../../src/utils/object";
@@ -175,6 +177,8 @@ const VFinishInput = v.object({
 });
 
 const VDiscardInput = v.object({ startTime: v.number() });
+
+const VRemoveEntryInput = v.object({ entryId: v.string() });
 
 type ISetWrite = v.InferOutput<typeof VSetWrite>;
 
@@ -880,6 +884,92 @@ export async function ApiV1_writeSets(
   const next = progress;
   await new UserDao(di).applyStorageUpdate(user, (old) => ({ ...old, progress: [next] }), identity.deviceId);
   return ok({ workout: serializeWorkout(next, ctx.evaluated, ctx.settings) });
+}
+
+// Enough to find the weights last used for an exercise, without reading years of history on every swap.
+const ENTRY_HISTORY_LIMIT = 100;
+
+function parseExerciseId(settings: ISettings, exerciseId: string): IApiResult<IExerciseType> {
+  const valid = ApiV1_validateExerciseKey(settings, exerciseId);
+  if (!valid.success) {
+    return valid;
+  }
+  return ok(settings.exercises[exerciseId] != null ? { id: exerciseId } : Exercise_fromKey(exerciseId));
+}
+
+export async function ApiV1_writeWorkoutEntry(
+  userId: string,
+  user: ILimitedUserDao,
+  input: unknown,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: IWorkoutPayload }>> {
+  const identityResult = requireIdentityHeaders(apiCtx);
+  if (identityResult.error) {
+    return { success: false, error: identityResult.error };
+  }
+  const parsed = v.safeParse(VWorkoutEntryWrite, input ?? {});
+  if (!parsed.success) {
+    return err(400, "invalid_input", issuesToMessage(parsed.issues));
+  }
+  const write = parsed.output;
+  const loaded = await loadWorkoutCtx(userId, user, di);
+  if (!loaded.success) {
+    return loaded;
+  }
+  const { settings, evaluated, progress } = loaded.data;
+
+  let exerciseType: IExerciseType | undefined;
+  if (write.exerciseId != null) {
+    const parsedExercise = parseExerciseId(settings, write.exerciseId);
+    if (!parsedExercise.success) {
+      return parsedExercise;
+    }
+    exerciseType = parsedExercise.data;
+  }
+
+  const userDao = new UserDao(di);
+  const history = exerciseType != null ? await userDao.getHistoryByUserId(userId, { limit: ENTRY_HISTORY_LIMIT }) : [];
+  const result = WorkoutEntryWrites_apply(progress, write, exerciseType, { settings, evaluated, history });
+  if (!result.success) {
+    return result;
+  }
+  const next = result.data;
+  await userDao.applyStorageUpdate(user, (old) => ({ ...old, progress: [next] }), identityResult.identity.deviceId);
+  return ok({ workout: serializeWorkout(next, evaluated, settings) });
+}
+
+export async function ApiV1_removeWorkoutEntry(
+  userId: string,
+  user: ILimitedUserDao,
+  input: unknown,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: IWorkoutPayload }>> {
+  const identityResult = requireIdentityHeaders(apiCtx);
+  if (identityResult.error) {
+    return { success: false, error: identityResult.error };
+  }
+  const parsed = v.safeParse(VRemoveEntryInput, input ?? {});
+  if (!parsed.success) {
+    return err(400, "invalid_input", issuesToMessage(parsed.issues));
+  }
+  const loaded = await loadWorkoutCtx(userId, user, di);
+  if (!loaded.success) {
+    return loaded;
+  }
+  const { settings, evaluated, progress } = loaded.data;
+  const result = WorkoutEntryWrites_remove(progress, parsed.output.entryId, settings);
+  if (!result.success) {
+    return result;
+  }
+  const next = result.data;
+  await new UserDao(di).applyStorageUpdate(
+    user,
+    (old) => ({ ...old, progress: [next] }),
+    identityResult.identity.deviceId
+  );
+  return ok({ workout: serializeWorkout(next, evaluated, settings) });
 }
 
 function summarize(

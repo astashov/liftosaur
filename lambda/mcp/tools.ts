@@ -480,6 +480,91 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
     },
   },
   {
+    name: "add_workout_exercise",
+    description:
+      "Add an exercise to the workout in progress, for today only. The program doesn't change: to change it for good, use update_program. Returns the whole workout.",
+    annotations: {
+      title: "Add exercise to workout",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        exercise: {
+          type: "string",
+          description:
+            'Exercise and equipment as list_exercises shows them, e.g. "Bench Press, Dumbbell", or the name of a custom exercise',
+        },
+        entryId: {
+          type: "string",
+          description:
+            "Make up eight lowercase letters, new ones for every exercise you add. If you got no reply, send the same ones again: the exercise is added only once.",
+        },
+        sets: {
+          type: "array",
+          description:
+            'Target sets, e.g. [{"reps": 10, "weight": "40lb"}, {"reps": 10}]. What you leave out is copied from the set before it, and for the first set from the last time the user did this exercise. Default: one set like last time.',
+          items: {
+            type: "object",
+            properties: {
+              reps: { type: "number", description: "Target reps" },
+              weight: { type: "string", description: 'Target weight with its unit, e.g. "40lb"' },
+            },
+          },
+        },
+        position: { type: "number", description: "Place in the workout, starting at 1. Default: at the end." },
+      },
+      required: ["exercise", "entryId"],
+    },
+  },
+  {
+    name: "update_workout_exercise",
+    description:
+      "Swap an exercise of the workout in progress for another one, or move it to another place, for today only. Use it when a machine is taken or an exercise hurts. The program doesn't change.\n\nA swap keeps the sets and reps and finds a weight for the new exercise from its last workout or its 1RM. Check that weight with the user. The old exercise doesn't progress from this workout, unless the user has turned that on in the app.\n\nAn exercise with completed sets can't be swapped, because those sets would be logged under the wrong name. Add the new exercise with add_workout_exercise and leave the rest of the old one undone. Returns the whole workout.",
+    annotations: {
+      title: "Swap or move workout exercise",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        entryId: { type: "string", description: "The exercise's entryId from get_current_workout" },
+        exercise: {
+          type: "string",
+          description:
+            'The new exercise, as list_exercises shows it, e.g. "Bench Press, Dumbbell", or the name of a custom exercise',
+        },
+        position: { type: "number", description: "New place in the workout, starting at 1" },
+      },
+      required: ["entryId"],
+    },
+  },
+  {
+    name: "remove_workout_exercise",
+    description:
+      "Remove an exercise from the workout in progress, for today only. The program doesn't change, and the exercise doesn't progress from this workout. An exercise with completed sets can't be removed. Returns the rest of the workout.",
+    annotations: {
+      title: "Remove exercise from workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        entryId: { type: "string", description: "The exercise's entryId from get_current_workout" },
+      },
+      required: ["entryId"],
+    },
+  },
+  {
     name: "finish_workout",
     description:
       "Finish the workout in progress: save it to history, run the progressions, and move the program to its next day. It can't be undone, so call it only when the user says they are done. Sets that aren't logged are saved as not done, and that can make a progression fail: if sets are left, tell the user first. If nothing was done, use discard_workout.\n\nReturns the saved record's id and the next day. Calling it again with the same startTime returns the same result.",

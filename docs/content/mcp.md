@@ -252,6 +252,9 @@ A workout that runs through these tools is the same one you see on your phone. F
 | `start_workout` | Start the next day of your program, or any other week and day |
 | `get_current_workout` | Read the workout in progress, with the sets logged so far |
 | `log_sets` | Complete sets, change logged reps, weight, RPE or RIR, undo a set, or add an extra one |
+| `add_workout_exercise` | Add an exercise to today's workout only |
+| `update_workout_exercise` | Swap an exercise for another one, or move it, in today's workout only |
+| `remove_workout_exercise` | Remove an exercise from today's workout only |
 | `finish_workout` | Save the workout, run the progressions and move to the next day |
 | `discard_workout` | Throw the workout away without saving it |
 

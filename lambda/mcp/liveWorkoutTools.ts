@@ -1,14 +1,16 @@
 import * as v from "valibot";
 import { ILimitedUserDao } from "../dao/userDao";
-import { Exercise_getIsUnilateral } from "../../src/models/exercise";
+import { Exercise_getIsUnilateral, Exercise_resolveNameAndEquipment, Exercise_toKey } from "../../src/models/exercise";
 import { IHistoryRecord, IIntervals, ISettings } from "../../src/types";
 import { IDI } from "../utils/di";
 import {
   ApiV1_discardWorkout,
   ApiV1_finishWorkout,
   ApiV1_getCurrentWorkout,
+  ApiV1_removeWorkoutEntry,
   ApiV1_startWorkout,
   ApiV1_writeSets,
+  ApiV1_writeWorkoutEntry,
   IApiWorkoutContext,
   IWorkoutEntry,
   IWorkoutPayload,
@@ -62,6 +64,11 @@ const VSets = v.pipe(
 
 type ISetWrites = v.InferOutput<typeof VSets>;
 
+const VNewSets = v.array(
+  v.pipe(v.strictObject({ reps: v.nullish(VCount), weight: v.nullish(v.string()) }), v.transform(withoutNulls))
+);
+
+const NEW_SETS_EXAMPLE = '[{"reps": 10, "weight": "40lb"}, {"reps": 10}]';
 const SETS_EXAMPLE = '[{"setId": "qwertz", "completed": {"reps": 8, "weight": "135lb", "rir": 2}}]';
 
 interface ILiveSet extends Omit<IFilled<IWorkoutSet>, "completed"> {
@@ -133,6 +140,10 @@ export function LiveWorkoutTools_toLiveWorkout(workout: IWorkoutPayload, setIds?
   };
 }
 
+function liveResult(result: IApiResult<{ workout: IWorkoutPayload }>): IApiResult<{ workout: ILiveWorkout }> {
+  return result.success ? ok({ workout: LiveWorkoutTools_toLiveWorkout(result.data.workout) }) : result;
+}
+
 function pastTimeArg(args: Record<string, unknown>, name: string): IApiResult<number | undefined> {
   if (args[name] == null || args[name] === "") {
     return ok(undefined);
@@ -172,19 +183,41 @@ function startTimeIdArg(args: Record<string, unknown>): IApiResult<number> {
       );
 }
 
-function setsArg(raw: unknown): IApiResult<ISetWrites> {
+function setsArg<T>(
+  raw: unknown,
+  schema: v.BaseSchema<unknown, T, v.BaseIssue<unknown>>,
+  example: string
+): IApiResult<T> {
   let value = raw;
   if (typeof raw === "string") {
     try {
       value = JSON.parse(raw);
     } catch {
-      return err(400, "invalid_input", `'sets' must be a JSON array like ${SETS_EXAMPLE}`);
+      return err(400, "invalid_input", `'sets' must be a JSON array like ${example}`);
     }
   }
-  const parsed = v.safeParse(VSets, value);
+  const parsed = v.safeParse(schema, value);
   return parsed.success
     ? ok(parsed.output)
-    : err(400, "invalid_input", `Invalid 'sets'. ${issuesToMessage(parsed.issues)}. Expected ${SETS_EXAMPLE}`);
+    : err(400, "invalid_input", `Invalid 'sets'. ${issuesToMessage(parsed.issues)}. Expected ${example}`);
+}
+
+function exerciseIdArg(args: Record<string, unknown>, settings: ISettings): string | undefined {
+  if (typeof args.exercise !== "string" || args.exercise === "") {
+    return undefined;
+  }
+  const resolved = Exercise_resolveNameAndEquipment(args.exercise, settings.exercises);
+  return resolved != null ? Exercise_toKey(resolved.exercise) : args.exercise;
+}
+
+function indexArg(args: Record<string, unknown>): IApiResult<number | undefined> {
+  const position = numberArg(args, "position");
+  if (!position.success || position.data == null) {
+    return position;
+  }
+  return position.data >= 1
+    ? ok(position.data - 1)
+    : err(400, "invalid_input", "'position' starts at 1 for the first exercise");
 }
 
 export async function LiveWorkoutTools_start(
@@ -262,7 +295,7 @@ export async function LiveWorkoutTools_logSets(
   apiCtx: IApiWorkoutContext,
   di: IDI
 ): Promise<IApiResult<{ workout: ILiveWorkout }>> {
-  const sets = setsArg(args.sets);
+  const sets = setsArg(args.sets, VSets, SETS_EXAMPLE);
   if (!sets.success) {
     return sets;
   }
@@ -281,6 +314,58 @@ export async function LiveWorkoutTools_logSets(
   }
   const setIds = sets.data.map((set) => set.setId);
   return ok({ workout: LiveWorkoutTools_toLiveWorkout(result.data.workout, setIds) });
+}
+
+export async function LiveWorkoutTools_addExercise(
+  args: Record<string, unknown>,
+  userId: string,
+  user: ILimitedUserDao,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: ILiveWorkout }>> {
+  const exerciseId = exerciseIdArg(args, user.storage.settings);
+  if (exerciseId == null) {
+    return err(400, "invalid_input", "'exercise' is required. Use a name from list_exercises or list_custom_exercises");
+  }
+  const index = indexArg(args);
+  if (!index.success) {
+    return index;
+  }
+  const sets = args.sets != null ? setsArg(args.sets, VNewSets, NEW_SETS_EXAMPLE) : ok(undefined);
+  if (!sets.success) {
+    return sets;
+  }
+  const write = { entryId: args.entryId, append: true, exerciseId, sets: sets.data, index: index.data };
+  return liveResult(await ApiV1_writeWorkoutEntry(userId, user, write, apiCtx, di));
+}
+
+export async function LiveWorkoutTools_updateExercise(
+  args: Record<string, unknown>,
+  userId: string,
+  user: ILimitedUserDao,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: ILiveWorkout }>> {
+  const index = indexArg(args);
+  if (!index.success) {
+    return index;
+  }
+  const exerciseId = exerciseIdArg(args, user.storage.settings);
+  if (exerciseId == null && index.data == null) {
+    return err(400, "invalid_input", "Send 'exercise' to swap the exercise, or 'position' to move it");
+  }
+  const write = { entryId: args.entryId, exerciseId, index: index.data };
+  return liveResult(await ApiV1_writeWorkoutEntry(userId, user, write, apiCtx, di));
+}
+
+export async function LiveWorkoutTools_removeExercise(
+  args: Record<string, unknown>,
+  userId: string,
+  user: ILimitedUserDao,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: ILiveWorkout }>> {
+  return liveResult(await ApiV1_removeWorkoutEntry(userId, user, { entryId: args.entryId }, apiCtx, di));
 }
 
 // The first interval starts when the first set is logged, so a workout that is logged afterwards has only intervals

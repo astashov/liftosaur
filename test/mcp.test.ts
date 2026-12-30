@@ -1068,6 +1068,93 @@ Bent Over Row / 3x5 90lb`;
       );
     });
 
+    const namesOf = (workout: any): string[] => workout.entries.map((e: any) => e.name);
+
+    it("swaps an exercise for today and leaves the program alone", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId, sets } = workout.entries[0];
+      const swap = { entryId, exercise: "Bench Press, Dumbbell" };
+      const { workout: swapped } = await call("update_workout_exercise", swap);
+      expect(swapped.entries[0]).to.include({ entryId, exerciseId: "benchPress_dumbbell", equipment: "dumbbell" });
+      expect(swapped.entries[0].sets.map((s: any) => s.reps)).to.deep.equal([5, 5]);
+      expect((await call("update_workout_exercise", swap)).workout).to.deep.equal(swapped);
+
+      await call("log_sets", { sets: [{ setId: sets[0].setId, completed: { weight: "40lb" } }] });
+      await call("finish_workout", { startTime: workout.startTime });
+      const program = await call("get_program", { id: programId });
+      expect(program.text).to.include("Bench Press / 1x5, 1x5+ @8+ / 100lb");
+      const [record] = (await call("get_history")).records;
+      expect(record.text).to.include("Bench Press, Dumbbell / 1x5 40lb");
+    });
+
+    it("refuses to swap or remove an exercise with completed sets", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId, sets } = workout.entries[0];
+      const { setId } = sets[0];
+      await call("log_sets", { sets: [{ setId, completed: {} }] });
+      const swap = { entryId, exercise: "Push Up" };
+      expect(await errorOf("update_workout_exercise", swap)).to.include("Bench Press has 1 completed set, and a swap");
+      expect(await errorOf("remove_workout_exercise", { entryId })).to.include("would delete them");
+      expect((await call("update_workout_exercise", { entryId, position: 2 })).workout.completedSets).to.equal(1);
+
+      await call("log_sets", { sets: [{ setId, completed: null }] });
+      const { workout: removed } = await call("remove_workout_exercise", { entryId });
+      expect(namesOf(removed)).to.deep.equal(["Lateral Raise"]);
+      expect(await errorOf("remove_workout_exercise", { entryId })).to.include("No entry");
+    });
+
+    it("adds an exercise once, with the sets it was given", async () => {
+      await call("start_workout", { programId });
+      const add = {
+        exercise: "Bicep Curl, Dumbbell",
+        entryId: "qwertyui",
+        sets: [{ reps: 10, weight: "25lb" }, { reps: "8" }],
+        position: 1,
+      };
+      const { workout: added } = await call("add_workout_exercise", add);
+      expect(namesOf(added)).to.deep.equal(["Bicep Curl", "Bench Press", "Lateral Raise"]);
+      expect(added.entries[0].sets.map((s: any) => [s.reps, s.weight])).to.deep.equal([
+        [10, "25lb"],
+        [8, "25lb"],
+      ]);
+      expect((await call("add_workout_exercise", add)).workout).to.deep.equal(added);
+
+      const { workout: moved } = await call("update_workout_exercise", { entryId: "qwertyui", position: 3 });
+      expect(namesOf(moved)).to.deep.equal(["Bench Press", "Lateral Raise", "Bicep Curl"]);
+    });
+
+    it("starts an added exercise from the sets of last time", async () => {
+      const { workout: first } = await call("start_workout", { programId });
+      const sets = [{ reps: 10, weight: "25lb" }];
+      const { workout } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "abcdefgh", sets });
+      const { setId } = workout.entries[2].sets[0];
+      await call("log_sets", { sets: [{ setId, completed: { weight: "30lb" } }] });
+      await call("finish_workout", { startTime: first.startTime });
+
+      await call("start_workout", { programId });
+      const { workout: second } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "hgfedcba" });
+      const { setId: _setId, ...set } = second.entries[1].sets[0];
+      expect(set).to.include({ reps: 10, weight: "25lb" });
+      expect(set).to.not.have.property("completed");
+    });
+
+    it("explains a wrong exercise, id or position", async () => {
+      expect(await errorOf("add_workout_exercise", { exercise: "Squat", entryId: "qwertyui" })).to.include(
+        "no workout"
+      );
+      const { workout } = await call("start_workout", { programId });
+      const { entryId } = workout.entries[0];
+      const errorFor = (args: Record<string, unknown>): Promise<string> => errorOf("add_workout_exercise", args);
+      expect(await errorFor({ entryId: "qwertyui" })).to.include("list_exercises");
+      expect(await errorFor({ exercise: "Moon Press", entryId: "qwertyui" })).to.include("Moon Press");
+      expect(await errorFor({ exercise: "Squat" })).to.include("entryId");
+      expect(await errorFor({ exercise: "Squat", entryId: "new-one" })).to.include("8 lowercase letters");
+      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 0 })).to.include("starts at 1");
+      expect(await errorOf("update_workout_exercise", { entryId })).to.include("'exercise'");
+      expect(await errorOf("update_workout_exercise", { entryId: "zzz", position: 1 })).to.include("No entry");
+      expect(namesOf((await call("get_current_workout")).workout)).to.deep.equal(["Bench Press", "Lateral Raise"]);
+    });
+
     it("discards only the workout it was asked to discard", async () => {
       const { workout } = await call("start_workout", { programId });
       expect(await errorOf("discard_workout")).to.include("startTime");

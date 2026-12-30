@@ -2019,6 +2019,23 @@ export function Progress_doesUse1RM(entry: IHistoryEntry): boolean {
   return entry.sets.some((set) => (set.originalWeight == null ? set.rpe != null : Weight_isPct(set.originalWeight)));
 }
 
+export function Progress_swapEntryExercise(
+  entry: IHistoryEntry,
+  exerciseType: IExerciseType,
+  settings: ISettings,
+  evaluatedProgram: IEvaluatedProgram | undefined,
+  prevEntry: IHistoryEntry | undefined,
+  shouldKeepProgramExerciseId: boolean
+): IHistoryEntry {
+  const programWarmups = Progress_programWarmupsForExerciseType(evaluatedProgram, exerciseType, settings);
+  return {
+    ...Progress_updateSetWeights(entry, exerciseType, settings, prevEntry, programWarmups),
+    exercise: exerciseType,
+    ...(shouldKeepProgramExerciseId ? {} : { programExerciseId: undefined }),
+    changed: true,
+  };
+}
+
 export function Progress_changeExercise(
   dispatch: IDispatch,
   settings: ISettings,
@@ -2033,22 +2050,22 @@ export function Progress_changeExercise(
   // the real id when a past workout is being edited — which is exactly what has to be excluded from
   // the history lookup, so no caller has to remember to pass it.
   const prevEntry = History_findLastEntryForExerciseType(history, exerciseType, progressId);
-  const programWarmups = Progress_programWarmupsForExerciseType(evaluatedProgram, exerciseType, settings);
   updateState(
     dispatch,
     [
       Progress_lbProgress(progressId)
         .p("entries")
         .i(entryIndex)
-        .recordModify((entry) => {
-          entry = Progress_updateSetWeights(entry, exerciseType, settings, prevEntry, programWarmups);
-          return {
-            ...entry,
-            exercise: exerciseType,
-            ...(shouldKeepProgramExerciseId ? {} : { programExerciseId: undefined }),
-            changed: true,
-          };
-        }),
+        .recordModify((entry) =>
+          Progress_swapEntryExercise(
+            entry,
+            exerciseType,
+            settings,
+            evaluatedProgram,
+            prevEntry,
+            shouldKeepProgramExerciseId
+          )
+        ),
     ],
     "Change exercise"
   );

@@ -1149,7 +1149,7 @@ POST /api/v1/workout/finish    # save it, run progressions, advance the day
 
 ### Headers for writes
 
-Every write (`start`, `set`, `sets`, `finish`, `DELETE current`) needs **both** of these headers. A write missing either gets a `400` naming what's absent. Reads don't need them.
+Every write (`start`, `set`, `sets`, `entry`, `finish`, `DELETE current`) needs **both** of these headers. A write missing either gets a `400` naming what's absent. Reads don't need them.
 
 ```
 X-Liftosaur-Device-Id: <stable id, generated once at install>
@@ -1357,7 +1357,45 @@ Same endpoint with `"append": true`. **You generate the id** - six lowercase let
 }
 ```
 
-The new set copies the last set of that exercise. Repeating the call with the same id does nothing, so a lost reply is safe to retry. Removing sets, reordering, and adding or removing exercises stay in the app.
+The new set copies the last set of that exercise. Repeating the call with the same id does nothing, so a lost reply is safe to retry. Removing sets stays in the app.
+
+### Change an Exercise
+
+```
+POST /api/v1/workout/entry
+Content-Type: application/json
+
+{ "entryId": "squat_barbell", "exerciseId": "legPress_leverageMachine" }
+```
+
+Changes the live workout only. The program stays as it is. The response is the whole updated workout.
+
+- **Swap** - send the new `exerciseId`. The sets and reps stay. The weights come from the last time the lifter did the new exercise, or from its 1RM. The program exercise doesn't progress from this workout, unless the lifter turned on **Keep existing program exercise logic when pick adhoc exercise** in the app.
+- **Move** - send `index`, starting at 0.
+- **Add** - send `"append": true` with a new `entryId` that you generate, eight lowercase letters. Repeating the call adds nothing.
+
+```json
+{
+  "entryId": "qwertyui",
+  "append": true,
+  "exerciseId": "bicepCurl_dumbbell",
+  "sets": [{ "reps": 10, "weight": "25lb" }, { "reps": 10 }],
+  "index": 1
+}
+```
+
+`sets` and `index` are optional. A value you leave out of a set comes from the set before it, or from the last time the lifter did the exercise. Without `sets` you get one set, and without `index` the exercise goes to the end.
+
+To remove an exercise:
+
+```
+DELETE /api/v1/workout/entry
+Content-Type: application/json
+
+{ "entryId": "qwertyui" }
+```
+
+An exercise with completed sets can't be swapped or removed: `409 entry_has_completed_sets`. A swap would put those sets under the wrong exercise. Add the new exercise and leave the old one, or un-complete the sets first.
 
 ### Log Several Sets at Once
 
@@ -1454,6 +1492,8 @@ Every write is safe to send again if you didn't get a reply. There's no idempote
 |---|---|
 | `set`, `sets` | Same values applied again - identical result |
 | `set` with `append` | The id already exists - nothing happens |
+| `POST entry` | Same exercise, same place - identical result |
+| `DELETE entry` | `404 entry_not_found`, and the exercise is already gone |
 | `start` | Returns the workout you asked for |
 | `finish` | Returns the original summary - no second record, no double-advance |
 | `DELETE current` | `404`, and the workout is already gone |
@@ -1469,7 +1509,8 @@ Every write is safe to send again if you didn't get a reply. There's no idempote
 | 404 | `set_not_found` | That `setId` isn't in the workout - refetch |
 | 404 | `entry_not_found` | That `entryId` isn't in the workout |
 | 404 | `day_not_found` | That week/day isn't in the program |
-| 409 | `ambiguous_entry` | That `entryId` matches more than one exercise; can't append |
+| 409 | `ambiguous_entry` | That `entryId` matches more than one exercise; can't append to it, or change it |
+| 409 | `entry_has_completed_sets` | You can't swap or remove an exercise with completed sets |
 | 409 | `workout_already_active` | A different workout is already in progress |
 | 409 | `workout_start_time_taken` | That `startTime` belongs to a past workout |
 | 409 | `workout_mismatch` | The live workout isn't the one you asked to discard |

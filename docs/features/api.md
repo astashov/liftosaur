@@ -67,6 +67,7 @@ The endpoints under `/api/v1/workout/*` run the program engine on the server. Yo
 - `POST /api/v1/workout/start` starts it.
 - `POST /api/v1/workout/set` logs one set by `setId`. `POST /api/v1/workout/sets` logs several in one call.
 - `POST /api/v1/workout/finish` saves it, runs progressions and advances the next-workout pointer.
+- `POST /api/v1/workout/entry` swaps, moves or adds an exercise in the live workout. `DELETE /api/v1/workout/entry` removes one.
 - `GET /api/v1/workout/current` returns the live workout, so your app can pick up sets logged on the phone.
 - `DELETE /api/v1/workout/current` discards the live workout.
 
