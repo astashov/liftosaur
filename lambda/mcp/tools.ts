@@ -405,7 +405,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
         startTime: {
           type: "string",
           description:
-            'When the workout began, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T18:30:00-05:00". Default: now. It can\'t be changed later.',
+            'When the workout began, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T18:30:00-05:00". Default: now. It can\'t be changed later. If you send it, also send endTime to finish_workout.',
         },
       },
     },
@@ -413,7 +413,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
   {
     name: "get_current_workout",
     description:
-      "Read the workout in progress: its startTime, how many work sets are completed, and every exercise with its sets. Returns workout: null when there is none. The user can log sets on the phone at the same time, so read it again before you answer a question about it. A workout on a phone that is offline is not visible here.\n\nA set without `completed` is not done yet. Fields that are empty or false are left out. On a set, isAmrap, logRpe and askWeight mean that log_sets must send the reps, the RPE or the weight. `timer` is the rest in seconds. `plates` counts the plates on both sides together. `loading` is there only when the weight and the plates don't say how to load it.",
+      "Read the workout in progress: its startTime, how many work sets are completed, and every exercise with its sets. Returns workout: null when there is none. The user can log sets on the phone at the same time, so read it again before you answer a question about it. A workout on a phone that is offline is not visible here.\n\nA set without `completed` is not done yet. Fields that are empty or false are left out. On a set, isAmrap, logRpe and askWeight mean that log_sets must send the reps, the RPE or the weight. A set without `reps` or `weight` needs that value too. isUnilateral means the set is done once per side, and log_sets takes both reps and repsLeft. `timer` is the rest in seconds. `plates` counts the plates on both sides together. `loading` is there only when the weight and the plates don't say how to load it.",
     annotations: { title: "Get current workout", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: { type: "object", properties: {} },
   },
@@ -441,7 +441,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
               setId: {
                 type: "string",
                 description:
-                  "The set's id from start_workout or get_current_workout. For an extra set, make up six lowercase letters and also send append: true and entryId.",
+                  "The set's id from start_workout or get_current_workout. For an extra set, make up six lowercase letters and also send append: true and entryId. Use new letters for every extra set: the same ones change the set you added before.",
               },
               entryId: { type: "string", description: "The exercise's entryId. Required with append: true." },
               append: { type: "boolean", description: "true adds an extra set at the end of that exercise" },

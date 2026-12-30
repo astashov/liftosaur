@@ -1,5 +1,7 @@
 import * as v from "valibot";
 import { ILimitedUserDao } from "../dao/userDao";
+import { Exercise_getIsUnilateral } from "../../src/models/exercise";
+import { IHistoryRecord, IIntervals, ISettings } from "../../src/types";
 import { IDI } from "../utils/di";
 import {
   ApiV1_discardWorkout,
@@ -14,11 +16,17 @@ import {
 } from "../utils/apiv1Workout";
 import { IApiResult, err, issuesToMessage, ok, parseTimestamp } from "../utils/apiv1Common";
 
+type IFilled<T> = { [K in keyof T]?: NonNullable<T[K]> };
+
 const YEAR_MS = 366 * 24 * 60 * 60 * 1000;
 const MAX_RPE = 10;
+const TIME_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i;
+const START_ARGS = ["programId", "week", "dayInWeek", "startTime"];
 
 // Assistants often send numbers as strings.
 const VNumber = v.union([v.number(), v.pipe(v.string(), v.trim(), v.decimal(), v.transform(Number))]);
+const VCount = v.pipe(VNumber, v.integer(), v.minValue(0));
+const VSeconds = v.pipe(VNumber, v.minValue(0));
 const VEffort = v.pipe(
   VNumber,
   v.check((value) => value >= 0 && value <= MAX_RPE && value % 0.5 === 0, "Expected 0 to 10 in steps of 0.5")
@@ -27,17 +35,17 @@ const VEffort = v.pipe(
 // Strict, because a dropped key loses data without an error: { "weigth": "100lb" } would log the target weight.
 const VCompleted = v.pipe(
   v.strictObject({
-    reps: v.optional(VNumber),
-    repsLeft: v.optional(VNumber),
-    weight: v.optional(v.string()),
-    rpe: v.optional(VEffort),
-    rir: v.optional(VEffort),
-    setTimer: v.optional(VNumber),
-    setTimerLeft: v.optional(VNumber),
-    userVars: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
+    reps: v.nullish(VCount),
+    repsLeft: v.nullish(VCount),
+    weight: v.nullish(v.string()),
+    rpe: v.nullish(VEffort),
+    rir: v.nullish(VEffort),
+    setTimer: v.nullish(VSeconds),
+    setTimerLeft: v.nullish(VSeconds),
+    userVars: v.nullish(v.record(v.string(), v.union([v.number(), v.string()]))),
   }),
   v.check(({ rpe, rir }) => rpe == null || rir == null, "Send rpe or rir, not both"),
-  v.transform(({ rir, ...rest }) => (rir == null ? rest : { ...rest, rpe: MAX_RPE - rir }))
+  v.transform(({ rir, ...rest }) => withoutNulls(rir == null ? rest : { ...rest, rpe: MAX_RPE - rir }))
 );
 
 const VSets = v.pipe(
@@ -52,9 +60,9 @@ const VSets = v.pipe(
   v.minLength(1)
 );
 
-const SETS_EXAMPLE = '[{"setId": "qwertz", "completed": {"reps": 8, "weight": "135lb", "rir": 2}}]';
+type ISetWrites = v.InferOutput<typeof VSets>;
 
-type IFilled<T> = { [K in keyof T]?: NonNullable<T[K]> };
+const SETS_EXAMPLE = '[{"setId": "qwertz", "completed": {"reps": 8, "weight": "135lb", "rir": 2}}]';
 
 interface ILiveSet extends Omit<IFilled<IWorkoutSet>, "completed"> {
   completed?: IFilled<IWorkoutSet["completed"] & {}>;
@@ -69,6 +77,10 @@ interface ILiveWorkout extends Omit<IWorkoutPayload, "entries"> {
   completedSets: number;
   totalSets: number;
   entries: ILiveEntry[];
+}
+
+function withoutNulls<T extends object>(value: T): IFilled<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, x]) => x != null)) as IFilled<T>;
 }
 
 function withoutBlanks<T extends object>(value: T): IFilled<T> {
@@ -126,8 +138,13 @@ function pastTimeArg(args: Record<string, unknown>, name: string): IApiResult<nu
     return ok(undefined);
   }
   const time = parseTimestamp(args[name]);
-  if (time == null) {
-    return err(400, "invalid_input", `Invalid '${name}'. Use an ISO 8601 date like "2026-03-01T18:30:00Z"`);
+  const isLocalTime = typeof args[name] === "string" && args[name].includes("T") && !TIME_OFFSET.test(args[name]);
+  if (time == null || isLocalTime) {
+    return err(
+      400,
+      "invalid_input",
+      `Invalid '${name}'. Use an ISO 8601 date with the user's time offset, like "2026-03-01T18:30:00-08:00"`
+    );
   }
   const now = Date.now();
   if (time > now || time < now - YEAR_MS) {
@@ -155,7 +172,7 @@ function startTimeIdArg(args: Record<string, unknown>): IApiResult<number> {
       );
 }
 
-function setsArg(raw: unknown): IApiResult<v.InferOutput<typeof VSets>> {
+function setsArg(raw: unknown): IApiResult<ISetWrites> {
   let value = raw;
   if (typeof raw === "string") {
     try {
@@ -177,6 +194,10 @@ export async function LiveWorkoutTools_start(
   apiCtx: IApiWorkoutContext,
   di: IDI
 ): Promise<IApiResult<{ resumed: boolean; workout: ILiveWorkout }>> {
+  const unknownArg = Object.keys(args).find((name) => !START_ARGS.includes(name));
+  if (unknownArg != null) {
+    return err(400, "invalid_input", `Unknown argument '${unknownArg}'. Expected ${START_ARGS.join(", ")}`);
+  }
   const week = numberArg(args, "week");
   const dayInWeek = numberArg(args, "dayInWeek");
   const startTime = pastTimeArg(args, "startTime");
@@ -222,6 +243,18 @@ export async function LiveWorkoutTools_getCurrent(
   return ok({ workout: workout != null ? LiveWorkoutTools_toLiveWorkout(workout) : null });
 }
 
+function setWithMissingSide(progress: IHistoryRecord, settings: ISettings, writes: ISetWrites): string | undefined {
+  const isUnilateral = (write: ISetWrites[number]): boolean => {
+    const entry = progress.entries.find(
+      (e) => e.id === write.entryId || [...e.warmupSets, ...e.sets].some((set) => set.id === write.setId)
+    );
+    return entry != null && Exercise_getIsUnilateral(entry.exercise, settings);
+  };
+  return writes.find(
+    (write) => (write.completed?.reps == null) !== (write.completed?.repsLeft == null) && isUnilateral(write)
+  )?.setId;
+}
+
 export async function LiveWorkoutTools_logSets(
   args: Record<string, unknown>,
   userId: string,
@@ -233,12 +266,31 @@ export async function LiveWorkoutTools_logSets(
   if (!sets.success) {
     return sets;
   }
+  const live = user.storage.progress?.[0];
+  const oneSided = live != null ? setWithMissingSide(live, user.storage.settings, sets.data) : undefined;
+  if (oneSided != null) {
+    return err(
+      400,
+      "missing_set_input",
+      `Set '${oneSided}' is done once per side. Send both completed.reps (right) and completed.repsLeft (left)`
+    );
+  }
   const result = await ApiV1_writeSets(userId, user, { sets: sets.data }, apiCtx, di);
   if (!result.success) {
     return result;
   }
   const setIds = sets.data.map((set) => set.setId);
   return ok({ workout: LiveWorkoutTools_toLiveWorkout(result.data.workout, setIds) });
+}
+
+// The first interval starts when the first set is logged, so a workout that is logged afterwards has only intervals
+// from after its end.
+function intervalsUntil(live: IHistoryRecord, endTime: number): IIntervals {
+  const closed = (live.intervals ?? [])
+    .filter(([start]) => start < endTime)
+    .map<[number, number]>(([start, end]) => [start, Math.min(end ?? endTime, endTime)]);
+  const firstEnd = closed[0]?.[1] ?? endTime;
+  return [[live.startTime, firstEnd], ...closed.slice(1)];
 }
 
 export async function LiveWorkoutTools_finish(
@@ -259,7 +311,20 @@ export async function LiveWorkoutTools_finish(
   if (endTime.data != null && endTime.data < startTime.data) {
     return err(400, "invalid_input", "'endTime' is before the workout started");
   }
-  const input = { startTime: startTime.data, endTime: endTime.data, notes: args.notes ?? undefined };
+  const live = user.storage.progress?.[0];
+  if (live != null && live.startTime !== startTime.data) {
+    return err(
+      409,
+      "workout_mismatch",
+      `The workout in progress is '${live.dayName}' with startTime ${live.startTime}, not ${startTime.data}`
+    );
+  }
+  const input = {
+    startTime: startTime.data,
+    endTime: endTime.data,
+    intervals: live != null && endTime.data != null ? intervalsUntil(live, endTime.data) : undefined,
+    notes: args.notes ?? undefined,
+  };
   return ApiV1_finishWorkout(userId, user, input, apiCtx, di);
 }
 

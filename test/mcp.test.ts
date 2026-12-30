@@ -19,6 +19,7 @@ import { FollowDao } from "../lambda/dao/followDao";
 import { FriendsFixtures_record } from "./friendsFixtures";
 import { Program_create } from "../src/models/program";
 import { PlannerProgram_evaluateText } from "../src/pages/planner/models/plannerProgram";
+import { IHistoryRecord } from "../src/types";
 import sinon from "sinon";
 import JWT from "jsonwebtoken";
 
@@ -851,6 +852,13 @@ Bent Over Row / 3x5 90lb`;
       return result.content[0].text;
     }
 
+    async function updateLiveWorkout(update: (progress: IHistoryRecord) => IHistoryRecord): Promise<void> {
+      const userDao = new UserDao(di);
+      const user = (await userDao.getLimitedById(userId))!;
+      user.storage.progress = [update(user.storage.progress![0])];
+      await userDao.store(user);
+    }
+
     it("runs a workout from start to finish and moves the program on", async () => {
       const { resumed, workout } = await call("start_workout", { programId });
       expect(resumed).to.equal(false);
@@ -929,6 +937,7 @@ Bent Over Row / 3x5 90lb`;
         ],
       });
       expect(error).to.include("completed.reps, completed.rpe");
+      expect(error).to.include(second.setId);
       expect((await call("get_current_workout")).workout.completedSets).to.equal(0);
     });
 
@@ -939,6 +948,8 @@ Bent Over Row / 3x5 90lb`;
       expect(await errorFor({ weigth: "90lb" })).to.include("weigth");
       expect(await errorFor({ rpe: 8.2 })).to.include("steps of 0.5");
       expect(await errorFor({ rir: 11 })).to.include("0 to 10");
+      expect(await errorFor({ reps: -3 })).to.include("reps");
+      expect(await errorFor({ reps: 2.5 })).to.include("reps");
       expect(await errorFor({ rir: 2, rpe: 8 })).to.include("not both");
       expect(await errorOf("log_sets", { sets: [{ setId }] })).to.include("completed");
       expect(await errorOf("log_sets", {})).to.include("Expected [{");
@@ -949,7 +960,7 @@ Bent Over Row / 3x5 90lb`;
       const { workout } = await call("start_workout", { programId, week: "1", dayInWeek: "1" });
       const setId = workout.entries[0].sets[0].setId;
       const { workout: logged } = await call("log_sets", {
-        sets: JSON.stringify([{ setId, completed: { reps: "4", weight: "95lb", rir: "0" } }]),
+        sets: JSON.stringify([{ setId, completed: { reps: "4", weight: "95lb", rir: "0", rpe: null } }]),
       });
       expect(logged.entries[0].sets[0].completed).to.deep.equal({ reps: 4, weight: "95lb", rpe: 10 });
       expect((await call("finish_workout", { startTime: String(workout.startTime) })).workout.dayName).to.equal("Push");
@@ -980,8 +991,81 @@ Bent Over Row / 3x5 90lb`;
       );
       const finished = await call("finish_workout", { startTime: 300000, endTime });
       expect(finished.workout.endTime).to.equal(600000);
-      expect(await errorOf("start_workout", { startTime: "2999-01-01T00:00:00Z" })).to.include("not in the future");
-      expect(await errorOf("start_workout", { startTime: "yesterday" })).to.include("ISO 8601");
+      expect((await call("get_history")).records[0].text).to.include("duration: 300s");
+    });
+
+    it("gives a workout logged afterwards its own duration, and keeps the pauses of one that is ended earlier", async () => {
+      const start = "1970-01-01T00:05:00Z";
+      const { workout } = await call("start_workout", { programId, startTime: start });
+      await call("log_sets", { sets: [{ setId: workout.entries[1].sets[0].setId, completed: {} }] });
+      await call("finish_workout", { startTime: 300000, endTime: "1970-01-01T00:15:00Z" });
+      expect((await call("get_history")).records[0].text).to.include("duration: 600s");
+
+      await call("start_workout", { programId, startTime: "1970-01-01T00:06:00Z" });
+      await updateLiveWorkout((progress) => ({
+        ...progress,
+        intervals: [
+          [370000, 420000],
+          [480000, undefined],
+        ],
+      }));
+      await call("finish_workout", { startTime: 360000, endTime: "1970-01-01T00:09:00Z" });
+      expect((await call("get_history", { limit: "1" })).records[0].text).to.include("duration: 120s");
+    });
+
+    it("refuses start times that are too old, in the future or without a time offset", async () => {
+      const now = Date.UTC(2026, 2, 1, 18);
+      sandbox.restore();
+      sandbox.stub(Date, "now").returns(now);
+      const freeUser = { id: userId, key: "test-sub-key", isClaimed: true, expires: now + 1 };
+      await di.dynamo.put({ tableName: freeUsersTableNames.prod.freeUsers, item: freeUser });
+      token = await createOauthToken();
+      const errorFor = (startTime: string): Promise<string> => errorOf("start_workout", { programId, startTime });
+      expect(await errorFor("2025-02-20T18:00:00Z")).to.include("in the last year");
+      expect(await errorFor("2026-03-01T18:30:00Z")).to.include("not in the future");
+      expect(await errorFor("2026-03-01T09:30:00")).to.include("time offset");
+      expect(await errorFor("yesterday")).to.include("ISO 8601");
+      const { workout } = await call("start_workout", { programId, startTime: "2026-03-01T09:30:00-08:00" });
+      expect(workout.startTime).to.equal(Date.UTC(2026, 2, 1, 17, 30));
+    });
+
+    it("refuses an argument it doesn't know, so that a wrong day is not started", async () => {
+      expect(await errorOf("start_workout", { programId, day: 2 })).to.include("'day'");
+      expect((await call("get_current_workout")).workout).to.equal(null);
+    });
+
+    it("asks for both sides of a unilateral set", async () => {
+      const split = "# Week 1\n## Day 1\nBulgarian Split Squat / 2x10 50lb";
+      const { id } = await call("create_program", { name: "Split", text: split });
+      const { workout } = await call("start_workout", { programId: id });
+      const { setId } = workout.entries[0].sets[0];
+      expect(await errorOf("log_sets", { sets: [{ setId, completed: { reps: 8 } }] })).to.include("completed.repsLeft");
+      const { workout: logged } = await call("log_sets", { sets: [{ setId, completed: { reps: 8, repsLeft: 7 } }] });
+      expect(logged.entries[0].sets[0].completed).to.include({ reps: 8, repsLeft: 7 });
+    });
+
+    it("ignores a prompt that is open on the phone", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const [first, second] = workout.entries[0].sets;
+      await updateLiveWorkout((progress) => ({
+        ...progress,
+        amrapModal: { entryIndex: 0, setIndex: 1, isAmrap: true, logRpe: true, askWeight: false },
+      }));
+      const { workout: logged } = await call("log_sets", { sets: [{ setId: first.setId, completed: { reps: 4 } }] });
+      expect(logged.entries[0].sets.map((s: any) => s.completed?.reps)).to.deep.equal([4, undefined]);
+      const { workout: both } = await call("log_sets", {
+        sets: [{ setId: second.setId, completed: { reps: 7, rpe: 9 } }],
+      });
+      expect(both.completedSets).to.equal(2);
+    });
+
+    it("doesn't call an old workout finished while another one is in progress", async () => {
+      const { workout: old } = await call("start_workout", { programId });
+      await call("finish_workout", { startTime: old.startTime });
+      const { workout } = await call("start_workout", { programId });
+      expect(await errorOf("finish_workout", { startTime: old.startTime })).to.include(
+        `startTime ${workout.startTime}`
+      );
     });
 
     it("discards only the workout it was asked to discard", async () => {
