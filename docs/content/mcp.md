@@ -208,6 +208,7 @@ Once connected, you can ask the AI to:
 - **Create programs** - describe what you want and it'll write the Liftoscript
 - **Edit programs** - "Add a fourth day focused on arms" or "Change squat progression to 5/3/1"
 - **Review programs** - "Is my program balanced? Am I hitting enough back volume?"
+- **Move days around** - "I missed leg day, what's next? Skip it and go to push day"
 - **Log workouts** - "I did 3x5 squats at 225lb and 3x8 bench at 155lb today"
 - **Analyze history** - "Show me my last 10 workouts" or "How has my squat progressed?"
 - **Test progressions** - simulate workouts in the playground to verify the logic works
@@ -231,6 +232,8 @@ These are the tools the AI assistant can call on your behalf:
 | `create_program` | Create a new program from Liftoscript code |
 | `update_program` | Update an existing program's source code |
 | `delete_program` | Delete a program (can't delete the active one) |
+| `get_next_workout` | Preview the next workout with its weights calculated, or any other week and day |
+| `set_next_workout` | Skip, repeat or reorder days, or switch to another program |
 
 ### Workout History
 

@@ -66,11 +66,14 @@ import {
   ApiV1_listFriends,
   ApiV1_updateFriendProgram,
 } from "../utils/apiv1Friends";
+import { ApiV1_getNextWorkout, ApiV1_setNextWorkout } from "../utils/apiv1Workout";
 import { IEither } from "../../src/utils/types";
 import { IMuscle, IExerciseKind } from "../../src/types";
 import * as v from "valibot";
 
 type IToolResult = IEither<unknown, IApiError>;
+
+const MCP_CLIENT = "liftosaur-mcp";
 
 function err(status: number, code: string, message: string): IToolResult {
   return { success: false, error: { status, code, message } };
@@ -92,6 +95,12 @@ function dashboardIdArg(args: Record<string, unknown>): IEither<string, IApiErro
 function programTextArg(args: Record<string, unknown>): string | undefined {
   const text = args.text ?? args.programText;
   return typeof text === "string" ? text : undefined;
+}
+
+// get_program documents id="current", so models send it as programId too.
+function programIdArg(args: Record<string, unknown>): string | undefined {
+  const id = args.programId;
+  return typeof id === "string" && id !== "" && id !== "current" ? id : undefined;
 }
 
 function missingProgramText(): IToolResult {
@@ -320,6 +329,27 @@ export async function McpToolExecutor_execute(
 
     case "delete_program":
       return ApiV1_deleteProgram(userId, user, args.id as string, deviceId, di);
+
+    case "get_next_workout":
+      return ApiV1_getNextWorkout(
+        userId,
+        user,
+        {
+          programId: programIdArg(args),
+          week: args.week != null ? String(args.week) : undefined,
+          dayInWeek: args.dayInWeek != null ? String(args.dayInWeek) : undefined,
+        },
+        di
+      );
+
+    case "set_next_workout":
+      return ApiV1_setNextWorkout(
+        userId,
+        user,
+        { programId: programIdArg(args), week: asNumber(args.week), dayInWeek: asNumber(args.dayInWeek) },
+        { deviceId, client: MCP_CLIENT },
+        di
+      );
 
     case "list_dashboards":
       return ApiV1_listDashboards(user, deviceId, di);

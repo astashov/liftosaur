@@ -546,6 +546,46 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
     },
   },
 
+  // --- Next workout ---
+  {
+    name: "get_next_workout",
+    description:
+      "Preview the workout the app starts next: the program, the week and day, and every set with its weight already calculated. Creates nothing. Without arguments it reads the current program and its next day. Pass week and dayInWeek together to preview another day.",
+    annotations: { title: "Get next workout", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    inputSchema: {
+      type: "object",
+      properties: {
+        programId: { type: "string", description: "Program ID from list_programs. Default: the current program." },
+        week: { type: "number", description: "Week number, starting at 1" },
+        dayInWeek: { type: "number", description: "Day number inside that week, starting at 1" },
+      },
+    },
+  },
+  {
+    name: "set_next_workout",
+    description:
+      "Choose the workout the app starts next. Use it to skip a day, repeat a day, do days in another order, or switch to another program. It makes that program the current one and points it at that week and day. It does not start a workout, writes nothing to history and leaves the program text alone. Returns the workout that is next now. Fails while a workout is in progress: finish or discard that workout first. The program goes on from the chosen day.",
+    annotations: {
+      title: "Set next workout",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        programId: {
+          type: "string",
+          description: "Program ID from list_programs. Default: the current program. Another program becomes current.",
+        },
+        week: { type: "number", description: "Week number, starting at 1. Use 1 for a program with one week." },
+        dayInWeek: { type: "number", description: "Day number inside that week, starting at 1" },
+      },
+      required: ["week", "dayInWeek"],
+    },
+  },
+
   // --- Dashboards (Liftograph) ---
   {
     name: "get_liftograph_reference",

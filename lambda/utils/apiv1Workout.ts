@@ -167,6 +167,12 @@ const VStartInput = v.object({
   startTime: v.optional(v.number()),
 });
 
+const VNextInput = v.object({
+  programId: v.optional(v.string()),
+  week: v.number(),
+  dayInWeek: v.number(),
+});
+
 const VFinishInput = v.object({
   startTime: v.number(),
   endTime: v.optional(v.number()),
@@ -751,6 +757,54 @@ async function buildNextWorkout(
 
   const progress = Program_nextHistoryRecordFromEvaluated(evaluated, settings, stats, dayIndex, input.startTime);
   return ok({ progress, evaluated, program, settings });
+}
+
+export async function ApiV1_setNextWorkout(
+  userId: string,
+  user: ILimitedUserDao,
+  input: unknown,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: IWorkoutPayload }>> {
+  const identityResult = requireIdentityHeaders(apiCtx);
+  if (identityResult.error) {
+    return { success: false, error: identityResult.error };
+  }
+  const identity = identityResult.identity;
+  const parsed = v.safeParse(VNextInput, input ?? {});
+  if (!parsed.success) {
+    return err(400, "invalid_input", issuesToMessage(parsed.issues));
+  }
+  // Finishing the live workout moves its program to the day after it, which would silently undo this write.
+  if (user.storage.progress?.[0] != null) {
+    return err(
+      409,
+      "workout_already_active",
+      "A workout is in progress, and finishing it changes the next day. Finish or discard it first"
+    );
+  }
+
+  const built = await buildNextWorkout(userId, user, di, parsed.output);
+  if (!built.success) {
+    return built;
+  }
+  const { progress, evaluated, program, settings } = built.data;
+  const newProgram: IProgram = { ...program, nextDay: progress.day };
+
+  const userDao = new UserDao(di);
+  const isAdHoc = newProgram.id === emptyProgramId;
+  user.storage = { ...user.storage, programs: await userDao.getProgramsByUserId(userId) };
+  await userDao.applyStorageUpdate(
+    user,
+    (old) => ({
+      ...old,
+      currentProgramId: newProgram.id,
+      programs: (old.programs || []).map((p) => (p.id === newProgram.id ? newProgram : p)),
+    }),
+    identity.deviceId,
+    isAdHoc ? undefined : [userDao.saveProgram(userId, newProgram)]
+  );
+  return ok({ workout: serializeWorkout(progress, evaluated, settings) });
 }
 
 export async function ApiV1_startWorkout(
