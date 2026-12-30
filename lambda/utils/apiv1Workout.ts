@@ -983,14 +983,16 @@ export async function ApiV1_finishWorkout(
     userDao.getHistoryByUserId(userId),
     isAdHoc ? Promise.resolve(user.storage.programs) : userDao.getProgramsByUserId(userId),
   ]);
-  user.storage = { ...user.storage, history, programs };
+  // The record saved above is already in this read. As a part of the old storage it gets no version, and phones never
+  // pull it.
+  user.storage = { ...user.storage, history: history.filter((h) => h.id !== record.id), programs };
   await userDao.applyStorageUpdate(
     user,
     (old) => ({
       ...old,
       progress: [],
       programs: isAdHoc ? old.programs : (old.programs || []).map((p) => (p.id === newProgram.id ? newProgram : p)),
-      history: [record, ...(old.history || []).filter((h) => h.id !== record.id)],
+      history: [record, ...(old.history || [])],
       workoutOutcomes: WorkoutOutcome_add(old.workoutOutcomes, {
         id: record.id,
         outcome: "finish",
