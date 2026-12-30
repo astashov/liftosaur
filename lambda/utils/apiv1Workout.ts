@@ -42,7 +42,7 @@ import { WorkoutOutcome_add } from "../../src/models/workoutOutcome";
 import { Reps_addSet } from "../../src/models/set";
 import { Weight_print, Weight_parsePct, Weight_realizeLoad, Weight_loadPlates } from "../../src/models/weight";
 import { IEquipmentLoadInstruction } from "../../src/models/equipmentLoadSolver";
-import { Exercise_fromKey, Exercise_get, Exercise_toKey, Exercise_getIsUnilateral } from "../../src/models/exercise";
+import { Exercise_get, Exercise_toKey, Exercise_getIsUnilateral } from "../../src/models/exercise";
 import { ExerciseImageUtils_url } from "../../src/models/exerciseImage";
 import { RestTimer_forSet } from "../../src/models/restTimer";
 import {
@@ -52,7 +52,7 @@ import {
   PlannerProgramExercise_getStateMetadata,
 } from "../../src/pages/planner/models/plannerProgramExercise";
 import { IApiError } from "./apiv1";
-import { ApiV1_validateExerciseKey } from "./apiv1ExerciseData";
+import { ApiV1_parseExerciseKey } from "./apiv1ExerciseData";
 import { VWorkoutEntryWrite, WorkoutEntryWrites_apply, WorkoutEntryWrites_remove } from "./workoutEntryWrites";
 import { IApiResult, err, ok, VWeightString, MAX_NOTES_LENGTH, issuesToMessage } from "./apiv1Common";
 import { IEither } from "../../src/utils/types";
@@ -889,14 +889,6 @@ export async function ApiV1_writeSets(
 // Enough to find the weights last used for an exercise, without reading years of history on every swap.
 const ENTRY_HISTORY_LIMIT = 100;
 
-function parseExerciseId(settings: ISettings, exerciseId: string): IApiResult<IExerciseType> {
-  const valid = ApiV1_validateExerciseKey(settings, exerciseId);
-  if (!valid.success) {
-    return valid;
-  }
-  return ok(settings.exercises[exerciseId] != null ? { id: exerciseId } : Exercise_fromKey(exerciseId));
-}
-
 export async function ApiV1_writeWorkoutEntry(
   userId: string,
   user: ILimitedUserDao,
@@ -917,11 +909,11 @@ export async function ApiV1_writeWorkoutEntry(
   if (!loaded.success) {
     return loaded;
   }
-  const { settings, evaluated, progress } = loaded.data;
+  const { settings, stats, evaluated, progress } = loaded.data;
 
   let exerciseType: IExerciseType | undefined;
   if (write.exerciseId != null) {
-    const parsedExercise = parseExerciseId(settings, write.exerciseId);
+    const parsedExercise = ApiV1_parseExerciseKey(settings, write.exerciseId);
     if (!parsedExercise.success) {
       return parsedExercise;
     }
@@ -930,7 +922,7 @@ export async function ApiV1_writeWorkoutEntry(
 
   const userDao = new UserDao(di);
   const history = exerciseType != null ? await userDao.getHistoryByUserId(userId, { limit: ENTRY_HISTORY_LIMIT }) : [];
-  const result = WorkoutEntryWrites_apply(progress, write, exerciseType, { settings, evaluated, history });
+  const result = WorkoutEntryWrites_apply(progress, write, exerciseType, { settings, stats, evaluated, history });
   if (!result.success) {
     return result;
   }

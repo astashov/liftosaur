@@ -1087,6 +1087,25 @@ Bent Over Row / 3x5 90lb`;
       expect(record.text).to.include("Bench Press, Dumbbell / 1x5 40lb");
     });
 
+    it("brings back the program sets and progression when an exercise is swapped back", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId } = workout.entries[0];
+      await call("update_workout_exercise", { entryId, exercise: "Push Up" });
+      const { workout: back } = await call("update_workout_exercise", { entryId, exercise: "Bench Press" });
+      const withoutIds = (sets: any[]): any[] => sets.map(({ setId: _setId, ...set }) => set);
+      expect(withoutIds(back.entries[0].sets)).to.deep.equal(withoutIds(workout.entries[0].sets));
+
+      const [first, second] = back.entries[0].sets;
+      await call("log_sets", {
+        sets: [
+          { setId: first.setId, completed: {} },
+          { setId: second.setId, completed: { reps: 5, rpe: 8 } },
+        ],
+      });
+      await call("finish_workout", { startTime: workout.startTime });
+      expect((await call("get_program", { id: programId })).text).to.include("105lb");
+    });
+
     it("refuses to swap or remove an exercise with completed sets", async () => {
       const { workout } = await call("start_workout", { programId });
       const { entryId, sets } = workout.entries[0];
@@ -1138,6 +1157,46 @@ Bent Over Row / 3x5 90lb`;
       expect(set).to.not.have.property("completed");
     });
 
+    it("doesn't copy the AMRAP and RPE rules of last time to the sets it was given", async () => {
+      const curls = "# Week 1\n## Day 1\nHammer Curl / 1x8-12+ 20lb @8+ / warmup: none";
+      const { id } = await call("create_program", { name: "Curls", text: curls });
+      const { workout: old } = await call("start_workout", { programId: id });
+      const isUnilateral = old.entries[0].sets[0].isUnilateral;
+      const done = { reps: 12, ...(isUnilateral ? { repsLeft: 12 } : {}), rpe: 8 };
+      await call("log_sets", { sets: [{ setId: old.entries[0].sets[0].setId, completed: done }] });
+      await call("finish_workout", { startTime: old.startTime });
+
+      await call("start_workout", { programId });
+      const sets = [{ reps: 10, weight: "25lb" }, { weight: "30lb" }];
+      const { workout } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "abcdefgh", sets });
+      const added = workout.entries[2].sets;
+      expect(added.map((s: any) => [s.reps, s.weight])).to.deep.equal([
+        [10, "25lb"],
+        [10, "30lb"],
+      ]);
+      expect(added[0]).to.not.have.any.keys("isAmrap", "minReps", "rpe", "logRpe");
+      const { workout: logged } = await call("log_sets", { sets: [{ setId: added[0].setId, completed: {} }] });
+      expect(logged.entries[0].sets[0].completed).to.include({ reps: 10, weight: "25lb" });
+    });
+
+    it("finds an exercise by its name, its key or its custom name, with the default equipment", async () => {
+      await call("create_custom_exercise", { name: "Sled Push" });
+      await call("start_workout", { programId });
+      const keyFor = async (exercise: string, entryId: string): Promise<string> => {
+        const { workout } = await call("add_workout_exercise", { exercise, entryId, position: 1 });
+        return workout.entries[0].exerciseId;
+      };
+      expect(await keyFor(" Bench Press ", "aaaaaaaa")).to.equal("benchPress_barbell");
+      expect(await keyFor("benchPress", "bbbbbbbb")).to.equal("benchPress_barbell");
+      expect(await keyFor("benchPress_dumbbell", "cccccccc")).to.equal("benchPress_dumbbell");
+      const { exercises } = await call("list_custom_exercises");
+      expect(await keyFor("sled push", "dddddddd")).to.equal(exercises[0].id);
+      await call("delete_custom_exercise", { id: exercises[0].id });
+      expect(await errorOf("add_workout_exercise", { exercise: "Sled Push", entryId: "eeeeeeee" })).to.include(
+        "is deleted"
+      );
+    });
+
     it("explains a wrong exercise, id or position", async () => {
       expect(await errorOf("add_workout_exercise", { exercise: "Squat", entryId: "qwertyui" })).to.include(
         "no workout"
@@ -1146,10 +1205,16 @@ Bent Over Row / 3x5 90lb`;
       const { entryId } = workout.entries[0];
       const errorFor = (args: Record<string, unknown>): Promise<string> => errorOf("add_workout_exercise", args);
       expect(await errorFor({ entryId: "qwertyui" })).to.include("list_exercises");
-      expect(await errorFor({ exercise: "Moon Press", entryId: "qwertyui" })).to.include("Moon Press");
+      expect(await errorFor({ exercise: "Moon Press", entryId: "qwertyui" })).to.include(
+        "No exercise is named 'Moon Press'"
+      );
       expect(await errorFor({ exercise: "Squat" })).to.include("entryId");
       expect(await errorFor({ exercise: "Squat", entryId: "new-one" })).to.include("8 lowercase letters");
-      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 0 })).to.include("starts at 1");
+      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 0 })).to.include("whole number");
+      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 1.5 })).to.include("'position'");
+      await call("add_workout_exercise", { exercise: "Squat", entryId: "qwertyui" });
+      expect(await errorFor({ exercise: "Hammer Curl", entryId: "qwertyui" })).to.include("already Squat");
+      await call("remove_workout_exercise", { entryId: "qwertyui" });
       expect(await errorOf("update_workout_exercise", { entryId })).to.include("'exercise'");
       expect(await errorOf("update_workout_exercise", { entryId: "zzz", position: 1 })).to.include("No entry");
       expect(namesOf((await call("get_current_workout")).workout)).to.deep.equal(["Bench Press", "Lateral Raise"]);

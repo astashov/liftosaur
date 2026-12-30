@@ -1370,9 +1370,9 @@ Content-Type: application/json
 
 Changes the live workout only. The program stays as it is. The response is the whole updated workout.
 
-- **Swap** - send the new `exerciseId`. The sets and reps stay. The weights come from the last time the lifter did the new exercise, or from its 1RM. The program exercise doesn't progress from this workout, unless the lifter turned on **Keep existing program exercise logic when pick adhoc exercise** in the app.
+- **Swap** - send the new `exerciseId`. The work sets keep their reps, and warmups are rebuilt for the new exercise. The weights come from the last time the lifter did the new exercise, or from its 1RM. The program exercise doesn't progress from this workout, unless the lifter turned on **Keep existing program exercise logic when pick adhoc exercise** in the app. Swapping back to the program exercise brings back its program sets and its progression, with new `setId`s.
 - **Move** - send `index`, starting at 0.
-- **Add** - send `"append": true` with a new `entryId` that you generate, eight lowercase letters. Repeating the call adds nothing.
+- **Add** - send `"append": true` with a new `entryId` that you generate, eight lowercase letters. Repeating the call adds nothing. With an id that another exercise has, you get `409 entry_id_taken`.
 
 ```json
 {
@@ -1384,7 +1384,7 @@ Changes the live workout only. The program stays as it is. The response is the w
 }
 ```
 
-`sets` and `index` are optional. A value you leave out of a set comes from the set before it, or from the last time the lifter did the exercise. Without `sets` you get one set, and without `index` the exercise goes to the end.
+`sets` and `index` are optional. Reps or a weight you leave out come from the set before it, or from the last time the lifter did the exercise. If there is no last time, send both. Without `sets` you get one set, a copy of the last set from last time, and without `index` the exercise goes to the end.
 
 To remove an exercise:
 
@@ -1395,7 +1395,9 @@ Content-Type: application/json
 { "entryId": "qwertyui" }
 ```
 
-An exercise with completed sets can't be swapped or removed: `409 entry_has_completed_sets`. A swap would put those sets under the wrong exercise. Add the new exercise and leave the old one, or un-complete the sets first.
+An exercise with completed work sets can't be swapped or removed: `409 entry_has_completed_sets`. A swap would put those sets under the wrong exercise. Add the new exercise and leave the old one, or un-complete the sets first. Completed warmups don't block it.
+
+The server can't see sets that a phone logged offline and didn't sync yet. If you remove the exercise in the meantime, those sets are removed too. After a swap they end up under the new exercise.
 
 ### Log Several Sets at Once
 
@@ -1510,6 +1512,7 @@ Every write is safe to send again if you didn't get a reply. There's no idempote
 | 404 | `entry_not_found` | That `entryId` isn't in the workout |
 | 404 | `day_not_found` | That week/day isn't in the program |
 | 409 | `ambiguous_entry` | That `entryId` matches more than one exercise; can't append to it, or change it |
+| 409 | `entry_id_taken` | You added an exercise with an `entryId` that another exercise has |
 | 409 | `entry_has_completed_sets` | You can't swap or remove an exercise with completed sets |
 | 409 | `workout_already_active` | A different workout is already in progress |
 | 409 | `workout_start_time_taken` | That `startTime` belongs to a past workout |

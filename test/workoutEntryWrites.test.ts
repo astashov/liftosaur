@@ -1,13 +1,15 @@
 import "mocha";
 import { expect } from "chai";
 import { IHistoryEntry, IHistoryRecord, ISet } from "../src/types";
+import { Stats_getEmpty } from "../src/models/stats";
 import { Settings_build } from "../src/models/settings";
 import { WorkoutEntryWrites_apply, WorkoutEntryWrites_remove } from "../lambda/utils/workoutEntryWrites";
 import { Program_createEmptyProgram, Program_evaluate } from "../src/models/program";
 
 describe("WorkoutEntryWrites", () => {
   const settings = Settings_build();
-  const context = { settings, evaluated: Program_evaluate(Program_createEmptyProgram(), settings), history: [] };
+  const evaluated = Program_evaluate(Program_createEmptyProgram(), settings);
+  const context = { settings, evaluated, stats: Stats_getEmpty(), history: [] };
 
   const set = (isCompleted: boolean): ISet => ({ vtype: "set", id: "qwertz", index: 0, reps: 5, isCompleted });
   const entry = (id: string, extra: Partial<IHistoryEntry> = {}): IHistoryEntry => ({
@@ -49,10 +51,15 @@ describe("WorkoutEntryWrites", () => {
     expect(result.success && result.data.entries.map((e) => e.id)).to.deep.equal(["b", "a"]);
   });
 
-  it("takes other exercises out of the superset of a removed one", () => {
-    const progress = record([entry("a"), entry("b", { superset: "a" }), entry("c", { superset: "other" })]);
-    const result = WorkoutEntryWrites_remove(progress, "a", settings);
-    expect(result.success && result.data.entries.map((e) => e.superset)).to.deep.equal([undefined, "other"]);
+  it("ends a superset when removing an exercise leaves one alone in it", () => {
+    const inGroup = (id: string, superset: string): IHistoryEntry => entry(id, { superset });
+    const supersetsAfterRemovingA = (entries: IHistoryEntry[]): (string | undefined)[] | false => {
+      const result = WorkoutEntryWrites_remove(record(entries), "a", settings);
+      return result.success && result.data.entries.map((e) => e.superset);
+    };
+    const pair = [inGroup("a", "A"), inGroup("b", "A"), inGroup("c", "B")];
+    expect(supersetsAfterRemovingA(pair)).to.deep.equal([undefined, "B"]);
+    expect(supersetsAfterRemovingA([...pair, inGroup("d", "A")])).to.deep.equal(["A", "B", "A"]);
   });
 
   it("swaps an exercise after its warmups, and refuses after a work set", () => {

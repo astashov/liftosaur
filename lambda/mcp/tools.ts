@@ -506,7 +506,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
         sets: {
           type: "array",
           description:
-            'Target sets, e.g. [{"reps": 10, "weight": "40lb"}, {"reps": 10}]. What you leave out is copied from the set before it, and for the first set from the last time the user did this exercise. Default: one set like last time.',
+            'Target sets, e.g. [{"reps": 10, "weight": "40lb"}, {"reps": 10}]. Reps or a weight you leave out come from the set before it, and for the first set from the last time the user did this exercise. If they never did it, give both. Default: one set like last time.',
           items: {
             type: "object",
             properties: {
@@ -523,7 +523,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
   {
     name: "update_workout_exercise",
     description:
-      "Swap an exercise of the workout in progress for another one, or move it to another place, for today only. Use it when a machine is taken or an exercise hurts. The program doesn't change.\n\nA swap keeps the sets and reps and finds a weight for the new exercise from its last workout or its 1RM. Check that weight with the user. The old exercise doesn't progress from this workout, unless the user has turned that on in the app.\n\nAn exercise with completed sets can't be swapped, because those sets would be logged under the wrong name. Add the new exercise with add_workout_exercise and leave the rest of the old one undone. Returns the whole workout.",
+      "Swap an exercise of the workout in progress for another one, or move it to another place, for today only. Use it when a machine is taken or an exercise hurts. The program doesn't change.\n\nA swap keeps the sets and reps and finds a weight for the new exercise from its last workout or its 1RM. Check that weight with the user. The old exercise doesn't progress from this workout, unless the user has turned that on in the app. Swapping back to the old exercise brings back its program sets and its progression. Some sets get new setIds after a swap, so use the ones in the reply.\n\nAn exercise with completed sets can't be swapped, because those sets would be logged under the wrong name. Add the new exercise with add_workout_exercise and leave the rest of the old one undone. Returns the whole workout.",
     annotations: {
       title: "Swap or move workout exercise",
       readOnlyHint: false,
@@ -548,7 +548,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
   {
     name: "remove_workout_exercise",
     description:
-      "Remove an exercise from the workout in progress, for today only. The program doesn't change, and the exercise doesn't progress from this workout. An exercise with completed sets can't be removed. Returns the rest of the workout.",
+      "Remove an exercise from the workout in progress, for today only. The program doesn't change, and the exercise doesn't progress from this workout. An exercise with completed sets can't be removed. Returns the rest of the workout. If you got no reply and the next call says 'No entry', it is already removed.",
     annotations: {
       title: "Remove exercise from workout",
       readOnlyHint: false,

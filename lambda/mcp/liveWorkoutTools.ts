@@ -16,6 +16,7 @@ import {
   IWorkoutPayload,
   IWorkoutSet,
 } from "../utils/apiv1Workout";
+import { ApiV1_parseExerciseKey } from "../utils/apiv1ExerciseData";
 import { IApiResult, err, issuesToMessage, ok, parseTimestamp } from "../utils/apiv1Common";
 
 type IFilled<T> = { [K in keyof T]?: NonNullable<T[K]> };
@@ -202,12 +203,22 @@ function setsArg<T>(
     : err(400, "invalid_input", `Invalid 'sets'. ${issuesToMessage(parsed.issues)}. Expected ${example}`);
 }
 
-function exerciseIdArg(args: Record<string, unknown>, settings: ISettings): string | undefined {
-  if (typeof args.exercise !== "string" || args.exercise === "") {
-    return undefined;
+function exerciseIdArg(args: Record<string, unknown>, settings: ISettings): IApiResult<string | undefined> {
+  const name = typeof args.exercise === "string" ? args.exercise.trim() : "";
+  if (name === "") {
+    return ok(undefined);
   }
-  const resolved = Exercise_resolveNameAndEquipment(args.exercise, settings.exercises);
-  return resolved != null ? Exercise_toKey(resolved.exercise) : args.exercise;
+  const resolved = Exercise_resolveNameAndEquipment(name, settings.exercises);
+  if (resolved != null) {
+    return ok(Exercise_toKey(resolved.exercise));
+  }
+  return ApiV1_parseExerciseKey(settings, name).success
+    ? ok(name)
+    : err(
+        400,
+        "invalid_input",
+        `No exercise is named '${name}'. Use a name from list_exercises, like "Bench Press, Dumbbell", or from list_custom_exercises`
+      );
 }
 
 function indexArg(args: Record<string, unknown>): IApiResult<number | undefined> {
@@ -215,9 +226,9 @@ function indexArg(args: Record<string, unknown>): IApiResult<number | undefined>
   if (!position.success || position.data == null) {
     return position;
   }
-  return position.data >= 1
+  return position.data >= 1 && Number.isInteger(position.data)
     ? ok(position.data - 1)
-    : err(400, "invalid_input", "'position' starts at 1 for the first exercise");
+    : err(400, "invalid_input", "'position' must be a whole number, starting at 1 for the first exercise");
 }
 
 export async function LiveWorkoutTools_start(
@@ -324,7 +335,10 @@ export async function LiveWorkoutTools_addExercise(
   di: IDI
 ): Promise<IApiResult<{ workout: ILiveWorkout }>> {
   const exerciseId = exerciseIdArg(args, user.storage.settings);
-  if (exerciseId == null) {
+  if (!exerciseId.success) {
+    return exerciseId;
+  }
+  if (exerciseId.data == null) {
     return err(400, "invalid_input", "'exercise' is required. Use a name from list_exercises or list_custom_exercises");
   }
   const index = indexArg(args);
@@ -335,7 +349,13 @@ export async function LiveWorkoutTools_addExercise(
   if (!sets.success) {
     return sets;
   }
-  const write = { entryId: args.entryId, append: true, exerciseId, sets: sets.data, index: index.data };
+  const write = {
+    entryId: args.entryId,
+    append: true,
+    exerciseId: exerciseId.data,
+    sets: sets.data,
+    index: index.data,
+  };
   return liveResult(await ApiV1_writeWorkoutEntry(userId, user, write, apiCtx, di));
 }
 
@@ -351,10 +371,13 @@ export async function LiveWorkoutTools_updateExercise(
     return index;
   }
   const exerciseId = exerciseIdArg(args, user.storage.settings);
-  if (exerciseId == null && index.data == null) {
+  if (!exerciseId.success) {
+    return exerciseId;
+  }
+  if (exerciseId.data == null && index.data == null) {
     return err(400, "invalid_input", "Send 'exercise' to swap the exercise, or 'position' to move it");
   }
-  const write = { entryId: args.entryId, exerciseId, index: index.data };
+  const write = { entryId: args.entryId, exerciseId: exerciseId.data, index: index.data };
   return liveResult(await ApiV1_writeWorkoutEntry(userId, user, write, apiCtx, di));
 }
 

@@ -1,11 +1,16 @@
 import * as v from "valibot";
-import { IExerciseType, IHistoryEntry, IHistoryRecord, ISet, ISettings } from "../../src/types";
-import { IEvaluatedProgram } from "../../src/models/program";
-import { Progress_reindexEntries, Progress_swapEntryExercise } from "../../src/models/progress";
+import { IExerciseType, IHistoryEntry, IHistoryRecord, ISet, ISettings, IStats } from "../../src/types";
+import { IEvaluatedProgram, Program_getDayExercisesInOrder, Program_nextHistoryEntry } from "../../src/models/program";
+import {
+  Progress_getDayData,
+  Progress_getEntryId,
+  Progress_reindexEntries,
+  Progress_swapEntryExercise,
+} from "../../src/models/progress";
 import { History_createAdhocEntry, History_findLastEntryForExerciseType } from "../../src/models/history";
 import { Equipment_getUnitOrDefaultForExerciseType } from "../../src/models/equipment";
 import { Exercise_eq, Exercise_get, Exercise_getIsUnilateral } from "../../src/models/exercise";
-import { Reps_addSet } from "../../src/models/set";
+import { Reps_newSet } from "../../src/models/set";
 import { Weight_roundConvertTo } from "../../src/models/weight";
 import { CollectionUtils_removeAt } from "../../src/utils/collection";
 import { IApiResult, VWeightString, err, issuesToMessage, ok } from "./apiv1Common";
@@ -35,6 +40,7 @@ type INewSet = v.InferOutput<typeof VNewSet>;
 
 export interface IWorkoutEntryContext {
   settings: ISettings;
+  stats: IStats;
   evaluated: IEvaluatedProgram;
   history: IHistoryRecord[];
 }
@@ -71,15 +77,17 @@ function hasCompletedSets(entry: IHistoryEntry): boolean {
 function buildNewSets(sets: INewSet[], lastSet: ISet, exerciseType: IExerciseType, settings: ISettings): ISet[] {
   const isUnilateral = Exercise_getIsUnilateral(exerciseType, settings);
   const unit = Equipment_getUnitOrDefaultForExerciseType(settings, exerciseType);
-  return sets.reduce<ISet[]>((memo, { reps, weight }) => {
-    const next = Reps_addSet(memo, isUnilateral, lastSet, false, unit);
-    const set = next[next.length - 1];
-    const withReps = { ...set, reps: reps ?? set.reps, ...(reps != null ? { minReps: undefined } : {}) };
-    const withWeight =
-      weight != null
-        ? { ...withReps, originalWeight: weight, weight: Weight_roundConvertTo(weight, settings, unit, exerciseType) }
-        : withReps;
-    return [...memo, withWeight];
+  return sets.reduce<ISet[]>((memo, { reps, weight }, index) => {
+    const previous = memo[index - 1] ?? lastSet;
+    const set: ISet = {
+      ...Reps_newSet(isUnilateral, index),
+      reps: reps ?? previous.reps,
+      originalWeight: weight ?? previous.originalWeight,
+      weight: weight != null ? Weight_roundConvertTo(weight, settings, unit, exerciseType) : previous.weight,
+      setTimer: previous.setTimer,
+      isOverflowSetTimer: previous.isOverflowSetTimer,
+    };
+    return [...memo, set];
   }, []);
 }
 
@@ -106,12 +114,46 @@ function moveEntry(progress: IHistoryRecord, from: number, to: number): IHistory
   return Progress_reindexEntries(progress, [...rest.slice(0, to), progress.entries[from], ...rest.slice(to)]);
 }
 
+// Swapping back to the exercise the entry came from gives it its program sets and progression again.
+function programEntry(
+  progress: IHistoryRecord,
+  entry: IHistoryEntry,
+  exerciseType: IExerciseType,
+  { settings, stats, evaluated }: IWorkoutEntryContext
+): IHistoryEntry | undefined {
+  const programExercise = Program_getDayExercisesInOrder(evaluated, progress.day).find(
+    (e) => Exercise_eq(e.exerciseType, exerciseType) && Progress_getEntryId(e.exerciseType, e.label) === entry.id
+  );
+  if (programExercise == null) {
+    return undefined;
+  }
+  const dayData = Progress_getDayData(progress);
+  const { startTime } = progress;
+  const rebuilt = Program_nextHistoryEntry(
+    evaluated,
+    dayData,
+    entry.index,
+    programExercise,
+    stats,
+    settings,
+    startTime
+  );
+  const hasCompletedWarmup = entry.warmupSets.some((set) => set.isCompleted);
+  return {
+    ...rebuilt,
+    notes: entry.notes,
+    superset: entry.superset,
+    warmupSets: hasCompletedWarmup ? entry.warmupSets : rebuilt.warmupSets,
+  };
+}
+
 function swapEntry(
   progress: IHistoryRecord,
   entryIndex: number,
   exerciseType: IExerciseType,
-  { settings, evaluated, history }: IWorkoutEntryContext
+  context: IWorkoutEntryContext
 ): IApiResult<IHistoryRecord> {
+  const { settings, evaluated, history } = context;
   const entry = progress.entries[entryIndex];
   if (Exercise_eq(entry.exercise, exerciseType)) {
     return ok(progress);
@@ -121,14 +163,16 @@ function swapEntry(
     return completedSetsError(entry, settings, `a swap would log them as ${newName}`);
   }
   const prevEntry = History_findLastEntryForExerciseType(history, exerciseType, progress.id);
-  const swapped = Progress_swapEntryExercise(
-    entry,
-    exerciseType,
-    settings,
-    evaluated,
-    prevEntry,
-    !!settings.workoutSettings.shouldKeepProgramExerciseId
-  );
+  const swapped =
+    programEntry(progress, entry, exerciseType, context) ??
+    Progress_swapEntryExercise(
+      entry,
+      exerciseType,
+      settings,
+      evaluated,
+      prevEntry,
+      !!settings.workoutSettings.shouldKeepProgramExerciseId
+    );
   return ok({ ...progress, entries: progress.entries.map((e, i) => (i === entryIndex ? swapped : e)) });
 }
 
@@ -146,7 +190,12 @@ export function WorkoutEntryWrites_apply(
   }
 
   let current = progress;
-  const isNew = !!write.append && !progress.entries.some((entry) => entry.id === write.entryId);
+  const existing = progress.entries.find((entry) => entry.id === write.entryId);
+  if (write.append && existing != null && exerciseType != null && !Exercise_eq(existing.exercise, exerciseType)) {
+    const name = Exercise_get(existing.exercise, context.settings.exercises).name;
+    return err(409, "entry_id_taken", `'${write.entryId}' is already ${name}. Make up a new entryId`);
+  }
+  const isNew = !!write.append && existing == null;
   if (isNew) {
     const newId = v.safeParse(VNewEntryId, write.entryId);
     if (!newId.success) {
@@ -186,8 +235,13 @@ export function WorkoutEntryWrites_remove(
     return completedSetsError(entry, settings, "removing it would delete them");
   }
   const remaining = Progress_reindexEntries(progress, CollectionUtils_removeAt(progress.entries, entryIndex.data));
+  const isLastOfGroup =
+    entry.superset != null && remaining.entries.filter((e) => e.superset === entry.superset).length === 1;
+  if (!isLastOfGroup) {
+    return ok(remaining);
+  }
   return ok({
     ...remaining,
-    entries: remaining.entries.map((e) => (e.superset === entryId ? { ...e, superset: undefined } : e)),
+    entries: remaining.entries.map((e) => (e.superset === entry.superset ? { ...e, superset: undefined } : e)),
   });
 }
