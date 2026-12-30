@@ -776,11 +776,12 @@ export async function ApiV1_setNextWorkout(
     return err(400, "invalid_input", issuesToMessage(parsed.issues));
   }
   // Finishing the live workout moves its program to the day after it, which would silently undo this write.
-  if (user.storage.progress?.[0] != null) {
+  const live = user.storage.progress?.[0];
+  if (live != null) {
     return err(
       409,
       "workout_already_active",
-      "A workout is in progress, and finishing it changes the next day. Finish or discard it first"
+      `'${live.dayName}' is in progress (startTime ${live.startTime}), and finishing it changes the next day. Finish or discard it first`
     );
   }
 

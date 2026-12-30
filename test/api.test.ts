@@ -1568,11 +1568,11 @@ Deadlift / 1x5 / 200lb`;
     });
 
     it("refuses to move the next workout while one is in progress, because finishing would move it again", async () => {
-      await startWorkout();
+      const started = await startWorkout();
       const moved = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 1 }, clientHeaders);
       expect(moved.status).to.equal(409);
       expect(moved.data.error.code).to.equal("workout_already_active");
-      expect(moved.data.error.message).to.include("Finish or discard it first");
+      expect(moved.data.error.message).to.include(`startTime ${started.data.data.workout.startTime}`);
     });
 
     it("changes nothing when the requested next day or program doesn't exist", async () => {

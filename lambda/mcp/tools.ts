@@ -564,7 +564,7 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
   {
     name: "set_next_workout",
     description:
-      "Choose the workout the app starts next. Use it to skip a day, repeat a day, do days in another order, or switch to another program. It makes that program the current one and points it at that week and day. It does not start a workout, writes nothing to history and leaves the program text alone. Returns the workout that is next now. Fails while a workout is in progress: finish or discard that workout first. The program goes on from the chosen day.",
+      "Choose the workout the app starts next. Use it to skip a day, repeat a day, do days in another order, or switch to another program. It makes that program the current one and points it at that week and day. It does not start a workout, writes nothing to history and leaves the program text alone. Returns the workout that is next now. Fails while a workout is in progress: finish or discard that workout first. A workout running on a phone that is offline is not visible here, and finishing it moves the next day again. The program goes on from the chosen day.",
     annotations: {
       title: "Set next workout",
       readOnlyHint: false,
