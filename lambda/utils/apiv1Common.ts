@@ -50,6 +50,25 @@ export function issuesToMessage(issues: v.GenericIssue[]): string {
   );
 }
 
+// Accepts a unix epoch in ms (number or numeric string) or an ISO 8601 date string; returns epoch ms. The
+// timestamp doubles as a stable id (of a measurement, a workout), so it must round-trip exactly — we don't
+// re-derive it from a formatted date.
+export function parseTimestamp(input: unknown): number | undefined {
+  if (typeof input === "number") {
+    return isFinite(input) ? Math.round(input) : undefined;
+  }
+  if (typeof input === "string" && input.trim() !== "") {
+    const trimmed = input.trim();
+    const asNum = Number(trimmed);
+    if (isFinite(asNum) && /^\d+$/.test(trimmed)) {
+      return Math.round(asNum);
+    }
+    const parsed = Date.parse(trimmed);
+    return isNaN(parsed) ? undefined : parsed;
+  }
+  return undefined;
+}
+
 // Compile-time exactness check used by the field-policy drift guards: resolves to `true` only when A and B
 // are the same union, otherwise `false` (so an assignment of `true` to it fails to compile).
 export type IExactUnion<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;

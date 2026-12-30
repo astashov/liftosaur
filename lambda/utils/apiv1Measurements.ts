@@ -22,7 +22,7 @@ import {
 import { Weight_build, Weight_buildPct } from "../../src/models/weight";
 import { Length_build } from "../../src/models/length";
 import { MathUtils_roundFloat, MathUtils_clamp } from "../../src/utils/math";
-import { IApiResult, err, ok } from "./apiv1Common";
+import { IApiResult, err, ok, parseTimestamp } from "./apiv1Common";
 
 type IMeasurementCategory = "weight" | "length" | "percentage" | "health";
 // Health values are imported daily aggregates from Apple Health / Health Connect — the API exposes them
@@ -92,25 +92,6 @@ function maxValueFor(category: IMeasurementWriteCategory): number {
     case "percentage":
       return MAX_PERCENTAGE;
   }
-}
-
-// Accepts a unix epoch in ms (number or numeric string) or an ISO 8601 date string; returns epoch ms. The
-// timestamp doubles as the value's stable id (the stats row key is `${timestamp}_${statKey}`), so it must
-// round-trip exactly — we don't re-derive it from a formatted date.
-function parseTimestamp(input: unknown): number | undefined {
-  if (typeof input === "number") {
-    return isFinite(input) ? Math.round(input) : undefined;
-  }
-  if (typeof input === "string" && input.trim() !== "") {
-    const trimmed = input.trim();
-    const asNum = Number(trimmed);
-    if (isFinite(asNum) && /^\d+$/.test(trimmed)) {
-      return Math.round(asNum);
-    }
-    const parsed = Date.parse(trimmed);
-    return isNaN(parsed) ? undefined : parsed;
-  }
-  return undefined;
 }
 
 interface IMeasurementWriteInput {

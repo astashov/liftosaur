@@ -384,6 +384,152 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
     },
   },
 
+  // --- Live workout ---
+  {
+    name: "start_workout",
+    description:
+      "Start a workout from a program, the same as tapping Start in the app. Without arguments it starts the next day of the current program. Pass week and dayInWeek together for another day.\n\nUse start_workout, log_sets and finish_workout for a workout that belongs to a program, also when the user did it earlier today and tells you about it now: finishing runs the progressions and moves the program to its next day. create_history_record only writes history.\n\nReturns the workout with a setId and target for every set. resumed: true means this workout was already in progress and nothing new was started. If a different workout is in progress, the call fails: read it with get_current_workout and ask the user what to do with it.",
+    annotations: {
+      title: "Start workout",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        programId: { type: "string", description: "Program ID from list_programs. Default: the current program." },
+        week: { type: "number", description: "Week number, starting at 1" },
+        dayInWeek: { type: "number", description: "Day number inside that week, starting at 1" },
+        startTime: {
+          type: "string",
+          description:
+            'When the workout began, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T18:30:00-05:00". Default: now. It can\'t be changed later.',
+        },
+      },
+    },
+  },
+  {
+    name: "get_current_workout",
+    description:
+      "Read the workout in progress: its startTime, how many work sets are completed, and every exercise with its sets. Returns workout: null when there is none. The user can log sets on the phone at the same time, so read it again before you answer a question about it. A workout on a phone that is offline is not visible here.\n\nA set without `completed` is not done yet. Fields that are empty or false are left out. On a set, isAmrap, logRpe and askWeight mean that log_sets must send the reps, the RPE or the weight. `timer` is the rest in seconds. `plates` counts the plates on both sides together. `loading` is there only when the weight and the plates don't say how to load it.",
+    annotations: { title: "Get current workout", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "log_sets",
+    description:
+      "Log one or more sets of the workout in progress, change logged values, or undo a set. All sets are saved, or none. Sending the same call again changes nothing. Returns only the exercises you logged, with the program's changes to their remaining sets.\n\nLog only what the user told you. If a set needs a value they didn't give, such as the reps of an AMRAP set, ask for it.",
+    annotations: {
+      title: "Log sets",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        sets: {
+          type: "array",
+          description:
+            'Sets to log, in the order they were done, e.g. [{"setId": "qwertz", "completed": {"reps": 8, "weight": "135lb", "rir": 2}}]',
+          items: {
+            type: "object",
+            properties: {
+              setId: {
+                type: "string",
+                description:
+                  "The set's id from start_workout or get_current_workout. For an extra set, make up six lowercase letters and also send append: true and entryId.",
+              },
+              entryId: { type: "string", description: "The exercise's entryId. Required with append: true." },
+              append: { type: "boolean", description: "true adds an extra set at the end of that exercise" },
+              completed: {
+                type: ["object", "null"],
+                description:
+                  "What the user did. {} completes the set as prescribed, or with its earlier values after an undo. null marks it as not done. On a completed set, new values replace the old ones, but the program's update script doesn't run again: to run it again, send null first.",
+                properties: {
+                  reps: { type: "number", description: "Reps done. The right side for a unilateral exercise." },
+                  repsLeft: { type: "number", description: "Reps on the left side, only for a unilateral exercise" },
+                  weight: { type: "string", description: 'Weight used, with its unit, e.g. "135lb" or "60kg"' },
+                  rpe: { type: "number", description: "RPE from 0 to 10 in steps of 0.5" },
+                  rir: {
+                    type: "number",
+                    description: "Reps in reserve, instead of rpe. It is saved as RPE: 2 RIR is RPE 8.",
+                  },
+                  setTimer: { type: "number", description: "Seconds held, only for a timed set" },
+                  setTimerLeft: {
+                    type: "number",
+                    description: "Seconds held on the left side, only for a timed set of a unilateral exercise",
+                  },
+                  userVars: {
+                    type: "object",
+                    description:
+                      'A value for each of the exercise\'s promptedVars, e.g. {"rating": 3, "target": "245lb"}. The program asks for them on the last set.',
+                    additionalProperties: { type: ["number", "string"] },
+                  },
+                },
+              },
+            },
+            required: ["setId", "completed"],
+          },
+        },
+      },
+      required: ["sets"],
+    },
+  },
+  {
+    name: "finish_workout",
+    description:
+      "Finish the workout in progress: save it to history, run the progressions, and move the program to its next day. It can't be undone, so call it only when the user says they are done. Sets that aren't logged are saved as not done, and that can make a progression fail: if sets are left, tell the user first. If nothing was done, use discard_workout.\n\nReturns the saved record's id and the next day. Calling it again with the same startTime returns the same result.",
+    annotations: {
+      title: "Finish workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        startTime: {
+          type: "number",
+          description: "The workout's startTime, copied from start_workout or get_current_workout",
+        },
+        endTime: {
+          type: "string",
+          description:
+            'When it ended, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T19:40:00-05:00". Default: now.',
+        },
+        notes: { type: "string", description: "Notes for the whole workout. They replace notes written on the phone." },
+      },
+      required: ["startTime"],
+    },
+  },
+  {
+    name: "discard_workout",
+    description:
+      "Throw away the workout in progress with every set logged in it. Nothing goes to history and the program stays on the same day. It can't be undone, so ask the user first.",
+    annotations: {
+      title: "Discard workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        startTime: {
+          type: "number",
+          description: "The workout's startTime, copied from start_workout or get_current_workout",
+        },
+      },
+      required: ["startTime"],
+    },
+  },
+
   // --- Friends ---
   {
     name: "list_friends",

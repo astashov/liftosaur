@@ -209,6 +209,7 @@ Once connected, you can ask the AI to:
 - **Edit programs** - "Add a fourth day focused on arms" or "Change squat progression to 5/3/1"
 - **Review programs** - "Is my program balanced? Am I hitting enough back volume?"
 - **Log workouts** - "I did 3x5 squats at 225lb and 3x8 bench at 155lb today"
+- **Run a workout** - "Start my next workout", "First set done, 2 reps left in the tank", "I'm done, finish it"
 - **Analyze history** - "Show me my last 10 workouts" or "How has my squat progressed?"
 - **Test progressions** - simulate workouts in the playground to verify the logic works
 - **Manage custom exercises** - create, update, or delete exercises not in the built-in list
@@ -241,6 +242,18 @@ These are the tools the AI assistant can call on your behalf:
 | `create_history_record` | Log a new workout in Liftoscript Workouts format |
 | `update_history_record` | Update an existing workout record |
 | `delete_history_record` | Delete a workout record |
+
+### Live Workout
+
+A workout that runs through these tools is the same one you see on your phone. Finishing it runs your progressions and moves the program to its next day. `create_history_record` only adds a record to your history.
+
+| Tool | What it does |
+|------|-------------|
+| `start_workout` | Start the next day of your program, or any other week and day |
+| `get_current_workout` | Read the workout in progress, with the sets logged so far |
+| `log_sets` | Complete sets, change logged reps, weight, RPE or RIR, undo a set, or add an extra one |
+| `finish_workout` | Save the workout, run the progressions and move to the next day |
+| `discard_workout` | Throw the workout away without saving it |
 
 ### Custom Exercises
 
