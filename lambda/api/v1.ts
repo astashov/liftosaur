@@ -58,6 +58,8 @@ import {
   ApiV1_startWorkout,
   ApiV1_getCurrentWorkout,
   ApiV1_writeSets,
+  ApiV1_writeWorkoutEntry,
+  ApiV1_removeWorkoutEntry,
   ApiV1_finishWorkout,
   ApiV1_discardWorkout,
   ApiV1_getWorkoutSettings,
@@ -856,6 +858,34 @@ export const postV1WorkoutSetsHandler: RouteHandler<
   return withApiAuthAndEvent(event, di, "api-v1-write-workout-sets", async (auth) => {
     return resultToResponse(
       await ApiV1_writeSets(auth.userId, auth.user, getBodyJson(event), getWorkoutContext(event), di)
+    );
+  });
+};
+
+export const postV1WorkoutEntryEndpoint = Endpoint.build("/api/v1/workout/entry");
+export const postV1WorkoutEntryHandler: RouteHandler<
+  IPayload,
+  APIGatewayProxyResult,
+  typeof postV1WorkoutEntryEndpoint
+> = async ({ payload }) => {
+  const { event, di } = payload;
+  return withApiAuthAndEvent(event, di, "api-v1-write-workout-entry", async (auth) => {
+    return resultToResponse(
+      await ApiV1_writeWorkoutEntry(auth.userId, auth.user, getBodyJson(event), getWorkoutContext(event), di)
+    );
+  });
+};
+
+export const deleteV1WorkoutEntryEndpoint = Endpoint.build("/api/v1/workout/entry");
+export const deleteV1WorkoutEntryHandler: RouteHandler<
+  IPayload,
+  APIGatewayProxyResult,
+  typeof deleteV1WorkoutEntryEndpoint
+> = async ({ payload }) => {
+  const { event, di } = payload;
+  return withApiAuthAndEvent(event, di, "api-v1-remove-workout-entry", async (auth) => {
+    return resultToResponse(
+      await ApiV1_removeWorkoutEntry(auth.userId, auth.user, getBodyJson(event), getWorkoutContext(event), di)
     );
   });
 };

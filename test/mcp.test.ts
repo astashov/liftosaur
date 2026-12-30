@@ -19,6 +19,7 @@ import { FollowDao } from "../lambda/dao/followDao";
 import { FriendsFixtures_record } from "./friendsFixtures";
 import { Program_create } from "../src/models/program";
 import { PlannerProgram_evaluateText } from "../src/pages/planner/models/plannerProgram";
+import { IHistoryRecord } from "../src/types";
 import sinon from "sinon";
 import JWT from "jsonwebtoken";
 
@@ -816,6 +817,416 @@ describe("MCP", () => {
       expect(result.statusCode).to.equal(200);
       const body = parseBody(result);
       expect(body.result.isError).to.equal(true);
+    });
+  });
+
+  describe("live workout", () => {
+    const text = `# Week 1
+## Push
+Bench Press / 1x5 100lb, 1x5+ 100lb @8+ / warmup: 1x5 45lb / progress: lp(5lb)
+Lateral Raise / 2x12 20lb / warmup: none
+## Pull
+Bent Over Row / 3x5 90lb`;
+    let token: string;
+    let programId: string;
+
+    beforeEach(async () => {
+      token = await createOauthToken();
+      programId = (await call("create_program", { name: "Sample", text })).id;
+    });
+
+    async function rawCall(name: string, args?: Record<string, unknown>): Promise<any> {
+      const result = await handler(buildMcpEvent(toolCall(name, args), authHeaders(token)), ctx);
+      return parseBody(result).result;
+    }
+
+    async function call(name: string, args?: Record<string, unknown>): Promise<any> {
+      const result = await rawCall(name, args);
+      expect(result.isError, result.content[0].text).to.be.undefined;
+      return result.structuredContent;
+    }
+
+    async function errorOf(name: string, args?: Record<string, unknown>): Promise<string> {
+      const result = await rawCall(name, args);
+      expect(result.isError).to.equal(true);
+      return result.content[0].text;
+    }
+
+    async function updateLiveWorkout(update: (progress: IHistoryRecord) => IHistoryRecord): Promise<void> {
+      const userDao = new UserDao(di);
+      const user = (await userDao.getLimitedById(userId))!;
+      user.storage.progress = [update(user.storage.progress![0])];
+      await userDao.store(user);
+    }
+
+    it("runs a workout from start to finish and moves the program on", async () => {
+      const { resumed, workout } = await call("start_workout", { programId });
+      expect(resumed).to.equal(false);
+      expect(workout.dayName).to.equal("Push");
+      const [first, second] = workout.entries[0].sets;
+
+      const { workout: logged } = await call("log_sets", {
+        sets: [
+          { setId: first.setId, completed: {} },
+          { setId: second.setId, completed: { reps: 7, rir: 2 } },
+        ],
+      });
+      expect(logged.completedSets).to.equal(2);
+      expect(logged.totalSets).to.equal(4);
+      expect(logged.entries.map((e: any) => e.name)).to.deep.equal(["Bench Press"]);
+      expect(logged.entries[0].sets.map((s: any) => s.completed)).to.deep.equal([
+        { reps: 5, weight: "100lb" },
+        { reps: 7, weight: "100lb", rpe: 8 },
+      ]);
+
+      const finished = await call("finish_workout", { startTime: workout.startTime });
+      expect(finished.workout.nextDay.dayName).to.equal("Pull");
+      expect((await call("finish_workout", { startTime: workout.startTime })).workout.id).to.equal(finished.workout.id);
+      const history = await call("get_history");
+      expect(history.records.length).to.equal(1);
+      const program = await call("get_program", { id: programId });
+      expect(program.text).to.include("105lb");
+      expect((await call("get_current_workout")).workout).to.equal(null);
+    });
+
+    it("returns the running workout when it is started again, and refuses another day", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const again = await call("start_workout", { programId });
+      expect(again.resumed).to.equal(true);
+      expect(again.workout.startTime).to.equal(workout.startTime);
+      expect(await errorOf("start_workout", { programId, week: 1, dayInWeek: 2 })).to.include("already in progress");
+    });
+
+    it("leaves out empty and repeated fields", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const [bench, raise] = workout.entries;
+      expect(bench.warmupSets.length).to.equal(1);
+      expect(raise).to.not.have.any.keys("warmupSets", "imageUrl", "notes", "hasUpdateScript");
+      const { setId: _raiseId, ...raiseSet } = raise.sets[0];
+      expect(raiseSet).to.deep.equal({ reps: 12, weight: "20lb", timer: 180 });
+      const { setId: _benchId, ...benchSet } = bench.sets[1];
+      expect(benchSet).to.deep.equal({
+        reps: 5,
+        isAmrap: true,
+        weight: "100lb",
+        rpe: 8,
+        logRpe: true,
+        timer: 180,
+        plates: [
+          { weight: "25lb", num: 2 },
+          { weight: "2.5lb", num: 2 },
+        ],
+      });
+    });
+
+    it("says how to load a weight that the plates can't reach", async () => {
+      const { id } = await call("create_program", { name: "Odd", text: "# Week 1\n## Day 1\nBench Press / 1x5 100lb" });
+      const { workout } = await call("start_workout", { programId: id });
+      const setId = workout.entries[0].sets[0].setId;
+      const { workout: logged } = await call("log_sets", { sets: [{ setId, completed: { weight: "101lb" } }] });
+      expect(logged.entries[0].sets[0].loading).to.include({ total: "100lb", exact: false });
+    });
+
+    it("saves nothing when one set misses a value the program asks for", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const [first, second] = workout.entries[0].sets;
+      const error = await errorOf("log_sets", {
+        sets: [
+          { setId: first.setId, completed: {} },
+          { setId: second.setId, completed: {} },
+        ],
+      });
+      expect(error).to.include("completed.reps, completed.rpe");
+      expect(error).to.include(second.setId);
+      expect((await call("get_current_workout")).workout.completedSets).to.equal(0);
+    });
+
+    it("refuses values it would otherwise drop or store wrong", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const setId = workout.entries[0].sets[0].setId;
+      const errorFor = (completed: unknown): Promise<string> => errorOf("log_sets", { sets: [{ setId, completed }] });
+      expect(await errorFor({ weigth: "90lb" })).to.include("weigth");
+      expect(await errorFor({ rpe: 8.2 })).to.include("steps of 0.5");
+      expect(await errorFor({ rir: 11 })).to.include("0 to 10");
+      expect(await errorFor({ reps: -3 })).to.include("reps");
+      expect(await errorFor({ reps: 2.5 })).to.include("reps");
+      expect(await errorFor({ rir: 2, rpe: 8 })).to.include("not both");
+      expect(await errorOf("log_sets", { sets: [{ setId }] })).to.include("completed");
+      expect(await errorOf("log_sets", {})).to.include("Expected [{");
+      expect((await call("get_current_workout")).workout.completedSets).to.equal(0);
+    });
+
+    it("accepts sets as a JSON string and numbers as strings", async () => {
+      const { workout } = await call("start_workout", { programId, week: "1", dayInWeek: "1" });
+      const setId = workout.entries[0].sets[0].setId;
+      const { workout: logged } = await call("log_sets", {
+        sets: JSON.stringify([{ setId, completed: { reps: "4", weight: "95lb", rir: "0", rpe: null } }]),
+      });
+      expect(logged.entries[0].sets[0].completed).to.deep.equal({ reps: 4, weight: "95lb", rpe: 10 });
+      expect((await call("finish_workout", { startTime: String(workout.startTime) })).workout.dayName).to.equal("Push");
+    });
+
+    it("undoes a set and adds an extra one only once", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId, sets } = workout.entries[1];
+      await call("log_sets", { sets: [{ setId: sets[0].setId, completed: {} }] });
+      const { workout: undone } = await call("log_sets", { sets: [{ setId: sets[0].setId, completed: null }] });
+      expect(undone.completedSets).to.equal(0);
+      expect(undone.entries[0].sets[0]).to.not.have.property("completed");
+
+      const extra = { setId: "kdmwpa", entryId, append: true, completed: { reps: 15 } };
+      await call("log_sets", { sets: [extra] });
+      const { workout: repeated } = await call("log_sets", { sets: [extra] });
+      expect(repeated.entries[0].sets.length).to.equal(3);
+      expect(repeated.entries[0].sets[2].completed).to.deep.equal({ reps: 15, weight: "20lb" });
+    });
+
+    it("records a workout done earlier at the time it was done", async () => {
+      const startTime = "1970-01-01T00:05:00Z";
+      const { workout } = await call("start_workout", { programId, startTime });
+      expect(workout.startTime).to.equal(300000);
+      const endTime = "1970-01-01T00:10:00Z";
+      expect(await errorOf("finish_workout", { startTime: 300000, endTime: "1970-01-01T00:04:00Z" })).to.include(
+        "before the workout started"
+      );
+      const finished = await call("finish_workout", { startTime: 300000, endTime });
+      expect(finished.workout.endTime).to.equal(600000);
+      expect((await call("get_history")).records[0].text).to.include("duration: 300s");
+    });
+
+    it("gives a workout logged afterwards its own duration, and keeps the pauses of one that is ended earlier", async () => {
+      const start = "1970-01-01T00:05:00Z";
+      const { workout } = await call("start_workout", { programId, startTime: start });
+      await call("log_sets", { sets: [{ setId: workout.entries[1].sets[0].setId, completed: {} }] });
+      await call("finish_workout", { startTime: 300000, endTime: "1970-01-01T00:15:00Z" });
+      expect((await call("get_history")).records[0].text).to.include("duration: 600s");
+
+      await call("start_workout", { programId, startTime: "1970-01-01T00:06:00Z" });
+      await updateLiveWorkout((progress) => ({
+        ...progress,
+        intervals: [
+          [370000, 420000],
+          [480000, undefined],
+        ],
+      }));
+      await call("finish_workout", { startTime: 360000, endTime: "1970-01-01T00:09:00Z" });
+      expect((await call("get_history", { limit: "1" })).records[0].text).to.include("duration: 120s");
+    });
+
+    it("refuses start times that are too old, in the future or without a time offset", async () => {
+      const now = Date.UTC(2026, 2, 1, 18);
+      sandbox.restore();
+      sandbox.stub(Date, "now").returns(now);
+      const freeUser = { id: userId, key: "test-sub-key", isClaimed: true, expires: now + 1 };
+      await di.dynamo.put({ tableName: freeUsersTableNames.prod.freeUsers, item: freeUser });
+      token = await createOauthToken();
+      const errorFor = (startTime: string): Promise<string> => errorOf("start_workout", { programId, startTime });
+      expect(await errorFor("2025-02-20T18:00:00Z")).to.include("in the last year");
+      expect(await errorFor("2026-03-01T18:30:00Z")).to.include("not in the future");
+      expect(await errorFor("2026-03-01T09:30:00")).to.include("time offset");
+      expect(await errorFor("yesterday")).to.include("ISO 8601");
+      const { workout } = await call("start_workout", { programId, startTime: "2026-03-01T09:30:00-08:00" });
+      expect(workout.startTime).to.equal(Date.UTC(2026, 2, 1, 17, 30));
+    });
+
+    it("refuses an argument it doesn't know, so that a wrong day is not started", async () => {
+      expect(await errorOf("start_workout", { programId, day: 2 })).to.include("'day'");
+      expect((await call("get_current_workout")).workout).to.equal(null);
+    });
+
+    it("asks for both sides of a unilateral set", async () => {
+      const split = "# Week 1\n## Day 1\nBulgarian Split Squat / 2x10 50lb";
+      const { id } = await call("create_program", { name: "Split", text: split });
+      const { workout } = await call("start_workout", { programId: id });
+      const { setId } = workout.entries[0].sets[0];
+      expect(await errorOf("log_sets", { sets: [{ setId, completed: { reps: 8 } }] })).to.include("completed.repsLeft");
+      const { workout: logged } = await call("log_sets", { sets: [{ setId, completed: { reps: 8, repsLeft: 7 } }] });
+      expect(logged.entries[0].sets[0].completed).to.include({ reps: 8, repsLeft: 7 });
+    });
+
+    it("ignores a prompt that is open on the phone", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const [first, second] = workout.entries[0].sets;
+      await updateLiveWorkout((progress) => ({
+        ...progress,
+        amrapModal: { entryIndex: 0, setIndex: 1, isAmrap: true, logRpe: true, askWeight: false },
+      }));
+      const { workout: logged } = await call("log_sets", { sets: [{ setId: first.setId, completed: { reps: 4 } }] });
+      expect(logged.entries[0].sets.map((s: any) => s.completed?.reps)).to.deep.equal([4, undefined]);
+      const { workout: both } = await call("log_sets", {
+        sets: [{ setId: second.setId, completed: { reps: 7, rpe: 9 } }],
+      });
+      expect(both.completedSets).to.equal(2);
+    });
+
+    it("doesn't call an old workout finished while another one is in progress", async () => {
+      const { workout: old } = await call("start_workout", { programId });
+      await call("finish_workout", { startTime: old.startTime });
+      const { workout } = await call("start_workout", { programId });
+      expect(await errorOf("finish_workout", { startTime: old.startTime })).to.include(
+        `startTime ${workout.startTime}`
+      );
+    });
+
+    const namesOf = (workout: any): string[] => workout.entries.map((e: any) => e.name);
+
+    it("swaps an exercise for today and leaves the program alone", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId, sets } = workout.entries[0];
+      const swap = { entryId, exercise: "Bench Press, Dumbbell" };
+      const { workout: swapped } = await call("update_workout_exercise", swap);
+      expect(swapped.entries[0]).to.include({ entryId, exerciseId: "benchPress_dumbbell", equipment: "dumbbell" });
+      expect(swapped.entries[0].sets.map((s: any) => s.reps)).to.deep.equal([5, 5]);
+      expect((await call("update_workout_exercise", swap)).workout).to.deep.equal(swapped);
+
+      await call("log_sets", { sets: [{ setId: sets[0].setId, completed: { weight: "40lb" } }] });
+      await call("finish_workout", { startTime: workout.startTime });
+      const program = await call("get_program", { id: programId });
+      expect(program.text).to.include("Bench Press / 1x5, 1x5+ @8+ / 100lb");
+      const [record] = (await call("get_history")).records;
+      expect(record.text).to.include("Bench Press, Dumbbell / 1x5 40lb");
+    });
+
+    it("brings back the program sets and progression when an exercise is swapped back", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId } = workout.entries[0];
+      await call("update_workout_exercise", { entryId, exercise: "Push Up" });
+      const { workout: back } = await call("update_workout_exercise", { entryId, exercise: "Bench Press" });
+      const withoutIds = (sets: any[]): any[] => sets.map(({ setId: _setId, ...set }) => set);
+      expect(withoutIds(back.entries[0].sets)).to.deep.equal(withoutIds(workout.entries[0].sets));
+
+      const [first, second] = back.entries[0].sets;
+      await call("log_sets", {
+        sets: [
+          { setId: first.setId, completed: {} },
+          { setId: second.setId, completed: { reps: 5, rpe: 8 } },
+        ],
+      });
+      await call("finish_workout", { startTime: workout.startTime });
+      expect((await call("get_program", { id: programId })).text).to.include("105lb");
+    });
+
+    it("refuses to swap or remove an exercise with completed sets", async () => {
+      const { workout } = await call("start_workout", { programId });
+      const { entryId, sets } = workout.entries[0];
+      const { setId } = sets[0];
+      await call("log_sets", { sets: [{ setId, completed: {} }] });
+      const swap = { entryId, exercise: "Push Up" };
+      expect(await errorOf("update_workout_exercise", swap)).to.include("Bench Press has 1 completed set, and a swap");
+      expect(await errorOf("remove_workout_exercise", { entryId })).to.include("would delete them");
+      expect((await call("update_workout_exercise", { entryId, position: 2 })).workout.completedSets).to.equal(1);
+
+      await call("log_sets", { sets: [{ setId, completed: null }] });
+      const { workout: removed } = await call("remove_workout_exercise", { entryId });
+      expect(namesOf(removed)).to.deep.equal(["Lateral Raise"]);
+      expect(await errorOf("remove_workout_exercise", { entryId })).to.include("No entry");
+    });
+
+    it("adds an exercise once, with the sets it was given", async () => {
+      await call("start_workout", { programId });
+      const add = {
+        exercise: "Bicep Curl, Dumbbell",
+        entryId: "qwertyui",
+        sets: [{ reps: 10, weight: "25lb" }, { reps: "8" }],
+        position: 1,
+      };
+      const { workout: added } = await call("add_workout_exercise", add);
+      expect(namesOf(added)).to.deep.equal(["Bicep Curl", "Bench Press", "Lateral Raise"]);
+      expect(added.entries[0].sets.map((s: any) => [s.reps, s.weight])).to.deep.equal([
+        [10, "25lb"],
+        [8, "25lb"],
+      ]);
+      expect((await call("add_workout_exercise", add)).workout).to.deep.equal(added);
+
+      const { workout: moved } = await call("update_workout_exercise", { entryId: "qwertyui", position: 3 });
+      expect(namesOf(moved)).to.deep.equal(["Bench Press", "Lateral Raise", "Bicep Curl"]);
+    });
+
+    it("starts an added exercise from the sets of last time", async () => {
+      const { workout: first } = await call("start_workout", { programId });
+      const sets = [{ reps: 10, weight: "25lb" }];
+      const { workout } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "abcdefgh", sets });
+      const { setId } = workout.entries[2].sets[0];
+      await call("log_sets", { sets: [{ setId, completed: { weight: "30lb" } }] });
+      await call("finish_workout", { startTime: first.startTime });
+
+      await call("start_workout", { programId });
+      const { workout: second } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "hgfedcba" });
+      const { setId: _setId, ...set } = second.entries[1].sets[0];
+      expect(set).to.include({ reps: 10, weight: "25lb" });
+      expect(set).to.not.have.property("completed");
+    });
+
+    it("doesn't copy the AMRAP and RPE rules of last time to the sets it was given", async () => {
+      const curls = "# Week 1\n## Day 1\nHammer Curl / 1x8-12+ 20lb @8+ / warmup: none";
+      const { id } = await call("create_program", { name: "Curls", text: curls });
+      const { workout: old } = await call("start_workout", { programId: id });
+      const isUnilateral = old.entries[0].sets[0].isUnilateral;
+      const done = { reps: 12, ...(isUnilateral ? { repsLeft: 12 } : {}), rpe: 8 };
+      await call("log_sets", { sets: [{ setId: old.entries[0].sets[0].setId, completed: done }] });
+      await call("finish_workout", { startTime: old.startTime });
+
+      await call("start_workout", { programId });
+      const sets = [{ reps: 10, weight: "25lb" }, { weight: "30lb" }];
+      const { workout } = await call("add_workout_exercise", { exercise: "Hammer Curl", entryId: "abcdefgh", sets });
+      const added = workout.entries[2].sets;
+      expect(added.map((s: any) => [s.reps, s.weight])).to.deep.equal([
+        [10, "25lb"],
+        [10, "30lb"],
+      ]);
+      expect(added[0]).to.not.have.any.keys("isAmrap", "minReps", "rpe", "logRpe");
+      const { workout: logged } = await call("log_sets", { sets: [{ setId: added[0].setId, completed: {} }] });
+      expect(logged.entries[0].sets[0].completed).to.include({ reps: 10, weight: "25lb" });
+    });
+
+    it("finds an exercise by its name, its key or its custom name, with the default equipment", async () => {
+      await call("create_custom_exercise", { name: "Sled Push" });
+      await call("start_workout", { programId });
+      const keyFor = async (exercise: string, entryId: string): Promise<string> => {
+        const { workout } = await call("add_workout_exercise", { exercise, entryId, position: 1 });
+        return workout.entries[0].exerciseId;
+      };
+      expect(await keyFor(" Bench Press ", "aaaaaaaa")).to.equal("benchPress_barbell");
+      expect(await keyFor("benchPress", "bbbbbbbb")).to.equal("benchPress_barbell");
+      expect(await keyFor("benchPress_dumbbell", "cccccccc")).to.equal("benchPress_dumbbell");
+      const { exercises } = await call("list_custom_exercises");
+      expect(await keyFor("sled push", "dddddddd")).to.equal(exercises[0].id);
+      await call("delete_custom_exercise", { id: exercises[0].id });
+      expect(await errorOf("add_workout_exercise", { exercise: "Sled Push", entryId: "eeeeeeee" })).to.include(
+        "is deleted"
+      );
+    });
+
+    it("explains a wrong exercise, id or position", async () => {
+      expect(await errorOf("add_workout_exercise", { exercise: "Squat", entryId: "qwertyui" })).to.include(
+        "no workout"
+      );
+      const { workout } = await call("start_workout", { programId });
+      const { entryId } = workout.entries[0];
+      const errorFor = (args: Record<string, unknown>): Promise<string> => errorOf("add_workout_exercise", args);
+      expect(await errorFor({ entryId: "qwertyui" })).to.include("list_exercises");
+      expect(await errorFor({ exercise: "Moon Press", entryId: "qwertyui" })).to.include(
+        "No exercise is named 'Moon Press'"
+      );
+      expect(await errorFor({ exercise: "Squat" })).to.include("entryId");
+      expect(await errorFor({ exercise: "Squat", entryId: "new-one" })).to.include("8 lowercase letters");
+      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 0 })).to.include("whole number");
+      expect(await errorFor({ exercise: "Squat", entryId: "qwertyui", position: 1.5 })).to.include("'position'");
+      await call("add_workout_exercise", { exercise: "Squat", entryId: "qwertyui" });
+      expect(await errorFor({ exercise: "Hammer Curl", entryId: "qwertyui" })).to.include("already Squat");
+      await call("remove_workout_exercise", { entryId: "qwertyui" });
+      expect(await errorOf("update_workout_exercise", { entryId })).to.include("'exercise'");
+      expect(await errorOf("update_workout_exercise", { entryId: "zzz", position: 1 })).to.include("No entry");
+      expect(namesOf((await call("get_current_workout")).workout)).to.deep.equal(["Bench Press", "Lateral Raise"]);
+    });
+
+    it("discards only the workout it was asked to discard", async () => {
+      const { workout } = await call("start_workout", { programId });
+      expect(await errorOf("discard_workout")).to.include("startTime");
+      expect(await errorOf("discard_workout", { startTime: 5 })).to.include("not the one");
+      await call("discard_workout", { startTime: workout.startTime });
+      expect((await call("get_history")).records.length).to.equal(0);
+      expect(await errorOf("log_sets", { sets: [{ setId: "qwertz", completed: {} }] })).to.include("no workout");
     });
   });
 

@@ -1690,6 +1690,69 @@ Deadlift / 1x5 / 200lb`;
       expect(replay.data.data.workout.entries[0].sets.length).to.equal(4);
     });
 
+    it("adds, moves, swaps and removes an exercise of the live workout", async () => {
+      const started = await startWorkout();
+      const { entryId } = firstWorkingSet(started.data.data.workout);
+      const before = started.data.data.workout.entries.length;
+      const add = {
+        entryId: "qwertyui",
+        append: true,
+        exerciseId: "squat_barbell",
+        sets: [{ reps: 5, weight: "95lb" }],
+      };
+      const added = await req("POST", "/api/v1/workout/entry", add, clientHeaders);
+      expect(added.status).to.equal(200);
+      const last = added.data.data.workout.entries[before];
+      expect(last).to.include({ entryId: "qwertyui", exerciseId: "squat_barbell" });
+      expect(last.sets.map((s: any) => [s.reps, s.weight])).to.deep.equal([[5, "95lb"]]);
+      const repeated = await req("POST", "/api/v1/workout/entry", add, clientHeaders);
+      expect(repeated.data.data.workout.entries.length).to.equal(before + 1);
+
+      const move = { entryId: "qwertyui", index: 0 };
+      const moved = await req("POST", "/api/v1/workout/entry", move, clientHeaders);
+      expect(moved.data.data.workout.entries[0].entryId).to.equal("qwertyui");
+      expect(moved.data.data.workout.entries[1].entryId).to.equal(entryId);
+
+      const swap = { entryId, exerciseId: "legPress_leverageMachine" };
+      const swapped = await req("POST", "/api/v1/workout/entry", swap, clientHeaders);
+      expect(swapped.data.data.workout.entries[1]).to.include(swap);
+
+      const removed = await req("DELETE", "/api/v1/workout/entry", { entryId }, clientHeaders);
+      expect(removed.status).to.equal(200);
+      expect(removed.data.data.workout.entries.length).to.equal(before);
+      const again = await req("DELETE", "/api/v1/workout/entry", { entryId }, clientHeaders);
+      expect(again.status).to.equal(404);
+      expect(again.data.error.code).to.equal("entry_not_found");
+    });
+
+    it("tells app clients which exercise was removed from the live workout", async () => {
+      const started = await startWorkout();
+      const { entryId } = firstWorkingSet(started.data.data.workout);
+      await req("DELETE", "/api/v1/workout/entry", { entryId }, clientHeaders);
+      const stored = UserRow_unpack(
+        await di.dynamo.get<any>({ tableName: userTableNames.prod.users, key: { id: userId } })
+      );
+      const [progressVersions] = Object.values((stored.storage._versions?.progress as any).items) as any[];
+      expect(Object.keys(progressVersions.entries.deleted)).to.deep.equal([entryId]);
+    });
+
+    it("refuses to change the exercise of completed sets, or a write that says nothing to change", async () => {
+      const started = await startWorkout();
+      const { entryId, setId } = firstWorkingSet(started.data.data.workout);
+      const write = (body: unknown): Promise<{ status: number; data: any }> =>
+        req("POST", "/api/v1/workout/entry", body, clientHeaders);
+      expect((await write({ entryId })).data.error.message).to.include("'index'");
+      expect((await write({ entryId, index: 0, sets: [{ reps: 5 }] })).data.error.message).to.include("append");
+      expect((await write({ entryId, exerciseId: "moonPress" })).status).to.equal(400);
+
+      await req("POST", "/api/v1/workout/set", { setId, completed: { reps: 5 } }, clientHeaders);
+      const swapped = await write({ entryId, exerciseId: "legPress_leverageMachine" });
+      expect(swapped.status).to.equal(409);
+      expect(swapped.data.error.code).to.equal("entry_has_completed_sets");
+      const removed = await req("DELETE", "/api/v1/workout/entry", { entryId }, clientHeaders);
+      expect(removed.data.error.code).to.equal("entry_has_completed_sets");
+    });
+
     it("rejects an appended setId that isn't the app's uid format", async () => {
       const started = await startWorkout();
       const { entryId } = firstWorkingSet(started.data.data.workout);

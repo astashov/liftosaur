@@ -384,6 +384,237 @@ const mcpToolsWithoutOutputSchema: Omit<IMcpToolDef, "outputSchema">[] = [
     },
   },
 
+  // --- Live workout ---
+  {
+    name: "start_workout",
+    description:
+      "Start a workout from a program, the same as tapping Start in the app. Without arguments it starts the next day of the current program. Pass week and dayInWeek together for another day.\n\nUse start_workout, log_sets and finish_workout for a workout that belongs to a program, also when the user did it earlier today and tells you about it now: finishing runs the progressions and moves the program to its next day. create_history_record only writes history.\n\nReturns the workout with a setId and target for every set. resumed: true means this workout was already in progress and nothing new was started. If a different workout is in progress, the call fails: read it with get_current_workout and ask the user what to do with it.",
+    annotations: {
+      title: "Start workout",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        programId: { type: "string", description: "Program ID from list_programs. Default: the current program." },
+        week: { type: "number", description: "Week number, starting at 1" },
+        dayInWeek: { type: "number", description: "Day number inside that week, starting at 1" },
+        startTime: {
+          type: "string",
+          description:
+            'When the workout began, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T18:30:00-05:00". Default: now. It can\'t be changed later. If you send it, also send endTime to finish_workout.',
+        },
+      },
+    },
+  },
+  {
+    name: "get_current_workout",
+    description:
+      "Read the workout in progress: its startTime, how many work sets are completed, and every exercise with its sets. Returns workout: null when there is none. The user can log sets on the phone at the same time, so read it again before you answer a question about it. A workout on a phone that is offline is not visible here.\n\nA set without `completed` is not done yet. Fields that are empty or false are left out. On a set, isAmrap, logRpe and askWeight mean that log_sets must send the reps, the RPE or the weight. A set without `reps` or `weight` needs that value too. isUnilateral means the set is done once per side, and log_sets takes both reps and repsLeft. `timer` is the rest in seconds. `plates` counts the plates on both sides together. `loading` is there only when the weight and the plates don't say how to load it.",
+    annotations: { title: "Get current workout", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "log_sets",
+    description:
+      "Log one or more sets of the workout in progress, change logged values, or undo a set. All sets are saved, or none. Sending the same call again changes nothing. Returns only the exercises you logged, with the program's changes to their remaining sets.\n\nLog only what the user told you. If a set needs a value they didn't give, such as the reps of an AMRAP set, ask for it.",
+    annotations: {
+      title: "Log sets",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        sets: {
+          type: "array",
+          description:
+            'Sets to log, in the order they were done, e.g. [{"setId": "qwertz", "completed": {"reps": 8, "weight": "135lb", "rir": 2}}]',
+          items: {
+            type: "object",
+            properties: {
+              setId: {
+                type: "string",
+                description:
+                  "The set's id from start_workout or get_current_workout. For an extra set, make up six lowercase letters and also send append: true and entryId. Use new letters for every extra set: the same ones change the set you added before.",
+              },
+              entryId: { type: "string", description: "The exercise's entryId. Required with append: true." },
+              append: { type: "boolean", description: "true adds an extra set at the end of that exercise" },
+              completed: {
+                type: ["object", "null"],
+                description:
+                  "What the user did. {} completes the set as prescribed, or with its earlier values after an undo. null marks it as not done. On a completed set, new values replace the old ones, but the program's update script doesn't run again: to run it again, send null first.",
+                properties: {
+                  reps: { type: "number", description: "Reps done. The right side for a unilateral exercise." },
+                  repsLeft: { type: "number", description: "Reps on the left side, only for a unilateral exercise" },
+                  weight: { type: "string", description: 'Weight used, with its unit, e.g. "135lb" or "60kg"' },
+                  rpe: { type: "number", description: "RPE from 0 to 10 in steps of 0.5" },
+                  rir: {
+                    type: "number",
+                    description: "Reps in reserve, instead of rpe. It is saved as RPE: 2 RIR is RPE 8.",
+                  },
+                  setTimer: { type: "number", description: "Seconds held, only for a timed set" },
+                  setTimerLeft: {
+                    type: "number",
+                    description: "Seconds held on the left side, only for a timed set of a unilateral exercise",
+                  },
+                  userVars: {
+                    type: "object",
+                    description:
+                      'A value for each of the exercise\'s promptedVars, e.g. {"rating": 3, "target": "245lb"}. The program asks for them on the last set.',
+                    additionalProperties: { type: ["number", "string"] },
+                  },
+                },
+              },
+            },
+            required: ["setId", "completed"],
+          },
+        },
+      },
+      required: ["sets"],
+    },
+  },
+  {
+    name: "add_workout_exercise",
+    description:
+      "Add an exercise to the workout in progress, for today only. The program doesn't change: to change it for good, use update_program. Returns the whole workout.",
+    annotations: {
+      title: "Add exercise to workout",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        exercise: {
+          type: "string",
+          description:
+            'Exercise and equipment as list_exercises shows them, e.g. "Bench Press, Dumbbell", or the name of a custom exercise',
+        },
+        entryId: {
+          type: "string",
+          description:
+            "Make up eight lowercase letters, new ones for every exercise you add. If you got no reply, send the same ones again: the exercise is added only once.",
+        },
+        sets: {
+          type: "array",
+          description:
+            'Target sets, e.g. [{"reps": 10, "weight": "40lb"}, {"reps": 10}]. Reps or a weight you leave out come from the set before it, and for the first set from the last time the user did this exercise. If they never did it, give both. Default: one set like last time.',
+          items: {
+            type: "object",
+            properties: {
+              reps: { type: "number", description: "Target reps" },
+              weight: { type: "string", description: 'Target weight with its unit, e.g. "40lb"' },
+            },
+          },
+        },
+        position: { type: "number", description: "Place in the workout, starting at 1. Default: at the end." },
+      },
+      required: ["exercise", "entryId"],
+    },
+  },
+  {
+    name: "update_workout_exercise",
+    description:
+      "Swap an exercise of the workout in progress for another one, or move it to another place, for today only. Use it when a machine is taken or an exercise hurts. The program doesn't change.\n\nA swap keeps the sets and reps and finds a weight for the new exercise from its last workout or its 1RM. Check that weight with the user. The old exercise doesn't progress from this workout, unless the user has turned that on in the app. Swapping back to the old exercise brings back its program sets and its progression. Some sets get new setIds after a swap, so use the ones in the reply.\n\nAn exercise with completed sets can't be swapped, because those sets would be logged under the wrong name. Add the new exercise with add_workout_exercise and leave the rest of the old one undone. Returns the whole workout.",
+    annotations: {
+      title: "Swap or move workout exercise",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        entryId: { type: "string", description: "The exercise's entryId from get_current_workout" },
+        exercise: {
+          type: "string",
+          description:
+            'The new exercise, as list_exercises shows it, e.g. "Bench Press, Dumbbell", or the name of a custom exercise',
+        },
+        position: { type: "number", description: "New place in the workout, starting at 1" },
+      },
+      required: ["entryId"],
+    },
+  },
+  {
+    name: "remove_workout_exercise",
+    description:
+      "Remove an exercise from the workout in progress, for today only. The program doesn't change, and the exercise doesn't progress from this workout. An exercise with completed sets can't be removed. Returns the rest of the workout. If you got no reply and the next call says 'No entry', it is already removed.",
+    annotations: {
+      title: "Remove exercise from workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        entryId: { type: "string", description: "The exercise's entryId from get_current_workout" },
+      },
+      required: ["entryId"],
+    },
+  },
+  {
+    name: "finish_workout",
+    description:
+      "Finish the workout in progress: save it to history, run the progressions, and move the program to its next day. It can't be undone, so call it only when the user says they are done. Sets that aren't logged are saved as not done, and that can make a progression fail: if sets are left, tell the user first. If nothing was done, use discard_workout.\n\nReturns the saved record's id and the next day. Calling it again with the same startTime returns the same result.",
+    annotations: {
+      title: "Finish workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        startTime: {
+          type: "number",
+          description: "The workout's startTime, copied from start_workout or get_current_workout",
+        },
+        endTime: {
+          type: "string",
+          description:
+            'When it ended, if that was earlier: ISO 8601 with a time zone, e.g. "2026-03-01T19:40:00-05:00". Default: now.',
+        },
+        notes: { type: "string", description: "Notes for the whole workout. They replace notes written on the phone." },
+      },
+      required: ["startTime"],
+    },
+  },
+  {
+    name: "discard_workout",
+    description:
+      "Throw away the workout in progress with every set logged in it. Nothing goes to history and the program stays on the same day. It can't be undone, so ask the user first.",
+    annotations: {
+      title: "Discard workout",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      properties: {
+        startTime: {
+          type: "number",
+          description: "The workout's startTime, copied from start_workout or get_current_workout",
+        },
+      },
+      required: ["startTime"],
+    },
+  },
+
   // --- Friends ---
   {
     name: "list_friends",

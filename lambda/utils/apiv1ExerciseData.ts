@@ -1,9 +1,9 @@
 import * as v from "valibot";
 import { UserDao, ILimitedUserDao } from "../dao/userDao";
 import { IDI } from "./di";
-import { IExerciseDataValue, ISettings, VExerciseDataValue, VMuscle } from "../../src/types";
+import { IExerciseDataValue, ISettings, VExerciseDataValue, VMuscle, IExerciseType } from "../../src/types";
 import { Weight_print } from "../../src/models/weight";
-import { Exercise_fromKey, Exercise_toKey, Exercise_find } from "../../src/models/exercise";
+import { Exercise_fromKey, Exercise_toKey, Exercise_find, Exercise_findById } from "../../src/models/exercise";
 import { Equipment_isBuiltIn } from "../../src/models/equipment";
 import { MathUtils_roundFloat, MathUtils_clamp } from "../../src/utils/math";
 import {
@@ -198,6 +198,27 @@ function validateExerciseKey(settings: ISettings, key: string): IApiResult<void>
     );
   }
   return ok(undefined);
+}
+
+export function ApiV1_parseExerciseKey(settings: ISettings, key: string): IApiResult<IExerciseType> {
+  const separator = key.lastIndexOf("_");
+  const custom = settings.exercises[key] ?? (separator > 0 ? settings.exercises[key.slice(0, separator)] : undefined);
+  if (custom == null) {
+    const valid = validateExerciseKey(settings, key);
+    if (!valid.success) {
+      return valid;
+    }
+    const { id, equipment } = Exercise_fromKey(key);
+    return ok({ id, equipment: equipment ?? Exercise_findById(id, settings.exercises)?.defaultEquipment });
+  }
+  if (custom.isDeleted) {
+    return err(400, "invalid_input", `Custom exercise '${custom.name}' is deleted`);
+  }
+  const equipment = custom.id === key ? custom.defaultEquipment : key.slice(separator + 1);
+  if (equipment != null && !isKnownEquipment(settings, equipment)) {
+    return err(400, "invalid_input", `Unknown equipment '${equipment}' in key '${key}'`);
+  }
+  return ok({ id: custom.id, equipment });
 }
 
 // Resolves the per-gym equipment override. Validation only runs on an explicitly-provided record — an

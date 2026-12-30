@@ -123,6 +123,7 @@ Behind the plugin is the Liftosaur MCP server. MCP (Model Context Protocol) is a
 
 - **Programs**: list your programs, read a program's Liftoscript source, create a program, update it, or delete it.
 - **Workout history**: list your workouts with date filters, read one workout, log a new workout, edit one, or delete one.
+- **Live workout**: start a workout, read the one in progress, log sets with reps, weight and RPE or RIR, swap, add, move or remove an exercise, and finish or discard it.
 - **Custom exercises**: list, read, create, update and delete your custom exercises.
 - **Gyms and equipment**: list your gyms, add one, rename one or make it current, and edit bars, plates and fixed weights.
 - **Exercise settings**: read and set your 1RM, weight rounding, equipment and notes per exercise.
@@ -140,6 +141,14 @@ Ask for the program you want. The assistant reads the Liftoscript reference, wri
 To change a program, describe the change. The assistant reads your current program with `get_program`, edits the Liftoscript, and saves it with `update_program`.
 
 To check balance, ask for `get_program_stats`. It returns volume per muscle group and session length.
+
+### Run a workout with an assistant
+
+Say "start my next workout". The assistant starts it with `start_workout`, and it shows up on your phone too after a [sync](/features/sync-and-offline). Then tell it what you did, like "first set done" or "8 reps, 2 left in the tank". It logs the sets with `log_sets`, and you can log others on the phone in the same workout.
+
+If a machine is taken or a lift hurts, say "swap bench press for dumbbell press". `update_workout_exercise` changes it for this workout only, and your program stays as it is. An exercise with completed sets keeps its name, so the assistant adds the new one next to it.
+
+When you say you are done, `finish_workout` saves the workout, runs your progressions and moves the program to its next day. This also works for a workout you did earlier: tell the assistant when it began and ended.
 
 ### Build a dashboard with an assistant
 
@@ -2868,6 +2877,7 @@ The endpoints under `/api/v1/workout/*` run the program engine on the server. Yo
 - `POST /api/v1/workout/start` starts it.
 - `POST /api/v1/workout/set` logs one set by `setId`. `POST /api/v1/workout/sets` logs several in one call.
 - `POST /api/v1/workout/finish` saves it, runs progressions and advances the next-workout pointer.
+- `POST /api/v1/workout/entry` swaps, moves or adds an exercise in the live workout. `DELETE /api/v1/workout/entry` removes one.
 - `GET /api/v1/workout/current` returns the live workout, so your app can pick up sets logged on the phone.
 - `DELETE /api/v1/workout/current` discards the live workout.
 
