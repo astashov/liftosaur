@@ -1592,6 +1592,16 @@ Deadlift / 1x5 / 200lb`;
       expect(record.source).to.equal("test-client/1.2.0");
     });
 
+    it("bumps the history version on finish, so app clients pull the finished workout", async () => {
+      const started = await startWorkout();
+      const startTime = started.data.data.workout.startTime;
+      await req("POST", "/api/v1/workout/finish", { startTime }, clientHeaders);
+      const stored = UserRow_unpack(
+        await di.dynamo.get<any>({ tableName: userTableNames.prod.users, key: { id: userId } })
+      );
+      expect(Object.keys((stored.storage._versions?.history as any)?.items ?? {})).to.deep.equal([`${startTime}`]);
+    });
+
     it("treats a replayed finish as idempotent", async () => {
       const started = await startWorkout();
       const startTime = started.data.data.workout.startTime;
