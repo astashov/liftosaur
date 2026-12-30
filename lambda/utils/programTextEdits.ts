@@ -1,13 +1,30 @@
 import * as v from "valibot";
 import { IEither } from "../../src/utils/types";
 import { LineDiff_diff } from "../../src/utils/lineDiff";
+import { issuesToMessage } from "./apiv1Common";
+
+const VEditText = v.pipe(
+  v.string(),
+  v.transform((text) => text.replace(/\r\n/g, "\n"))
+);
+
+// Some MCP clients send booleans as strings, and null for a field they don't use.
+const VLenientBoolean = v.nullish(
+  v.union([
+    v.boolean(),
+    v.pipe(
+      v.picklist(["true", "false"]),
+      v.transform((value) => value === "true")
+    ),
+  ])
+);
 
 const VProgramTextEdits = v.pipe(
   v.array(
     v.object({
-      oldText: v.pipe(v.string(), v.minLength(1)),
-      newText: v.string(),
-      replaceAll: v.optional(v.boolean()),
+      oldText: v.pipe(VEditText, v.minLength(1)),
+      newText: VEditText,
+      replaceAll: VLenientBoolean,
     })
   ),
   v.minLength(1)
@@ -21,7 +38,7 @@ export function ProgramTextEdits_parse(raw: unknown): IEither<IProgramTextEdit[]
     ? { success: true, data: parsed.output }
     : {
         success: false,
-        error: `'edits' must be a non-empty array like [{"oldText": "Squat / 3x5", "newText": "Squat / 5x5"}]`,
+        error: `Invalid 'edits'. ${issuesToMessage(parsed.issues)}. Expected [{"oldText": "Squat / 3x5", "newText": "Squat / 5x5"}]`,
       };
 }
 
@@ -38,10 +55,10 @@ function lineNumberAt(text: string, position: number): number {
 }
 
 // An insertion keeps oldText inside newText, so after a lost reply a repeat would still match and insert twice.
-function isAppliedAt(text: string, edit: IProgramTextEdit, position: number): boolean {
-  const offset = edit.newText.indexOf(edit.oldText);
-  const start = position - offset;
-  return offset !== -1 && start >= 0 && text.startsWith(edit.newText, start);
+function isInsideNewText(text: string, edit: IProgramTextEdit, position: number): boolean {
+  return findAll(edit.newText, edit.oldText).some(
+    (offset) => position >= offset && text.startsWith(edit.newText, position - offset)
+  );
 }
 
 function applyEdit(text: string, edit: IProgramTextEdit): IEither<string, string> {
@@ -50,11 +67,20 @@ function applyEdit(text: string, edit: IProgramTextEdit): IEither<string, string
   }
   const positions = findAll(text, edit.oldText);
   if (positions.length === 0) {
-    const maybeApplied =
-      edit.newText !== "" && text.includes(edit.newText) ? ", but newText is, so it may be done" : "";
+    const newTextPosition = edit.newText !== "" ? text.indexOf(edit.newText) : -1;
     return {
       success: false,
-      error: `oldText is not in the program${maybeApplied}. Read the program again with get_program and copy the text exactly`,
+      error:
+        newTextPosition !== -1
+          ? `oldText is not in the program, but newText is, on line ${lineNumberAt(text, newTextPosition)}. Read the program again with get_program to see if this edit is already done`
+          : "oldText is not in the program. Read the program again with get_program and copy the text exactly",
+    };
+  }
+  const pending = positions.filter((p) => !isInsideNewText(text, edit, p));
+  if (pending.length === 0) {
+    return {
+      success: false,
+      error: `newText is already on line ${lineNumberAt(text, positions[0])}, so this edit looks done. To add another copy, put more of the text around it in oldText`,
     };
   }
   if (positions.length > 1 && !edit.replaceAll) {
@@ -63,10 +89,6 @@ function applyEdit(text: string, edit: IProgramTextEdit): IEither<string, string
       success: false,
       error: `oldText is in the program ${positions.length} times (lines ${lines}). Add the lines around it until it matches once, or set replaceAll to change every place`,
     };
-  }
-  const pending = positions.filter((p) => !isAppliedAt(text, edit, p));
-  if (pending.length === 0) {
-    return { success: false, error: "the program already has newText there, so this edit is done" };
   }
   const result = pending.reduceRight(
     (memo, p) => memo.slice(0, p) + edit.newText + memo.slice(p + edit.oldText.length),

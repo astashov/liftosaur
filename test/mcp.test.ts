@@ -810,7 +810,7 @@ describe("MCP", () => {
         for (const bad of [undefined, "3x8 -> 4x8", [], [{ oldText: "3x8" }]]) {
           const result = await call("edit_program", { id, edits: bad });
           expect(result.isError).to.equal(true);
-          expect(result.text).to.include("'edits' must be a non-empty array");
+          expect(result.text).to.include("Invalid 'edits'").and.to.not.include("get_liftoscript_reference");
         }
       });
 

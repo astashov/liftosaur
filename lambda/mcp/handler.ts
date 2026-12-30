@@ -343,7 +343,7 @@ async function handleToolCall(
     const hint =
       toolName === "create_program" ||
       toolName === "update_program" ||
-      toolName === "edit_program" ||
+      (toolName === "edit_program" && result.error.code === "parse_error") ||
       toolName === "run_playground"
         ? "\n\nHint: If you haven't read the Liftoscript reference yet, call get_liftoscript_reference first."
         : toolName === "create_dashboard" || toolName === "update_dashboard" || toolName === "run_dashboard"

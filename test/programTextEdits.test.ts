@@ -65,15 +65,22 @@ describe("programTextEdits", () => {
       return errorOf([edit], once.success ? once.data : "");
     }
 
-    it("says a replacement may be done", () => {
-      expect(repeat({ oldText: "3x20 15lb", newText: "3x20 20lb" })).to.include("but newText is, so it may be done");
+    it("says where the new text of a replacement is", () => {
+      expect(repeat({ oldText: "3x20 15lb", newText: "3x20 20lb" })).to.include("but newText is, on line 9");
     });
 
     it("doesn't insert the same line twice", () => {
       const pushdown = "\nTriceps Pushdown / 3x12 40lb";
       const oldText = "Lateral Raise / 3x20 15lb";
-      expect(repeat({ oldText, newText: oldText + pushdown })).to.include("this edit is done");
-      expect(repeat({ oldText: "100lb", newText: "100lb 90s", replaceAll: true })).to.include("this edit is done");
+      expect(repeat({ oldText, newText: oldText + pushdown })).to.include("looks done");
+      expect(repeat({ oldText: "100lb", newText: "100lb 90s", replaceAll: true })).to.include("looks done");
+    });
+
+    it("doesn't insert a block twice when the block holds the old text again", () => {
+      const oldText = "Lateral Raise / 3x20 15lb";
+      const newText = `${oldText}\n\n## Push 2\nBench Press / 3x8 80lb\n${oldText}`;
+      expect(repeat({ oldText, newText })).to.include("looks done");
+      expect(repeat({ oldText, newText, replaceAll: true })).to.include("looks done");
     });
   });
 
@@ -88,7 +95,23 @@ describe("programTextEdits", () => {
     expect(result).to.deep.equal({ success: true, data: PROGRAM.replace("Lateral Raise / 3x20 15lb\n", "") });
   });
 
-  it("explains the expected shape when edits are malformed", () => {
+  it("accepts replaceAll as a string or null, and Windows line ends", () => {
+    const parsed = ProgramTextEdits_parse([
+      { oldText: "a\r\nb", newText: "c\r\nd", replaceAll: "true" },
+      { oldText: "a", newText: "", replaceAll: null },
+    ]);
+    expect(parsed).to.deep.equal({
+      success: true,
+      data: [
+        { oldText: "a\nb", newText: "c\nd", replaceAll: true },
+        { oldText: "a", newText: "", replaceAll: null },
+      ],
+    });
+  });
+
+  it("names the wrong field and explains the expected shape when edits are malformed", () => {
+    const wrongField = ProgramTextEdits_parse([{ oldText: "a", newText: "b", replaceAll: "yes" }]);
+    expect(wrongField.success ? "" : wrongField.error).to.include("replaceAll");
     for (const raw of [undefined, [], "text", [{ oldText: "", newText: "a" }], [{ old: "a", new: "b" }]]) {
       const parsed = ProgramTextEdits_parse(raw);
       expect(parsed.success).to.equal(false);
