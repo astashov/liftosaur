@@ -12,6 +12,7 @@ import {
 import { PlannerProgramExercise_currentDescription } from "../../pages/planner/models/plannerProgramExercise";
 import { IPlannerProgramExercise, IPlannerState, IPlannerUi } from "../../pages/planner/models/types";
 import { IHistoryEntry, ISettings, IStats } from "../../types";
+import { Effort_scale } from "../../models/effort";
 import { StringUtils_dashcase } from "../../utils/string";
 import { ExerciseImage } from "../exerciseImage";
 import { HistoryRecordSetsView } from "../historyRecordSets";
@@ -182,7 +183,12 @@ export const ProgramPreviewTabExercise = memo(function ProgramPreviewTabExercise
           )}
         </View>
         <View className="mt-1 ml-1">
-          <HistoryRecordSetsView sets={props.entry.sets} units={props.settings.units} isNext={true} />
+          <HistoryRecordSetsView
+            sets={props.entry.sets}
+            units={props.settings.units}
+            effortScale={Effort_scale(props.settings)}
+            isNext={true}
+          />
         </View>
       </View>
       {!!exerciseNotes && (

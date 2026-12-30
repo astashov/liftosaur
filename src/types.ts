@@ -1796,6 +1796,10 @@ const _VGymMatches: IEquals<v.InferOutput<typeof _VGym>, IGym> = true;
 void _VGymMatches;
 export const VGym: v.GenericSchema<IGym> = _VGym;
 
+export const effortScales = ["rpe", "rir"] as const;
+export const VEffortScale = v.picklist(effortScales);
+export type IEffortScale = v.InferOutput<typeof VEffortScale>;
+
 export interface IWorkoutSettings {
   targetType: ITargetType;
   shouldHideGraphs?: boolean;
@@ -1805,6 +1809,7 @@ export interface IWorkoutSettings {
   showWorkoutNotes?: boolean;
   showExerciseNotes?: boolean;
   shouldCollapseSets?: boolean;
+  effortScale?: IEffortScale;
 }
 const _VWorkoutSettings = v.object({
   targetType: VTargetType,
@@ -1815,6 +1820,7 @@ const _VWorkoutSettings = v.object({
   showWorkoutNotes: v.optional(v.boolean()),
   showExerciseNotes: v.optional(v.boolean()),
   shouldCollapseSets: v.optional(v.boolean()),
+  effortScale: v.optional(VEffortScale),
 });
 const _VWorkoutSettingsMatches: IEquals<v.InferOutput<typeof _VWorkoutSettings>, IWorkoutSettings> = true;
 void _VWorkoutSettingsMatches;

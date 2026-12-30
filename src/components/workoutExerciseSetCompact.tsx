@@ -8,6 +8,7 @@ import { Tailwind_semantic } from "../utils/tailwindConfig";
 import { InputNumber2 } from "./inputNumber2";
 import { InputWeight2 } from "./inputWeight2";
 import { WorkoutExerciseUtils_getBgColor50 } from "../utils/workoutExerciseUtils";
+import { Effort_scale } from "../models/effort";
 import type { IWorkoutExerciseSetBodyProps } from "./workoutExerciseSet";
 import {
   RpeWeightHint,
@@ -149,9 +150,10 @@ export function WorkoutExerciseSetCompact(props: IWorkoutExerciseSetBodyProps): 
             <WorkoutExerciseSetRpeTime
               set={set}
               isUnilateral={isUnilateral}
-              completedRpeValue={props.completedRpeValue}
+              effortScale={Effort_scale(props.settings)}
               width={columnWidths.rpe}
               onEditSetTimer={props.onEditSetTimer}
+              onPressRir={props.onToggleExpand}
             />
           ) : null}
 

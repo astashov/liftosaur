@@ -16,7 +16,8 @@ import { InternalLink } from "../internalLink";
 import { IUser } from "../models/user";
 import { ClipboardUtils_copy } from "../utils/clipboard";
 import { Share_generateProfileLink } from "../models/share";
-import { IImportSession, ILengthUnit, ISettings, IStats, ISubscription, IUnit } from "../types";
+import { IEffortScale, IImportSession, ILengthUnit, ISettings, IStats, ISubscription, IUnit } from "../types";
+import { Effort_scale } from "../models/effort";
 import { WhatsNew_showWhatsNew } from "../models/whatsnewUtils";
 import { ImporterStorage } from "./importerStorage";
 import { ImporterProgram } from "./importerProgram";
@@ -250,6 +251,30 @@ function ScreenSettingsInner(props: IProps): JSX.Element {
         value={Rm1Formula_name(Rm1Formula_fromSettings(props.settings))}
         onClick={() => props.dispatch(Thunk_pushScreen("rm1Formula"))}
         shouldShowRightArrow={true}
+      />
+      <MenuItemEditable
+        type="select"
+        name="Effort Scale"
+        value={Effort_scale(props.settings)}
+        values={[
+          ["rpe", "RPE"],
+          ["rir", "RIR"],
+        ]}
+        nextLine={
+          <View className="pb-1" style={{ marginTop: -8 }}>
+            <Text className="text-xs text-text-secondary">RIR logs reps in reserve with one tap after each set</Text>
+          </View>
+        }
+        onChange={(newValue) => {
+          props.dispatch({
+            type: "UpdateSettings",
+            lensRecording: lb<ISettings>()
+              .p("workoutSettings")
+              .p("effortScale")
+              .record(newValue as IEffortScale),
+            desc: "Change effort scale",
+          });
+        }}
       />
       <MenuItem
         name="Notifications"

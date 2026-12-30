@@ -9,6 +9,7 @@ import { TimeUtils_formatMMSS } from "../utils/time";
 import { WorkoutExerciseSetTarget } from "./workoutExerciseSetFields";
 import { ExerciseImage } from "./exerciseImage";
 import { Exercise_get, Exercise_nameWithEquipment } from "../models/exercise";
+import { Effort_scale } from "../models/effort";
 import {
   Thunk_recordSetTimer,
   Thunk_checkSetTimer,
@@ -193,7 +194,7 @@ export function SetTimerBannerContent(props: ISetTimerBannerContentProps): JSX.E
               Set {setIndex + 1} of {entry.sets.length}
               {" - "}
             </Text>
-            <WorkoutExerciseSetTarget set={set} setType="program" />
+            <WorkoutExerciseSetTarget set={set} setType="program" effortScale={Effort_scale(settings)} />
             {sideLabel != null && (
               <Text
                 className="text-sm font-semibold text-text-cardyellow"

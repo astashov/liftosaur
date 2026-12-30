@@ -25,10 +25,10 @@ import { IPlannerProgramExercise } from "../pages/planner/models/types";
 import { updateProgress } from "../models/state";
 import { lb, LensBuilder } from "lens-shmens";
 import { WorkoutExerciseSet, computeSetColumnWidths } from "./workoutExerciseSet";
+import { Effort_canRate, Effort_scale, Effort_setToRate } from "../models/effort";
 import { Reps_isFinishedSet, Reps_addSet } from "../models/set";
 import { WarmupScheme_addSet } from "../models/warmupScheme";
-import { n } from "../utils/math";
-import { TimeUtils_formatMMSS } from "../utils/time";
+import { WorkoutSetResultColumn_build } from "../utils/workoutSetResultColumn";
 import { IconPlus2 } from "./icons/iconPlus2";
 import { Tailwind_colors } from "../utils/tailwindConfig";
 import { IByExercise } from "../pages/planner/plannerEvaluator";
@@ -129,43 +129,14 @@ function WorkoutExerciseAllSetsInner(props: IWorkoutExerciseAllSets): JSX.Elemen
   );
   const isUnilateral = Exercise_getIsUnilateral(props.exerciseType, props.settings);
   const remValue = useRem();
-  const rpeLabel = useMemo(() => {
-    const allSets = [...sets, ...warmupSets];
-    let longest = "";
-    for (const s of allSets) {
-      if (s.completedRpe != null) {
-        const label = `@${n(s.completedRpe)}`;
-        if (label.length > longest.length) {
-          longest = label;
-        }
-      }
-      if (s.completedSetTimer != null) {
-        const label = TimeUtils_formatMMSS(s.completedSetTimer * 1000);
-        if (label.length > longest.length) {
-          longest = label;
-        }
-      }
-    }
-    return longest;
-  }, [sets, warmupSets]);
-  const rpeColumnLabel = useMemo(() => {
-    const allSets = [...sets, ...warmupSets];
-    const hasRpe = allSets.some((s) => s.completedRpe != null);
-    const hasTime = allSets.some((s) => s.completedSetTimer != null);
-    if (hasRpe && hasTime) {
-      return "RPE/Time";
-    }
-    return hasTime ? "Time" : "RPE";
-  }, [sets, warmupSets]);
-  // The column must fit both the recorded values and its header, so size it by whichever is wider.
-  const rpeColumnWidthLabel =
-    rpeLabel.length === 0 ? "" : rpeLabel.length >= rpeColumnLabel.length ? rpeLabel : rpeColumnLabel;
-  const hasTime = rpeColumnLabel.indexOf("Time") >= 0;
+  const effortScale = Effort_scale(props.settings);
+  const resultColumn = WorkoutSetResultColumn_build(sets, warmupSets, effortScale);
   const columnWidths = useMemo(() => {
-    const widths = computeSetColumnWidths(remValue, isUnilateral, rpeColumnWidthLabel);
+    const widths = computeSetColumnWidths(remValue, isUnilateral, resultColumn.widestText);
     // Time values (mm:ss) and the tap target read better with a touch more room than RPE.
-    return hasTime ? { ...widths, rpe: widths.rpe + Math.round(0.75 * remValue) } : widths;
-  }, [remValue, isUnilateral, rpeColumnWidthLabel, hasTime]);
+    return resultColumn.hasTime ? { ...widths, rpe: widths.rpe + Math.round(0.75 * remValue) } : widths;
+  }, [remValue, isUnilateral, resultColumn.widestText, resultColumn.hasTime]);
+  const setToRate = props.isCurrentProgress ? Effort_setToRate(sets) : undefined;
   const lbWarmupSetByIndex = useMemo(
     () => warmupSets.map((_, i) => props.lbWarmupSets.i(i)),
     [props.lbWarmupSets, warmupSets.length]
@@ -256,7 +227,7 @@ function WorkoutExerciseAllSetsInner(props: IWorkoutExerciseAllSets): JSX.Elemen
         {columnWidths.rpe > 0 ? (
           <View className="items-center ml-1" style={{ width: columnWidths.rpe }}>
             <Text numberOfLines={1} className="text-xs text-center text-text-secondary">
-              {rpeColumnLabel}
+              {resultColumn.label}
             </Text>
           </View>
         ) : null}
@@ -300,6 +271,11 @@ function WorkoutExerciseAllSetsInner(props: IWorkoutExerciseAllSets): JSX.Elemen
               isCurrentProgress={props.isCurrentProgress}
               type="workout"
               footer={deviation?.setIndex === i ? deviationLine : undefined}
+              canRateRir={
+                effortScale === "rir" &&
+                Effort_canRate(set) &&
+                (set === setToRate || (expanded?.mode === "workout" && expanded.setIndex === i))
+              }
               isExpanded={expanded?.mode === "workout" && expanded.setIndex === i}
               onToggleExpand={expansion?.onToggle}
               onCompleteExpansion={expansion?.onComplete}

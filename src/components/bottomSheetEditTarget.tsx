@@ -13,6 +13,7 @@ import { MenuItemEditable } from "./menuItemEditable";
 import { IconTrash } from "./icons/iconTrash";
 import { lb } from "lens-shmens";
 import { updateProgress } from "../models/state";
+import { Effort_convert, Effort_name, Effort_scale } from "../models/effort";
 import { Weight_build, Weight_evaluateWeight, Weight_roundConvertTo } from "../models/weight";
 import { Button } from "./button";
 import { FocusedInputFlush_flush } from "../utils/focusedInputFlush";
@@ -35,6 +36,7 @@ export type IBottomSheetEditTargetContentProps = Omit<IBottomSheetEditTargetProp
 export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetContentProps): JSX.Element {
   const set = props.editSetModal.set;
   const [enableRpe, setEnableRpe] = useState(set.rpe != null);
+  const effortScale = Effort_scale(props.settings);
   const [enableSetTimer, setEnableSetTimer] = useState(set.setTimer != null);
   const [enableTimer, setEnableTimer] = useState(set.timer != null);
   const lbSet = lb<IHistoryRecord>().pi("ui", {}).pi("editSetModal").pi("set");
@@ -176,7 +178,7 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
           <MenuItemEditable
             size="sm"
             type="boolean"
-            name="Enable RPE?"
+            name={`Enable ${Effort_name(effortScale)}?`}
             value={set.rpe != null ? "true" : "false"}
             onChange={() => {
               setEnableRpe(true);
@@ -187,7 +189,7 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
         <MenuItemWrapper name="edit-set-target-rpe">
           <View className="flex-row items-center py-1">
             <View className="flex-1">
-              <Text className="text-sm font-semibold">RPE</Text>
+              <Text className="text-sm font-semibold">{Effort_name(effortScale)}</Text>
             </View>
             <View className="flex-row items-center gap-2">
               <View className="flex-row items-center mr-3">
@@ -199,17 +201,19 @@ export function BottomSheetEditTargetContent(props: IBottomSheetEditTargetConten
                     if (savedRef.current) {
                       return;
                     }
-                    updateProgress(props.dispatch, [lbSet.p("rpe").record(value)], "target-blur-rpe");
+                    const rpe = value != null ? Effort_convert(value, effortScale) : undefined;
+                    updateProgress(props.dispatch, [lbSet.p("rpe").record(rpe)], "target-blur-rpe");
                   }}
                   onInput={(value) => {
                     if (savedRef.current) {
                       return;
                     }
                     if (value != null && !isNaN(value) && value >= 0) {
-                      updateProgress(props.dispatch, [lbSet.p("rpe").record(value)], "target-input-rpe");
+                      const rpe = Effort_convert(value, effortScale);
+                      updateProgress(props.dispatch, [lbSet.p("rpe").record(rpe)], "target-input-rpe");
                     }
                   }}
-                  value={set.rpe}
+                  value={set.rpe != null ? Effort_convert(set.rpe, effortScale) : undefined}
                   min={0}
                   max={10}
                   step={0.5}

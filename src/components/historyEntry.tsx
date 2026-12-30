@@ -5,6 +5,7 @@ import { Equipment_getUnitOrDefaultForExerciseType } from "../models/equipment";
 import { Exercise_get, Exercise_nameWithEquipment } from "../models/exercise";
 import { Weight_roundConvertTo } from "../models/weight";
 import { IHistoryEntry, ISettings } from "../types";
+import { Effort_scale } from "../models/effort";
 import { ExerciseImage } from "./exerciseImage";
 import { IHistoryEntryPersonalRecords } from "../models/history";
 import { HistoryRecordSetsView } from "./historyRecordSets";
@@ -84,6 +85,7 @@ export const HistoryEntryView = memo((props: IHistoryEntryProps): JSX.Element =>
               }))}
               prs={props.prs}
               units={props.settings.units}
+              effortScale={Effort_scale(props.settings)}
               isNext={isNext}
             />
           </View>

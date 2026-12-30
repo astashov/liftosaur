@@ -320,7 +320,8 @@ export function Progress_createScriptBindings(
     bindings.minReps.push(set.minReps);
     bindings.completedReps.push(set.completedReps);
     bindings.completedRepsLeft.push(set.completedRepsLeft);
-    bindings.completedRPE.push(set.completedRpe);
+    // `completedRPE <= RPE` in lp and dp reads a missing target as 0, so effort the program didn't ask for would stop them.
+    bindings.completedRPE.push(set.logRpe ? set.completedRpe : undefined);
     bindings.completedWeights.push(set.completedWeight);
     bindings.RPE.push(set.rpe);
     bindings.amraps.push(set.isAmrap ? 1 : undefined);

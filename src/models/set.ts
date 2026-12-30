@@ -29,6 +29,7 @@ export interface IDisplaySet {
   askWeight?: boolean;
   unit?: string;
   status?: ISetsStatus;
+  isRpeLogged?: boolean;
   isRpeFailed?: boolean;
   timer?: number;
   setTimer?: number;
@@ -82,7 +83,8 @@ export function Reps_setToDisplaySet(set: ISet, isNext: boolean, units: IUnit): 
     unit: completedOrRequiredWeight?.unit ?? units,
     askWeight: set.askWeight,
     status: SetStatus_of(set),
-    isRpeFailed: set.completedRpe != null && set.completedRpe > (set.rpe ?? 0),
+    isRpeLogged: set.completedRpe != null,
+    isRpeFailed: set.completedRpe != null && set.rpe != null && set.completedRpe > set.rpe,
     setTimer: isNext ? set.setTimer : set.completedSetTimer,
     setTimerLeft: isNext ? undefined : set.completedSetTimerLeft,
     isOverflowSetTimer: isNext ? set.isOverflowSetTimer : undefined,
