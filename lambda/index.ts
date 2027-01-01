@@ -4644,7 +4644,8 @@ async function showRepMax(payload: IPayload, reps?: number): Promise<APIGatewayP
 }
 
 const rollbar = new Rollbar({
-  accessToken: "bcdd086a019f49edb69f790a854b44dd",
+  accessToken: process.env.ROLLBAR_SERVER_TOKEN,
+  enabled: !!process.env.ROLLBAR_SERVER_TOKEN,
   captureUncaught: true,
   captureUnhandledRejections: true,
   payload: {

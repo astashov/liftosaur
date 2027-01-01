@@ -61,6 +61,10 @@ if [[ ! -f "$KEY" ]]; then
   exit 1
 fi
 
+if [[ $SKIP_BUILD -eq 0 ]]; then
+  "$ROOT/scripts/require-rollbar-token.sh"
+fi
+
 build_setting_for() {
   awk -v setting="$1 = " -v bid="$2" '
     index($0, setting) > 0 {

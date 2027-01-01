@@ -43,6 +43,10 @@ scripts are dead leftovers from the old SAM setup; `sam local start-api` is not 
 # REQUIRED - every cdk command throws without it
 export LFT_ORIGIN_VERIFY_SECRET=$(aws secretsmanager get-secret-value \
   --secret-id lftOriginVerifySecret --query SecretString --output text)
+export ROLLBAR_CLIENT_TOKEN=$(aws secretsmanager get-secret-value \
+  --secret-id lftRollbarTokens --query SecretString --output text | jq -r .client)
+export ROLLBAR_SERVER_TOKEN=$(aws secretsmanager get-secret-value \
+  --secret-id lftRollbarTokens --query SecretString --output text | jq -r .server)
 npx cdk diff LiftosaurStackDev
 npx cdk deploy LiftosaurStack
 ```
@@ -55,6 +59,8 @@ every write there rewrites all 16 credentials at once, and `cookieSecret` and
 
 Any `cdk` command fails fast without the variable, by design, so a stack can never be
 synthesized with the origin left open.
+
+The Rollbar tokens live in the `lftRollbarTokens` secret (keys `client` and `server`), never in the repo, because forks would report their errors to our project. Web and OTA builds read `ROLLBAR_CLIENT_TOKEN` from CodeBuild. Lambdas read `ROLLBAR_SERVER_TOKEN`. Store builds read `rollbarClientToken` from the gitignored `localdomain.js`, and the `release-*.sh` scripts stop when it is empty. With no token, Rollbar is off.
 
 ### iOS/watchOS Development
 ```bash

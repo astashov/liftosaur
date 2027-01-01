@@ -43,6 +43,21 @@ if (!ORIGIN_VERIFY_SECRET) {
 
 const ORIGIN_VERIFY_ENFORCE = true;
 
+function requireRollbarToken(name: "ROLLBAR_CLIENT_TOKEN" | "ROLLBAR_SERVER_TOKEN"): string {
+  const token = process.env[name];
+  if (!token) {
+    throw new Error(
+      `${name} is not set. Without it the deploy silently turns off error reporting. ` +
+        "CodeBuild reads it from the lftRollbarTokens secret (shared by dev and prod, keys client and server); " +
+        "see the Infrastructure section of CLAUDE.md for running cdk locally."
+    );
+  }
+  return token;
+}
+
+const ROLLBAR_CLIENT_TOKEN = requireRollbarToken("ROLLBAR_CLIENT_TOKEN");
+const ROLLBAR_SERVER_TOKEN = requireRollbarToken("ROLLBAR_SERVER_TOKEN");
+
 const ALARM_EMAIL = "info@liftosaur.com";
 
 const LAMBDA_RESERVED_CONCURRENCY = 300;
@@ -530,6 +545,8 @@ export class LiftosaurCdkStack extends cdk.Stack {
         COMMIT_HASH: commitHash,
         FULL_COMMIT_HASH: fullCommitHash,
         HOST: isDev ? "https://stage.liftosaur.com" : "https://www.liftosaur.com",
+        ROLLBAR_CLIENT_TOKEN,
+        ROLLBAR_SERVER_TOKEN,
       },
     });
 
@@ -544,6 +561,7 @@ export class LiftosaurCdkStack extends cdk.Stack {
       logRetention: logs.RetentionDays.ONE_MONTH,
       environment: {
         IS_DEV: `${isDev}`,
+        ROLLBAR_SERVER_TOKEN,
       },
     });
     const rule = new aws_events.Rule(this, `LftStatsLambdaRule${suffix}`, {
@@ -569,6 +587,7 @@ export class LiftosaurCdkStack extends cdk.Stack {
       logRetention: logs.RetentionDays.ONE_MONTH,
       environment: {
         IS_DEV: `${isDev}`,
+        ROLLBAR_SERVER_TOKEN,
       },
     });
     const reconcileRule = new aws_events.Rule(this, `LftReconcilePaymentsLambdaRule${suffix}`, {
@@ -1388,6 +1407,14 @@ class LiftosaurPipelineStack extends cdk.Stack {
           LFT_ORIGIN_VERIFY_SECRET: {
             type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
             value: "lftOriginVerifySecret",
+          },
+          ROLLBAR_CLIENT_TOKEN: {
+            type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+            value: "lftRollbarTokens:client",
+          },
+          ROLLBAR_SERVER_TOKEN: {
+            type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+            value: "lftRollbarTokens:server",
           },
         },
       },

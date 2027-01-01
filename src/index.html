@@ -39,7 +39,8 @@
     <!-- prettier-ignore -->
     <script>
       var _rollbarConfig = {
-          accessToken: "f29180c0746c4922996ff41dfc2527d2",
+          accessToken: "%ROLLBAR_CLIENT_TOKEN%",
+          enabled: "%ROLLBAR_CLIENT_TOKEN%" !== "",
           captureUncaught: true,
           captureUnhandledRejections: true,
           payload: {

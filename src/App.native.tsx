@@ -7,8 +7,8 @@ import { Analytics_disable, Analytics_initialize, Analytics_setUserId } from "./
 import { RollbarUtils_config } from "./utils/rollbar";
 import { AppAttribution_get } from "./utils/appAttribution";
 import { Ota_init, Ota_activeBundleIdSync } from "./utils/ota";
-import { RN_COMMIT_HASH, RN_FULL_COMMIT_HASH } from "./rnBuildInfo";
-import { localdomain, localapidomain, localport, localapiport } from "./localdomain";
+import { RN_COMMIT_HASH, RN_FULL_COMMIT_HASH, RN_ROLLBAR_CLIENT_TOKEN } from "./rnBuildInfo";
+import { localdomain, localapidomain, localport, localapiport, localRollbarClientToken } from "./localdomain";
 
 declare let Rollbar: RB;
 
@@ -102,36 +102,43 @@ function rollbarClientAttribution(): Record<string, unknown> {
   return {};
 }
 
-const rollbarClient = new RollbarClient({
-  accessToken: "f29180c0746c4922996ff41dfc2527d2",
-  captureUncaught: true,
-  captureUnhandledRejections: true,
-  payload: {
-    environment: Platform.OS === "ios" ? "ios-rn" : "android-rn",
-    client: {
-      javascript: {
-        source_map_enabled: true,
-        code_version: RN_FULL_COMMIT_HASH,
-        guess_uncaught_frames: true,
-      },
-      ...rollbarClientAttribution(),
-    },
-  },
-  transform: rewriteRollbarFrames,
-});
+const rollbarToken = RN_ROLLBAR_CLIENT_TOKEN || localRollbarClientToken;
+
+// Without a token MainApplication.kt skips the native init, and RollbarReactNative.setPerson
+// then throws a NullPointerException, so the client must not exist at all.
+const rollbarClient =
+  rollbarToken && !__DEV__
+    ? new RollbarClient({
+        accessToken: rollbarToken,
+        captureUncaught: true,
+        captureUnhandledRejections: true,
+        payload: {
+          environment: Platform.OS === "ios" ? "ios-rn" : "android-rn",
+          client: {
+            javascript: {
+              source_map_enabled: true,
+              code_version: RN_FULL_COMMIT_HASH,
+              guess_uncaught_frames: true,
+            },
+            ...rollbarClientAttribution(),
+          },
+        },
+        transform: rewriteRollbarFrames,
+      })
+    : undefined;
 
 const rollbarShim = {
-  error: (obj: unknown, extra?: unknown) => rollbarClient.error(obj as never, extra as never),
-  warning: (obj: unknown, extra?: unknown) => rollbarClient.warning(obj as never, extra as never),
-  warn: (obj: unknown, extra?: unknown) => rollbarClient.warning(obj as never, extra as never),
-  info: (obj: unknown, extra?: unknown) => rollbarClient.info(obj as never, extra as never),
-  debug: (obj: unknown, extra?: unknown) => rollbarClient.debug(obj as never, extra as never),
-  critical: (obj: unknown, extra?: unknown) => rollbarClient.critical(obj as never, extra as never),
-  log: (obj: unknown, extra?: unknown) => rollbarClient.log(obj as never, extra as never),
+  error: (obj: unknown, extra?: unknown) => rollbarClient?.error(obj as never, extra as never),
+  warning: (obj: unknown, extra?: unknown) => rollbarClient?.warning(obj as never, extra as never),
+  warn: (obj: unknown, extra?: unknown) => rollbarClient?.warning(obj as never, extra as never),
+  info: (obj: unknown, extra?: unknown) => rollbarClient?.info(obj as never, extra as never),
+  debug: (obj: unknown, extra?: unknown) => rollbarClient?.debug(obj as never, extra as never),
+  critical: (obj: unknown, extra?: unknown) => rollbarClient?.critical(obj as never, extra as never),
+  log: (obj: unknown, extra?: unknown) => rollbarClient?.log(obj as never, extra as never),
   configure: (config: { payload?: { person?: { id?: string; email?: string; username?: string } } }) => {
     const person = config?.payload?.person;
     if (person?.id) {
-      rollbarClient.setPerson(person.id, person.username ?? null, person.email ?? null);
+      rollbarClient?.setPerson(person.id, person.username ?? null, person.email ?? null);
     }
   },
 };
@@ -820,7 +827,7 @@ export function App(): React.JSX.Element {
   const [env] = useState(() => AppEnv_build(persistence));
 
   useEffect(() => {
-    Ota_init();
+    Ota_init(!!rollbarToken);
   }, []);
 
   return (

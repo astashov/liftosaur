@@ -53,7 +53,9 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     LastTerminationHolder.set(EventReporterTombstone.consumeAndArm(this))
-    RollbarReactNative.init(this, "f29180c0746c4922996ff41dfc2527d2", "android-rn")
+    if (BuildConfig.ROLLBAR_CLIENT_TOKEN.isNotEmpty()) {
+      RollbarReactNative.init(this, BuildConfig.ROLLBAR_CLIENT_TOKEN, "android-rn")
+    }
     loadReactNative(this)
   }
 

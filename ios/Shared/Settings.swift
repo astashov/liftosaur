@@ -18,13 +18,6 @@ let baseApiUrl = URL(string: "https://api3.liftosaur.com")!
 let baseImageUrl = URL(string: "https://www.liftosaur.com")!
 #endif
 
-let rollbarAccessToken = "d37f0af379b741a7b0b0fcc6b9e9a673"
-#if DEBUG
-let rollbarEnvironment = "ios-dev"
-#else
-let rollbarEnvironment = "ios"
-#endif
-
 let iosAppVersion = 13
 
 // Lives here rather than in each target's Info.plist so the phone and the watch can never end

@@ -6,4 +6,5 @@ module.exports = {
   apiPort: 3000,
   streamingApiPort: 3001,
   metroPort: 8081,
+  rollbarClientToken: "",
 };

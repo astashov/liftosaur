@@ -91,8 +91,9 @@ export function RollbarUtils_checkIgnore(isUncaught: boolean, args: LogArgument[
 }
 
 export function RollbarUtils_config(payload?: object): RB.Configuration {
+  const hasToken = typeof window !== "undefined" && !!window._rollbarConfig?.accessToken;
   return {
-    enabled: __ENV__ === "production" || __ENV__ === "prod-lambda" || __ENV__ === "android",
+    enabled: hasToken && (__ENV__ === "production" || __ENV__ === "prod-lambda" || __ENV__ === "android"),
     payload: {
       environment: __ENV__,
       client: {

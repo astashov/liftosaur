@@ -35,6 +35,8 @@ if [[ ! -f "$KEY" ]]; then
   exit 1
 fi
 
+"$ROOT/scripts/require-rollbar-token.sh"
+
 read_version_code() {
   grep -oE 'versionCode [0-9]+' | grep -oE '[0-9]+'
 }

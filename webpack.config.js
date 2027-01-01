@@ -290,6 +290,7 @@ const mainConfig = {
         transform: (content) => {
           return content
             .toString()
+            .replace(/%ROLLBAR_CLIENT_TOKEN%/g, process.env.ROLLBAR_CLIENT_TOKEN || "")
             .replace(/\?version=xxxxxxxx/g, `?version=${commitHash}`)
             .replace(/\?vendor=xxxxxxxx/g, `?vendor=${commitHash}`);
         },

@@ -25,7 +25,7 @@ export function Ota_activeBundleIdSync(): string | null {
   return cachedActiveBundleId;
 }
 
-export async function Ota_init(): Promise<void> {
+export async function Ota_init(hasRollbarToken: boolean): Promise<void> {
   if (__DEV__) {
     return;
   }
@@ -35,6 +35,11 @@ export async function Ota_init(): Promise<void> {
   setTimeout(() => {
     NativeLftUpdater.markLaunchSuccessful().catch(() => {});
   }, 5000);
+
+  // Only forks build a release without a token. Our OTA bundle carries ours, so they would report to our Rollbar.
+  if (!hasRollbarToken) {
+    return;
+  }
 
   try {
     const result = await NativeLftUpdater.checkAndDownload();

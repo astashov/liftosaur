@@ -23,6 +23,10 @@ if [ -z "$DISTRIBUTION_ID" ]; then
   echo "missing $DISTRIBUTION_ID_VAR env var"
   exit 1
 fi
+if [ -z "${ROLLBAR_CLIENT_TOKEN:-}" ]; then
+  echo "missing ROLLBAR_CLIENT_TOKEN env var: this OTA would turn off error reporting for every user"
+  exit 1
+fi
 
 UPDATE_ID="$(node -e 'console.log(require("crypto").randomUUID())')"
 CREATED_AT="$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")"
@@ -37,6 +41,7 @@ cat > src/rnBuildInfo.ts <<EOF
 export const RN_COMMIT_HASH = "$COMMIT_HASH";
 export const RN_FULL_COMMIT_HASH = "$FULL_COMMIT_HASH";
 export const RN_UPDATE_ID = "$UPDATE_ID";
+export const RN_ROLLBAR_CLIENT_TOKEN: string = "$ROLLBAR_CLIENT_TOKEN";
 EOF
 trap 'git checkout -- src/rnBuildInfo.ts 2>/dev/null || true' EXIT
 

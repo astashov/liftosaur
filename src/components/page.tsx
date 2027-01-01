@@ -325,9 +325,11 @@ export function Page<T>(props: IProps<T>): JSX.Element {
 }
 
 function rollbar(): string {
+  const accessToken = process.env.ROLLBAR_CLIENT_TOKEN || "";
   return `
     var _rollbarConfig = {
-        accessToken: "f29180c0746c4922996ff41dfc2527d2",
+        accessToken: "${accessToken}",
+        enabled: ${accessToken !== ""},
         captureUncaught: true,
         captureUnhandledRejections: true,
         payload: {

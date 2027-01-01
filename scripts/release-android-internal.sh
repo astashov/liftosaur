@@ -42,6 +42,8 @@ if [[ $DRY_RUN -eq 0 && ! -f "$KEY" ]]; then
   exit 1
 fi
 
+"$ROOT/scripts/require-rollbar-token.sh"
+
 if [[ $BUMP -eq 1 ]]; then
   CURRENT=$(grep -E 'versionCode [0-9]+' "$GRADLE" | grep -oE '[0-9]+')
   NEXT=$((CURRENT + 1))

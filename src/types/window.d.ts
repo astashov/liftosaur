@@ -51,6 +51,7 @@ interface Window {
   isPressingShiftCmdCtrl?: boolean;
 
   loadRollbar: (item: string | number, token: string, key: string) => Promise<void>;
+  _rollbarConfig?: { accessToken?: string };
 
   onYouTubeIframeAPIReady?: () => void;
   YT: typeof YT;

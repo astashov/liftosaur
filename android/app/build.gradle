@@ -108,6 +108,16 @@ def metroPort = {
     return 8081
 }()
 
+def rollbarClientToken = {
+    def localdomain = rootProject.file("../localdomain.js")
+    if (!localdomain.exists()) {
+        return ""
+    }
+    return providers.exec {
+        commandLine("node", "-p", "require(process.argv[1]).rollbarClientToken || ''", localdomain.canonicalPath)
+    }.standardOutput.asText.get().trim()
+}()
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -159,8 +169,12 @@ android {
         debug {
             signingConfig signingConfigs.debug
             resValue "integer", "react_native_dev_server_port", metroPort.toString()
+            buildConfigField "String", "ROLLBAR_CLIENT_TOKEN", "\"\""
         }
         release {
+            buildConfigField "String", "ROLLBAR_CLIENT_TOKEN", "\"${rollbarClientToken}\""
+            // Our OTA bundles carry our token, and their JS crashes in setPerson when native Rollbar was never started.
+            buildConfigField "boolean", "DISABLE_OTA", "${disableOta || rollbarClientToken.isEmpty()}"
             signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
