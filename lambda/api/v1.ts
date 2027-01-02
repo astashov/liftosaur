@@ -55,6 +55,7 @@ import {
 } from "../utils/apiv1Measurements";
 import {
   ApiV1_getNextWorkout,
+  ApiV1_setNextWorkout,
   ApiV1_startWorkout,
   ApiV1_getCurrentWorkout,
   ApiV1_writeSets,
@@ -788,6 +789,20 @@ export const getV1WorkoutNextHandler: RouteHandler<
   const { event, di } = payload;
   return withApiAuthAndEvent(event, di, "api-v1-get-workout-next", async (auth) => {
     return resultToResponse(await ApiV1_getNextWorkout(auth.userId, auth.user, params, di));
+  });
+};
+
+export const putV1WorkoutNextEndpoint = Endpoint.build("/api/v1/workout/next");
+export const putV1WorkoutNextHandler: RouteHandler<
+  IPayload,
+  APIGatewayProxyResult,
+  typeof putV1WorkoutNextEndpoint
+> = async ({ payload }) => {
+  const { event, di } = payload;
+  return withApiAuthAndEvent(event, di, "api-v1-set-workout-next", async (auth) => {
+    return resultToResponse(
+      await ApiV1_setNextWorkout(auth.userId, auth.user, getBodyJson(event), getWorkoutContext(event), di)
+    );
   });
 };
 

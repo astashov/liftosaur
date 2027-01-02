@@ -36,6 +36,7 @@ Plugin availability depends on your ChatGPT plan, region and workspace settings.
 Behind the plugin is the Liftosaur MCP server. MCP (Model Context Protocol) is an open standard that lets an AI assistant call tools in another app. The assistant gets these tools:
 
 - **Programs**: list your programs, read a program's Liftoscript source, create a program, update it, or delete it.
+- **Next workout**: preview the next workout with its weights, skip or repeat a day, or switch to another program.
 - **Workout history**: list your workouts with date filters, read one workout, log a new workout, edit one, or delete one.
 - **Custom exercises**: list, read, create, update and delete your custom exercises.
 - **Gyms and equipment**: list your gyms, add one, rename one or make it current, and edit bars, plates and fixed weights.

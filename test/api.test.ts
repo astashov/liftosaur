@@ -1530,6 +1530,84 @@ Deadlift / 1x5 / 200lb`;
       expect(next.data.error.code).to.equal("day_not_found");
     });
 
+    it("moves the next workout to another day without starting it", async () => {
+      const moved = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
+      expect(moved.status).to.equal(200);
+      expect(moved.data.data.workout.dayName).to.equal("Day 2");
+
+      const next = await req("GET", "/api/v1/workout/next");
+      expect(next.data.data.workout.dayData).to.deep.equal({ day: 2, week: 1, dayInWeek: 2 });
+      expect((await req("GET", "/api/v1/workout/current")).data.data.workout).to.equal(null);
+      expect((await req("GET", "/api/v1/history")).data.data.records.length).to.equal(0);
+
+      const repeated = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
+      expect(repeated.data.data.workout.dayName).to.equal("Day 2");
+    });
+
+    it("makes the program of the next workout current and leaves other programs on their day", async () => {
+      const other = await req("POST", "/api/v1/programs", { name: "Travel Gym", text: PROGRAM_TEXT });
+      const otherId = other.data.data.id;
+      await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
+      await req("PUT", "/api/v1/workout/next", { programId: otherId, week: 1, dayInWeek: 1 }, clientHeaders);
+
+      const programs = (await req("GET", "/api/v1/programs")).data.data.programs;
+      expect(programs.filter((p: any) => p.isCurrent).map((p: any) => p.id)).to.deep.equal([otherId]);
+      const untouched = await req("GET", `/api/v1/workout/next?programId=${programId}`);
+      expect(untouched.data.data.workout.dayName).to.equal("Day 2");
+    });
+
+    it("bumps the versions of the next day and the current program, so app clients pull the change", async () => {
+      await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
+      const stored = UserRow_unpack(
+        await di.dynamo.get<any>({ tableName: userTableNames.prod.users, key: { id: userId } })
+      );
+      const deviceId = clientHeaders["X-Liftosaur-Device-Id"];
+      const [programVersions] = Object.values((stored.storage._versions?.programs as any).items) as any[];
+      expect(programVersions.nextDay.vc[deviceId]).to.equal(1);
+      expect((stored.storage._versions?.currentProgramId as any).vc[deviceId]).to.equal(1);
+    });
+
+    it("refuses to move the next workout while one is in progress, because finishing would move it again", async () => {
+      const started = await startWorkout();
+      const moved = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 1 }, clientHeaders);
+      expect(moved.status).to.equal(409);
+      expect(moved.data.error.code).to.equal("workout_already_active");
+      expect(moved.data.error.message).to.include(`startTime ${started.data.data.workout.startTime}`);
+    });
+
+    it("refuses an empty workout as the next workout and keeps the programs", async () => {
+      const before = (await req("GET", "/api/v1/programs")).data.data.programs;
+      const empty = await req(
+        "PUT",
+        "/api/v1/workout/next",
+        { programId: "emptyprogram", week: 1, dayInWeek: 1 },
+        clientHeaders
+      );
+      expect(empty.status).to.equal(400);
+      expect((await req("GET", "/api/v1/programs")).data.data.programs).to.deep.equal(before);
+    });
+
+    it("changes nothing when the requested next day or program doesn't exist", async () => {
+      await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 2 }, clientHeaders);
+      const noDay = await req("PUT", "/api/v1/workout/next", { programId, week: 1, dayInWeek: 9 }, clientHeaders);
+      expect(noDay.status).to.equal(404);
+      expect(noDay.data.error.code).to.equal("day_not_found");
+      expect(noDay.data.error.message).to.include("Days in each week, from week 1: 2");
+      const noProgram = await req(
+        "PUT",
+        "/api/v1/workout/next",
+        { programId: "missing", week: 1, dayInWeek: 1 },
+        clientHeaders
+      );
+      expect(noProgram.status).to.equal(404);
+      const noWeek = await req("PUT", "/api/v1/workout/next", { programId, dayInWeek: 1 }, clientHeaders);
+      expect(noWeek.status).to.equal(400);
+
+      const next = await req("GET", "/api/v1/workout/next");
+      expect(next.data.data.workout.programId).to.equal(programId);
+      expect(next.data.data.workout.dayName).to.equal("Day 2");
+    });
+
     it("runs a whole workout: start, log sets, finish", async () => {
       const started = await startWorkout();
       expect(started.status).to.equal(200);

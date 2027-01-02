@@ -1149,7 +1149,7 @@ POST /api/v1/workout/finish    # save it, run progressions, advance the day
 
 ### Headers for writes
 
-Every write (`start`, `set`, `sets`, `finish`, `DELETE current`) needs **both** of these headers. A write missing either gets a `400` naming what's absent. Reads don't need them.
+Every write (`PUT next`, `start`, `set`, `sets`, `finish`, `DELETE current`) needs **both** of these headers. A write missing either gets a `400` naming what's absent. Reads don't need them.
 
 ```
 X-Liftosaur-Device-Id: <stable id, generated once at install>
@@ -1256,6 +1256,23 @@ A couple of notes on those fields:
 - `loading` - how to load that weight on the equipment, or `null` when the exercise has no equipment. `instruction.type` is `plates` (plates per side, split by horn on multi-horn machines), `stack` (the pin, plus built-in or added weights; `stacks` is set when several stacks get the same pin, `pinNumber` when the user counts pins by position, and `addOnSides` when the added plates go on several sides, with `addOn` then listing the plates per side), `fixed` (one dumbbell or kettlebell), `electric` (the value to set), or `bands`. Numbers in `instruction` are in `unit`. `total` is the weight that loading gives, and `exact` is `false` when it differs from the set's weight, for example a hand-entered 137lb on plates that only reach 135lb.
 - `originalWeight` - the expression as written (e.g. `"80%"`), for display only.
 - `hasUpdateScript` - when `true`, completing a set may rewrite the *remaining* sets of that exercise. Take the set list from the response rather than updating optimistically.
+
+### Set the Next Workout
+
+```
+PUT /api/v1/workout/next
+Content-Type: application/json
+
+{ "programId": "abc123", "week": 1, "dayInWeek": 2 }
+```
+
+Moves the next-workout pointer without starting a workout, like **Change Next Workout** in the app. Use it to skip a day, repeat one, or go to another program. `week` and `dayInWeek` are required. Without `programId` it moves your current program. With it, that program also becomes the current one.
+
+Returns the same shape as `GET /api/v1/workout/next`, for the day you picked.
+
+- That week/day isn't in the program → `404 day_not_found`. The message has the number of days in each week.
+- `programId` is `emptyprogram` → `400 invalid_input`. An empty workout has no next day.
+- A workout is in progress → `409 workout_already_active`. Finishing it would move the pointer again, so finish or discard it first. The message has its `startTime`.
 
 ### Start a Workout
 
@@ -1454,6 +1471,7 @@ Every write is safe to send again if you didn't get a reply. There's no idempote
 |---|---|
 | `set`, `sets` | Same values applied again - identical result |
 | `set` with `append` | The id already exists - nothing happens |
+| `PUT next` | Points at the same day again |
 | `start` | Returns the workout you asked for |
 | `finish` | Returns the original summary - no second record, no double-advance |
 | `DELETE current` | `404`, and the workout is already gone |

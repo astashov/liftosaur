@@ -759,6 +759,47 @@ describe("MCP", () => {
       expect(body.result.isError).to.equal(true);
     });
 
+    describe("next workout", () => {
+      const twoWeeks =
+        "# Week 1\n## Push\nBench Press / 3x5 / 100lb\n## Pull\nBent Over Row / 3x5 / 90lb\n# Week 2\n## Push\nBench Press / 3x3 / 110lb";
+
+      async function call(name: string, args?: Record<string, unknown>): Promise<any> {
+        const result = await handler(buildMcpEvent(toolCall(name, args), authHeaders(token)), ctx);
+        return parseBody(result).result;
+      }
+
+      it("skips to another day and previews it as the next workout", async () => {
+        const { id } = (await call("create_program", { name: "Sample", text: twoWeeks })).structuredContent;
+        const set = await call("set_next_workout", { programId: id, week: 1, dayInWeek: 2 });
+        expect(set.isError).to.be.undefined;
+        expect(set.structuredContent.workout.dayName).to.equal("Week 1 - Pull");
+
+        const next = await call("get_next_workout");
+        expect(next.structuredContent.workout.programId).to.equal(id);
+        expect(next.structuredContent.workout.dayData).to.deep.equal({ day: 2, week: 1, dayInWeek: 2 });
+        expect(next.structuredContent.workout.entries[0].sets[0].weight).to.equal("90lb");
+      });
+
+      it("accepts numbers sent as strings and programId 'current'", async () => {
+        const { id } = (await call("create_program", { name: "Sample", text: twoWeeks })).structuredContent;
+        await call("set_next_workout", { programId: id, week: 1, dayInWeek: 1 });
+        const set = await call("set_next_workout", { programId: "current", week: "2", dayInWeek: "1" });
+        expect(set.structuredContent.workout.dayData).to.deep.equal({ day: 3, week: 2, dayInWeek: 1 });
+        const preview = await call("get_next_workout", { programId: "current", week: "1", dayInWeek: "2" });
+        expect(preview.structuredContent.workout.dayName).to.equal("Week 1 - Pull");
+      });
+
+      it("names the missing argument and the missing day in errors", async () => {
+        const { id } = (await call("create_program", { name: "Sample", text: twoWeeks })).structuredContent;
+        const noWeek = await call("set_next_workout", { programId: id, dayInWeek: 1 });
+        expect(noWeek.isError).to.equal(true);
+        expect(noWeek.content[0].text).to.include("week");
+        const noDay = await call("set_next_workout", { programId: id, week: 2, dayInWeek: 2 });
+        expect(noDay.isError).to.equal(true);
+        expect(noDay.content[0].text).to.include("Week 2 day 2 is not in program");
+      });
+    });
+
     it("returns error for unknown tool", async () => {
       const result = await handler(buildMcpEvent(toolCall("nonexistent_tool"), authHeaders(token)), ctx);
       expect(result.statusCode).to.equal(200);

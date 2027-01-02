@@ -64,6 +64,7 @@ Request and response bodies for every endpoint are in the [REST API reference](/
 The endpoints under `/api/v1/workout/*` run the program engine on the server. Your app reports what the lifter did, and the server applies progressions, updates 1RMs and writes history, the same as finishing in the app.
 
 - `GET /api/v1/workout/next` previews the next day, with weights rounded to your gym, plates per side and rest timers resolved.
+- `PUT /api/v1/workout/next` picks another day or program as the next workout.
 - `POST /api/v1/workout/start` starts it.
 - `POST /api/v1/workout/set` logs one set by `setId`. `POST /api/v1/workout/sets` logs several in one call.
 - `POST /api/v1/workout/finish` saves it, runs progressions and advances the next-workout pointer.

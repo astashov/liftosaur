@@ -167,6 +167,12 @@ const VStartInput = v.object({
   startTime: v.optional(v.number()),
 });
 
+const VNextInput = v.object({
+  programId: v.optional(v.string()),
+  week: v.number(),
+  dayInWeek: v.number(),
+});
+
 const VFinishInput = v.object({
   startTime: v.number(),
   endTime: v.optional(v.number()),
@@ -745,12 +751,74 @@ async function buildNextWorkout(
     }
     dayIndex = Program_getDayNumber(evaluated, input.week, input.dayInWeek);
     if (dayIndex === -1 || dayIndex > Program_numberOfDays(evaluated)) {
-      return err(404, "day_not_found", `Week ${input.week} day ${input.dayInWeek} is not in program '${programId}'`);
+      const daysPerWeek = evaluated.weeks.map((w) => w.days.length).join(", ");
+      return err(
+        404,
+        "day_not_found",
+        `Week ${input.week} day ${input.dayInWeek} is not in program '${programId}'. Days in each week, from week 1: ${daysPerWeek}`
+      );
     }
   }
 
   const progress = Program_nextHistoryRecordFromEvaluated(evaluated, settings, stats, dayIndex, input.startTime);
   return ok({ progress, evaluated, program, settings });
+}
+
+export async function ApiV1_setNextWorkout(
+  userId: string,
+  user: ILimitedUserDao,
+  input: unknown,
+  apiCtx: IApiWorkoutContext,
+  di: IDI
+): Promise<IApiResult<{ workout: IWorkoutPayload }>> {
+  const identityResult = requireIdentityHeaders(apiCtx);
+  if (identityResult.error) {
+    return { success: false, error: identityResult.error };
+  }
+  const identity = identityResult.identity;
+  const parsed = v.safeParse(VNextInput, input ?? {});
+  if (!parsed.success) {
+    return err(400, "invalid_input", issuesToMessage(parsed.issues));
+  }
+  // Finishing the live workout moves its program to the day after it, which would silently undo this write.
+  const live = user.storage.progress?.[0];
+  if (live != null) {
+    return err(
+      409,
+      "workout_already_active",
+      `'${live.dayName}' is in progress (startTime ${live.startTime}), and finishing it changes the next day. Finish or discard it first`
+    );
+  }
+
+  if ((parsed.output.programId ?? user.storage.currentProgramId) === emptyProgramId) {
+    return err(400, "invalid_input", "An empty workout has no next day. Set 'programId' to one of your programs");
+  }
+
+  const built = await buildNextWorkout(userId, user, di, parsed.output);
+  if (!built.success) {
+    return built;
+  }
+  const { progress, evaluated, program, settings } = built.data;
+
+  const userDao = new UserDao(di);
+  const programs = await userDao.getProgramsByUserId(userId);
+  const storedProgram = programs.find((p) => p.id === program.id);
+  if (storedProgram == null) {
+    return err(404, "not_found", `Program '${program.id}' not found`);
+  }
+  const newProgram: IProgram = { ...storedProgram, nextDay: progress.day };
+  user.storage = { ...user.storage, programs };
+  await userDao.applyStorageUpdate(
+    user,
+    (old) => ({
+      ...old,
+      currentProgramId: newProgram.id,
+      programs: (old.programs || []).map((p) => (p.id === newProgram.id ? newProgram : p)),
+    }),
+    identity.deviceId,
+    [userDao.saveProgram(userId, newProgram)]
+  );
+  return ok({ workout: serializeWorkout(progress, evaluated, settings) });
 }
 
 export async function ApiV1_startWorkout(

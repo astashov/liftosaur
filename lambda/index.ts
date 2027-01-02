@@ -304,6 +304,8 @@ import {
   deleteV1MeasurementHandler,
   getV1WorkoutNextEndpoint,
   getV1WorkoutNextHandler,
+  putV1WorkoutNextEndpoint,
+  putV1WorkoutNextHandler,
   postV1WorkoutStartEndpoint,
   postV1WorkoutStartHandler,
   getV1WorkoutCurrentEndpoint,
@@ -5073,6 +5075,7 @@ export const getRawHandler = (diBuilder: () => IDI): IHandler => {
       .put(putV1MeasurementEndpoint, putV1MeasurementHandler)
       .delete(deleteV1MeasurementEndpoint, deleteV1MeasurementHandler)
       .get(getV1WorkoutNextEndpoint, getV1WorkoutNextHandler)
+      .put(putV1WorkoutNextEndpoint, putV1WorkoutNextHandler)
       .post(postV1WorkoutStartEndpoint, postV1WorkoutStartHandler)
       .get(getV1WorkoutCurrentEndpoint, getV1WorkoutCurrentHandler)
       .delete(deleteV1WorkoutCurrentEndpoint, deleteV1WorkoutCurrentHandler)
